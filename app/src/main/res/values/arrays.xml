@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Gợi ý phổ biến" on screen 4.3, in the order of the design -->
+    <string-array name="popular_cities">
+        <item>TP. Hồ Chí Minh</item>
+        <item>Hà Nội</item>
+        <item>Đà Nẵng</item>
+        <item>Cần Thơ</item>
+        <item>Hải Phòng</item>
+        <item>Đà Lạt</item>
+    </string-array>
+
+    <!-- Sở thích có sẵn (4.4, 5.1). Ba mục đầu có icon riêng. -->
+    <string-array name="interests_default">
+        <item>Cà phê</item>
+        <item>Âm nhạc</item>
+        <item>Du lịch</item>
+        <item>Đọc sách</item>
+        <item>Nấu ăn</item>
+        <item>Thể thao</item>
+        <item>Phim ảnh</item>
+        <item>Chụp ảnh</item>
+        <item>Thú cưng</item>
+        <item>Trò chơi</item>
+        <item>Nhảy múa</item>
+        <item>Đi bộ đường dài</item>
+        <item>Nghệ thuật</item>
+        <item>Yoga</item>
+        <item>Làm vườn</item>
+    </string-array>
+
+    <!-- Hashtag gợi ý trong "Thêm sở thích" (4.4a, 5.1a) -->
+    <string-array name="interest_hashtags">
+        <item>#bóng đá</item>
+        <item>#bóng rổ</item>
+        <item>#bóng chuyền</item>
+        <item>#bóng bàn</item>
+        <item>#bóng chày</item>
+        <item>#leo núi</item>
+    </string-array>
+
+    <!-- 34 tỉnh / thành phố sau sắp xếp hành chính 2025, dùng cho ô tìm kiếm -->
+    <string-array name="provinces">
+        <item>TP. Hồ Chí Minh</item>
+        <item>Hà Nội</item>
+        <item>Hải Phòng</item>
+        <item>Đà Nẵng</item>
+        <item>Cần Thơ</item>
+        <item>Huế</item>
+        <item>An Giang</item>
+        <item>Bắc Ninh</item>
+        <item>Cà Mau</item>
+        <item>Cao Bằng</item>
+        <item>Đắk Lắk</item>
+        <item>Điện Biên</item>
+        <item>Đồng Nai</item>
+        <item>Đồng Tháp</item>
+        <item>Gia Lai</item>
+        <item>Hà Tĩnh</item>
+        <item>Hưng Yên</item>
+        <item>Khánh Hòa</item>
+        <item>Lai Châu</item>
+        <item>Lâm Đồng</item>
+        <item>Lạng Sơn</item>
+        <item>Lào Cai</item>
+        <item>Nghệ An</item>
+        <item>Ninh Bình</item>
+        <item>Phú Thọ</item>
+        <item>Quảng Ngãi</item>
+        <item>Quảng Ninh</item>
+        <item>Quảng Trị</item>
+        <item>Sơn La</item>
+        <item>Tây Ninh</item>
+        <item>Thái Nguyên</item>
+        <item>Thanh Hóa</item>
+        <item>Tuyên Quang</item>
+        <item>Vĩnh Long</item>
+    </string-array>
+</resources>

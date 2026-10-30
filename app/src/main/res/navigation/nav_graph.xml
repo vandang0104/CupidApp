@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/splashFragment">
+
+    <!-- 0. Start -->
+    <fragment
+        android:id="@+id/splashFragment"
+        android:name="com.example.cupid.ui.splash.SplashFragment">
+        <action
+            android:id="@+id/action_splash_to_login"
+            app:destination="@id/loginFragment"
+            app:enterAnim="@anim/fade_in"
+            app:exitAnim="@anim/fade_out"
+            app:popUpTo="@id/splashFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- 1. Đăng nhập -->
+    <fragment
+        android:id="@+id/loginFragment"
+        android:name="com.example.cupid.ui.auth.LoginFragment">
+        <action
+            android:id="@+id/action_login_to_registerEmail"
+            app:destination="@id/registerEmailFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_login_to_forgotPassword"
+            app:destination="@id/forgotPasswordFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_login_to_home"
+            app:destination="@id/homeFragment"
+            app:enterAnim="@anim/fade_in"
+            app:exitAnim="@anim/fade_out"
+            app:popUpTo="@id/nav_graph"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- 2. Đăng ký -->
+    <fragment
+        android:id="@+id/registerEmailFragment"
+        android:name="com.example.cupid.ui.auth.RegisterEmailFragment">
+        <action
+            android:id="@+id/action_registerEmail_to_otp"
+            app:destination="@id/otpFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <!-- 2.1 / 3.1 Xác minh OTP -->
+    <fragment
+        android:id="@+id/otpFragment"
+        android:name="com.example.cupid.ui.auth.OtpFragment">
+        <argument
+            android:name="mode"
+            app:argType="string" />
+        <argument
+            android:name="email"
+            app:argType="string" />
+        <action
+            android:id="@+id/action_otp_to_registerInfo"
+            app:destination="@id/registerInfoFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_otp_to_resetPassword"
+            app:destination="@id/resetPasswordFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <!-- 2.2 Đăng ký tài khoản -->
+    <fragment
+        android:id="@+id/registerInfoFragment"
+        android:name="com.example.cupid.ui.auth.RegisterInfoFragment">
+        <action
+            android:id="@+id/action_registerInfo_to_registerSuccess"
+            app:destination="@id/registerSuccessFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popUpTo="@id/loginFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- 2.3 Thông báo thành công -->
+    <fragment
+        android:id="@+id/registerSuccessFragment"
+        android:name="com.example.cupid.ui.auth.RegisterSuccessFragment">
+        <action
+            android:id="@+id/action_registerSuccess_to_birthday"
+            app:destination="@id/birthdayFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popUpTo="@id/registerSuccessFragment"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- 3. Quên mật khẩu -->
+    <fragment
+        android:id="@+id/forgotPasswordFragment"
+        android:name="com.example.cupid.ui.auth.ForgotPasswordFragment">
+        <action
+            android:id="@+id/action_forgotPassword_to_otp"
+            app:destination="@id/otpFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <!-- 3.2 Cập nhật mật khẩu -->
+    <fragment
+        android:id="@+id/resetPasswordFragment"
+        android:name="com.example.cupid.ui.auth.ResetPasswordFragment">
+        <action
+            android:id="@+id/action_resetPassword_to_resetSuccess"
+            app:destination="@id/resetSuccessFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popUpTo="@id/loginFragment" />
+    </fragment>
+
+    <!-- 3.3 Đổi mật khẩu thành công -->
+    <fragment
+        android:id="@+id/resetSuccessFragment"
+        android:name="com.example.cupid.ui.auth.ResetSuccessFragment" />
+
+    <!-- 4.1 – 4.4 Hoàn thiện hồ sơ -->
+    <fragment
+        android:id="@+id/birthdayFragment"
+        android:name="com.example.cupid.ui.onboarding.BirthdayFragment">
+        <action
+            android:id="@+id/action_birthday_to_gender"
+            app:destination="@id/genderFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/genderFragment"
+        android:name="com.example.cupid.ui.onboarding.GenderFragment">
+        <action
+            android:id="@+id/action_gender_to_city"
+            app:destination="@id/cityFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/cityFragment"
+        android:name="com.example.cupid.ui.onboarding.CityFragment">
+        <action
+            android:id="@+id/action_city_to_interests"
+            app:destination="@id/interestsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/interestsFragment"
+        android:name="com.example.cupid.ui.onboarding.InterestsFragment" />
+
+    <!-- Bỏ qua / Hoàn tất ở bất kỳ bước nào đều vào Khám phá -->
+    <action
+        android:id="@+id/action_global_home"
+        app:destination="@id/homeFragment"
+        app:enterAnim="@anim/fade_in"
+        app:exitAnim="@anim/fade_out"
+        app:popUpTo="@id/nav_graph"
+        app:popUpToInclusive="true" />
+
+    <!-- 5. Khám phá (kèm thanh điều hướng) -->
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.example.cupid.ui.home.HomeFragment">
+        <action
+            android:id="@+id/action_home_to_filter"
+            app:destination="@id/filterFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_home_to_changePassword"
+            app:destination="@id/changePasswordFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_home_to_editProfile"
+            app:destination="@id/editProfileFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <!-- 10.2a Đổi mật khẩu (opened from "Tài khoản và cài đặt" until 10.2 Cài đặt exists) -->
+    <fragment
+        android:id="@+id/changePasswordFragment"
+        android:name="com.example.cupid.ui.profile.ChangePasswordFragment" />
+
+    <!-- 10.1 Chỉnh sửa hồ sơ (10. Hồ sơ của tôi is the "Hồ sơ" tab inside home) -->
+    <fragment
+        android:id="@+id/editProfileFragment"
+        android:name="com.example.cupid.ui.profile.EditProfileFragment" />
+
+    <!-- 5.1 Bộ lọc -->
+    <fragment
+        android:id="@+id/filterFragment"
+        android:name="com.example.cupid.ui.home.FilterFragment" />
+</navigation>
