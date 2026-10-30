@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Typography: Baloo 2 for headings and chips, Inter for body and buttons -->
+    <style name="TextAppearance.Cupid.Display" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:fontFamily">@font/baloo2_bold</item>
+        <item name="fontFamily">@font/baloo2_bold</item>
+        <item name="android:textSize">32sp</item>
+        <item name="android:textColor">@color/cupid_rose</item>
+        <item name="android:shadowColor">@color/cupid_title_shadow</item>
+        <item name="android:shadowDy">3</item>
+        <item name="android:shadowRadius">3</item>
+    </style>
+
+    <style name="TextAppearance.Cupid.Headline" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">@font/baloo2_bold</item>
+        <item name="fontFamily">@font/baloo2_bold</item>
+        <item name="android:textSize">29sp</item>
+        <item name="android:textColor">@color/cupid_rose</item>
+    </style>
+
+    <style name="TextAppearance.Cupid.Tagline" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/baloo2_regular</item>
+        <item name="fontFamily">@font/baloo2_regular</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textColor">@color/cupid_rose_soft</item>
+    </style>
+
+    <style name="TextAppearance.Cupid.Subtitle" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:fontFamily">@font/baloo2_regular</item>
+        <item name="fontFamily">@font/baloo2_regular</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/cupid_text_muted</item>
+        <item name="android:lineSpacingMultiplier">1.05</item>
+    </style>
+
+    <style name="TextAppearance.Cupid.Label" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">@font/baloo2_semibold</item>
+        <item name="fontFamily">@font/baloo2_semibold</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/cupid_rose</item>
+    </style>
+
+    <style name="TextAppearance.Cupid.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="fontFamily">@font/inter_regular</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/cupid_text_muted</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+    </style>
+
+    <style name="TextAppearance.Cupid.Caption" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">@font/baloo2_regular</item>
+        <item name="fontFamily">@font/baloo2_regular</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/cupid_text_muted</item>
+    </style>
+
+    <style name="TextAppearance.Cupid.CardTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/baloo2_bold</item>
+        <item name="fontFamily">@font/baloo2_bold</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textColor">@color/cupid_rose</item>
+    </style>
+
+    <style name="TextAppearance.Cupid.Value" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">26sp</item>
+        <item name="android:textColor">@color/cupid_rose</item>
+    </style>
+
+    <style name="TextAppearance.Cupid.Button" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.Cupid.Chip" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:fontFamily">@font/baloo2_regular</item>
+        <item name="fontFamily">@font/baloo2_regular</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.Cupid.NavLabel" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/baloo2_regular</item>
+        <item name="fontFamily">@font/baloo2_regular</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.Cupid.NavLabel.Active">
+        <item name="android:fontFamily">@font/baloo2_bold</item>
+        <item name="fontFamily">@font/baloo2_bold</item>
+    </style>
+
+    <!-- Text views -->
+    <style name="Widget.Cupid.Title" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cupid.Display</item>
+    </style>
+
+    <style name="Widget.Cupid.Subtitle" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cupid.Subtitle</item>
+    </style>
+
+    <style name="Widget.Cupid.FieldLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">6dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cupid.Label</item>
+    </style>
+
+    <style name="Widget.Cupid.TextLink" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/cupid_text_muted</item>
+    </style>
+
+    <!-- Option rows (4.2 Giới tính) -->
+    <style name="Widget.Cupid.GenderOption" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">72dp</item>
+        <item name="android:background">@drawable/bg_option_large_ripple</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+    </style>
+
+    <style name="Widget.Cupid.GenderOption.Label" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">14dp</item>
+        <item name="android:fontFamily">@font/baloo2_regular</item>
+        <item name="android:textColor">@color/cupid_text_muted</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <!-- Buttons -->
+    <style name="Widget.Cupid.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="backgroundTint">@color/button_primary_background</item>
+        <item name="android:textColor">@color/button_primary_text</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cupid.Button</item>
+        <item name="cornerRadius">26dp</item>
+        <item name="iconGravity">textEnd</item>
+        <item name="iconPadding">12dp</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconTint">@color/white</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <style name="Widget.Cupid.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="backgroundTint">@color/cupid_surface</item>
+        <item name="strokeColor">@color/cupid_outline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/cupid_rose</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cupid.Button</item>
+        <item name="android:textSize">16sp</item>
+        <item name="cornerRadius">26dp</item>
+    </style>
+
+    <style name="Widget.Cupid.Button.Skip" parent="Widget.Cupid.Button.Outlined">
+        <item name="android:minHeight">40dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="cornerRadius">20dp</item>
+        <item name="icon">@drawable/ic_arrow_right_primary</item>
+        <item name="iconGravity">end</item>
+        <item name="iconPadding">4dp</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconTint">@null</item>
+    </style>
+
+    <style name="Widget.Cupid.Button.Facebook" parent="Widget.Cupid.Button.Outlined">
+        <item name="android:minHeight">56dp</item>
+        <item name="backgroundTint">@color/white</item>
+        <item name="strokeWidth">0dp</item>
+        <item name="android:textColor">@color/black</item>
+        <item name="android:fontFamily">@font/inter_medium</item>
+        <item name="android:textSize">16sp</item>
+        <item name="cornerRadius">28dp</item>
+        <item name="icon">@drawable/ic_facebook</item>
+        <item name="iconTint">@null</item>
+        <item name="iconSize">30dp</item>
+        <item name="iconGravity">start</item>
+        <item name="android:paddingStart">13dp</item>
+    </style>
+
+    <style name="Widget.Cupid.IconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="android:minWidth">44dp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="iconTint">@null</item>
+        <item name="iconSize">22dp</item>
+    </style>
+
+    <!-- Inputs -->
+    <style name="Widget.Cupid.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="hintEnabled">false</item>
+        <item name="boxBackgroundColor">@color/cupid_surface</item>
+        <item name="boxStrokeColor">@color/input_stroke</item>
+        <item name="boxStrokeErrorColor">@color/cupid_rose</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">1.5dp</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="errorTextColor">@color/cupid_rose</item>
+        <item name="errorIconDrawable">@null</item>
+        <item name="endIconTint">@color/cupid_text_hint</item>
+        <item name="android:textColorHint">@color/cupid_text_hint</item>
+    </style>
+
+    <style name="Widget.Cupid.EditText" parent="Widget.Material3.TextInputEditText.OutlinedBox">
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/cupid_text_dark</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+    </style>
+
+    <!-- Chips -->
+    <style name="Widget.Cupid.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/chip_background</item>
+        <item name="chipStrokeColor">@color/chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipCornerRadius">18dp</item>
+        <item name="chipMinHeight">36dp</item>
+        <item name="chipStartPadding">6dp</item>
+        <item name="chipEndPadding">6dp</item>
+        <item name="iconStartPadding">2dp</item>
+        <item name="textStartPadding">4dp</item>
+        <item name="textEndPadding">4dp</item>
+        <item name="chipIconSize">14dp</item>
+        <item name="chipIconTint">@null</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cupid.Chip</item>
+        <item name="android:textColor">@color/chip_text</item>
+        <item name="rippleColor">@color/cupid_blush</item>
+        <item name="closeIcon">@drawable/ic_close_small</item>
+        <item name="closeIconSize">14dp</item>
+        <item name="closeIconTint">@null</item>
+        <item name="closeIconStartPadding">2dp</item>
+        <item name="closeIconEndPadding">2dp</item>
+    </style>
+
+    <style name="Widget.Cupid.Chip.Static">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:checkable">false</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+    </style>
+
+    <!-- Filter cards (5.1 Bộ lọc) -->
+    <style name="Widget.Cupid.FilterCard" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">16dp</item>
+    </style>
+
+    <style name="Widget.Cupid.FilterCard.Icon" parent="">
+        <item name="android:layout_width">27dp</item>
+        <item name="android:layout_height">27dp</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+
+    <style name="Widget.Cupid.FilterCard.Title" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cupid.CardTitle</item>
+    </style>
+
+    <style name="Widget.Cupid.FilterCard.Value" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cupid.Value</item>
+    </style>
+
+    <style name="Widget.Cupid.FilterCard.Limits" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <!-- Sliders: round thumb with a pink ring, like the filter design -->
+    <style name="Widget.Cupid.Slider" parent="Widget.MaterialComponents.Slider">
+        <item name="trackColorActive">@color/cupid_primary</item>
+        <item name="trackColorInactive">@color/cupid_blush</item>
+        <item name="trackHeight">5dp</item>
+        <item name="thumbColor">@color/white</item>
+        <item name="thumbStrokeColor">@color/cupid_primary</item>
+        <item name="thumbStrokeWidth">3dp</item>
+        <item name="thumbWidth">24dp</item>
+        <item name="thumbHeight">24dp</item>
+        <item name="thumbTrackGapSize">0dp</item>
+        <item name="trackStopIndicatorSize">0dp</item>
+        <item name="trackCornerSize">3dp</item>
+        <item name="trackInsideCornerSize">3dp</item>
+        <item name="thumbRadius">12dp</item>
+        <item name="haloColor">@color/cupid_blush</item>
+        <item name="labelBehavior">gone</item>
+    </style>
+
+    <style name="Widget.Cupid.RangeSlider" parent="Widget.MaterialComponents.Slider">
+        <item name="trackColorActive">@color/cupid_primary</item>
+        <item name="trackColorInactive">@color/cupid_blush</item>
+        <item name="trackHeight">5dp</item>
+        <item name="thumbColor">@color/white</item>
+        <item name="thumbStrokeColor">@color/cupid_primary</item>
+        <item name="thumbStrokeWidth">3dp</item>
+        <item name="thumbWidth">24dp</item>
+        <item name="thumbHeight">24dp</item>
+        <item name="thumbTrackGapSize">0dp</item>
+        <item name="trackStopIndicatorSize">0dp</item>
+        <item name="trackCornerSize">3dp</item>
+        <item name="trackInsideCornerSize">3dp</item>
+        <item name="thumbRadius">12dp</item>
+        <item name="haloColor">@color/cupid_blush</item>
+        <item name="labelBehavior">gone</item>
+    </style>
+
+    <!-- Bottom navigation -->
+    <style name="Widget.Cupid.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
+        <item name="backgroundTint">@color/cupid_surface</item>
+        <item name="itemIconTint">@color/nav_item</item>
+        <item name="itemTextColor">@color/nav_item</item>
+        <item name="itemIconSize">21dp</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.Cupid.NavLabel</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.Cupid.NavLabel.Active</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.Cupid.BottomNavigation.Indicator</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <style name="Widget.Cupid.BottomNavigation.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/cupid_blush</item>
+        <item name="android:width">44dp</item>
+        <item name="android:height">29dp</item>
+    </style>
+
+    <!-- Bottom sheet -->
+    <style name="Widget.Cupid.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/cupid_surface</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Cupid.Sheet</item>
+    </style>
+
+    <style name="ShapeAppearance.Cupid.Sheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">28dp</item>
+        <item name="cornerSizeTopRight">28dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+
+    <!-- Profile photos (10, 10.1) -->
+    <style name="ShapeAppearance.Cupid.Photo" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">18dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Cupid.Photo.Large">
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Cupid.Photo.Small">
+        <item name="cornerSize">16dp</item>
+    </style>
+
+    <!-- Labels above edit fields (10.1) -->
+    <style name="Widget.Cupid.EditLabel" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">14dp</item>
+        <item name="android:layout_marginBottom">7dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Cupid.CardTitle</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="Widget.Cupid.TextInputLayout.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="hintEnabled">false</item>
+        <item name="boxBackgroundColor">@color/cupid_surface</item>
+        <item name="boxStrokeColor">@color/input_stroke</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">1.5dp</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="endIconDrawable">@drawable/ic_chevron_down</item>
+        <item name="endIconTint">@null</item>
+    </style>
+
+    <!-- 10.2a Đổi mật khẩu -->
+    <style name="Widget.Cupid.TextInputLayout.Password">
+        <item name="endIconMode">password_toggle</item>
+        <item name="endIconDrawable">@drawable/ic_eye</item>
+        <item name="endIconTint">@null</item>
+    </style>
+
+    <style name="Widget.Cupid.StrengthSegment" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_strength_segment</item>
+    </style>
+
+    <style name="Widget.Cupid.PasswordRule" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/cupid_text_muted</item>
+    </style>
+
+    <!-- Snackbar -->
+    <style name="Widget.Cupid.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="backgroundTint">@color/cupid_text_dark</item>
+    </style>
+
+    <style name="Widget.Cupid.Snackbar.Text" parent="Widget.Material3.Snackbar.TextView">
+        <item name="android:fontFamily">@font/inter_regular</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+</resources>

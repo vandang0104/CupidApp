@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cupid_background"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="12dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/back"
+            style="@style/Widget.Cupid.IconButton"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="@string/action_back"
+            app:icon="@drawable/ic_chevron_left" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/filter_title"
+                android:textAppearance="@style/TextAppearance.Cupid.Headline" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/filter_subtitle"
+                android:textAppearance="@style/TextAppearance.Cupid.Body" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="16dp">
+
+            <!-- Độ tuổi -->
+            <LinearLayout style="@style/Widget.Cupid.FilterCard">
+
+                <ImageView
+                    style="@style/Widget.Cupid.FilterCard.Icon"
+                    android:src="@drawable/ic_cake" />
+
+                <TextView
+                    style="@style/Widget.Cupid.FilterCard.Title"
+                    android:text="@string/filter_age" />
+
+                <TextView
+                    android:id="@+id/age_value"
+                    style="@style/Widget.Cupid.FilterCard.Value" />
+
+                <com.google.android.material.slider.RangeSlider
+                    android:id="@+id/age_slider"
+                    style="@style/Widget.Cupid.RangeSlider"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="-12dp"
+                    android:contentDescription="@string/filter_age"
+                    android:valueFrom="18"
+                    android:valueTo="60" />
+
+                <LinearLayout style="@style/Widget.Cupid.FilterCard.Limits">
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Widget.Cupid.Chip.Static"
+                        android:text="@string/filter_age_min" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Widget.Cupid.Chip.Static"
+                        android:text="@string/filter_age_max" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Chiều cao -->
+            <LinearLayout
+                style="@style/Widget.Cupid.FilterCard"
+                android:layout_marginTop="16dp">
+
+                <ImageView
+                    style="@style/Widget.Cupid.FilterCard.Icon"
+                    android:src="@drawable/ic_move_vertical" />
+
+                <TextView
+                    style="@style/Widget.Cupid.FilterCard.Title"
+                    android:text="@string/filter_height" />
+
+                <TextView
+                    android:id="@+id/height_value"
+                    style="@style/Widget.Cupid.FilterCard.Value" />
+
+                <com.google.android.material.slider.RangeSlider
+                    android:id="@+id/height_slider"
+                    style="@style/Widget.Cupid.RangeSlider"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="-12dp"
+                    android:contentDescription="@string/filter_height"
+                    android:valueFrom="140"
+                    android:valueTo="200" />
+
+                <LinearLayout style="@style/Widget.Cupid.FilterCard.Limits">
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Widget.Cupid.Chip.Static"
+                        android:text="@string/filter_height_min" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Widget.Cupid.Chip.Static"
+                        android:text="@string/filter_height_max" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Khoảng cách tối đa -->
+            <LinearLayout
+                style="@style/Widget.Cupid.FilterCard"
+                android:layout_marginTop="16dp">
+
+                <ImageView
+                    style="@style/Widget.Cupid.FilterCard.Icon"
+                    android:src="@drawable/ic_map_pin_large" />
+
+                <TextView
+                    style="@style/Widget.Cupid.FilterCard.Title"
+                    android:text="@string/filter_distance" />
+
+                <TextView
+                    android:id="@+id/distance_value"
+                    style="@style/Widget.Cupid.FilterCard.Value" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/distance_slider"
+                    style="@style/Widget.Cupid.Slider"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="-12dp"
+                    android:contentDescription="@string/filter_distance"
+                    android:valueFrom="1"
+                    android:valueTo="50" />
+
+                <LinearLayout style="@style/Widget.Cupid.FilterCard.Limits">
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Widget.Cupid.Chip.Static"
+                        android:text="@string/filter_distance_min" />
+
+                    <Space
+                        android:layout_width="0dp"
+                        android:layout_height="0dp"
+                        android:layout_weight="1" />
+
+                    <com.google.android.material.chip.Chip
+                        style="@style/Widget.Cupid.Chip.Static"
+                        android:text="@string/filter_distance_max" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/filter_distance_note"
+                    android:textAppearance="@style/TextAppearance.Cupid.Body" />
+            </LinearLayout>
+
+            <!-- Sở thích -->
+            <LinearLayout
+                style="@style/Widget.Cupid.FilterCard"
+                android:layout_marginTop="16dp">
+
+                <ImageView
+                    style="@style/Widget.Cupid.FilterCard.Icon"
+                    android:src="@drawable/ic_heart_outline" />
+
+                <TextView
+                    style="@style/Widget.Cupid.FilterCard.Title"
+                    android:text="@string/filter_interests" />
+
+                <TextView
+                    android:id="@+id/interests_value"
+                    style="@style/Widget.Cupid.FilterCard.Value" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/interest_chips"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:chipSpacingHorizontal="8dp"
+                    app:chipSpacingVertical="10dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/filter_interests_note"
+                    android:textAppearance="@style/TextAppearance.Cupid.Body" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/filter_footer"
+                android:textAppearance="@style/TextAppearance.Cupid.Body"
+                android:textSize="14sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/reset"
+                style="@style/Widget.Cupid.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/filter_reset" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:id="@+id/footer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cupid_background"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="8dp"
+        android:paddingBottom="16dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/save"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/filter_save"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center_horizontal"
+            android:text="@string/filter_save_note"
+            android:textAppearance="@style/TextAppearance.Cupid.Body"
+            android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>

@@ -2,4 +2,23 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Cupid palette (Figma) -->
+    <color name="cupid_primary">#FF5069</color>
+    <color name="cupid_rose">#E94057</color>
+    <color name="cupid_background">#FCEBEE</color>
+    <color name="cupid_surface">#FCF8F8</color>
+    <color name="cupid_outline">#E3D7DA</color>
+    <color name="cupid_input_outline">#DDDDDD</color>
+    <color name="cupid_blush">#FCE2E7</color>
+    <color name="cupid_pink">#F4A5B3</color>
+    <color name="cupid_progress_inactive">#80F4A5B3</color>
+    <color name="cupid_text_muted">#9B626E</color>
+    <color name="cupid_text_hint">#A78D93</color>
+    <color name="cupid_text_dark">#49343B</color>
+    <color name="cupid_tagline">#B8B76E79</color>
+    <color name="cupid_rose_soft">#B3E94057</color>
+    <color name="cupid_title_shadow">#299B626E</color>
+    <color name="cupid_photo_scrim">#DE251B20</color>
+    <color name="cupid_photo_scrim_clear">#00251B20</color>
 </resources>

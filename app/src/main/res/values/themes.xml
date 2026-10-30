@@ -1,9 +1,51 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.CupidApp" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <!-- Base application theme. The Figma design only has a light palette. -->
+    <style name="Base.Theme.CupidApp" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/cupid_primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/cupid_blush</item>
+        <item name="colorOnPrimaryContainer">@color/cupid_rose</item>
+        <item name="colorSecondary">@color/cupid_rose</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorError">@color/cupid_rose</item>
+        <item name="colorSurface">@color/cupid_surface</item>
+        <!-- Menus, date picker and dialogs read these; without them M3 falls back to purple -->
+        <item name="colorSurfaceContainerLowest">@color/white</item>
+        <item name="colorSurfaceContainerLow">@color/cupid_surface</item>
+        <item name="colorSurfaceContainer">@color/cupid_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/cupid_surface</item>
+        <item name="colorSurfaceContainerHighest">@color/cupid_blush</item>
+        <item name="colorSurfaceVariant">@color/cupid_blush</item>
+        <item name="colorSecondaryContainer">@color/cupid_blush</item>
+        <item name="colorOnSecondaryContainer">@color/cupid_rose</item>
+        <item name="colorTertiary">@color/cupid_rose</item>
+        <item name="colorOnSurface">@color/cupid_text_dark</item>
+        <item name="colorOnSurfaceVariant">@color/cupid_text_muted</item>
+        <item name="colorOutline">@color/cupid_outline</item>
+        <item name="android:colorBackground">@color/cupid_background</item>
+        <item name="android:windowBackground">@color/cupid_background</item>
+        <item name="android:textColorPrimary">@color/cupid_text_dark</item>
+        <item name="android:textColorSecondary">@color/cupid_text_muted</item>
+        <item name="android:textColorHint">@color/cupid_text_hint</item>
+        <item name="colorControlActivated">@color/cupid_rose</item>
+        <!-- Keep surfaces at their exact Figma colors instead of M3's primary-tinted elevation -->
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="materialButtonStyle">@style/Widget.Cupid.Button</item>
+        <item name="textInputStyle">@style/Widget.Cupid.TextInputLayout</item>
+        <item name="chipStyle">@style/Widget.Cupid.Chip</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Cupid.BottomSheetDialog</item>
+        <item name="snackbarStyle">@style/Widget.Cupid.Snackbar</item>
+        <item name="snackbarTextViewStyle">@style/Widget.Cupid.Snackbar.Text</item>
     </style>
 
     <style name="Theme.CupidApp" parent="Base.Theme.CupidApp" />
+
+    <style name="ThemeOverlay.Cupid.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Cupid.BottomSheet</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="materialButtonStyle">@style/Widget.Cupid.Button</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="android:navigationBarColor">@color/cupid_surface</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+    </style>
 </resources>

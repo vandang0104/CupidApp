@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cupid_background">
+
+    <ImageView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:layout_marginBottom="-40dp"
+        android:adjustViewBounds="true"
+        android:importantForAccessibility="no"
+        android:src="@drawable/deco_wave" />
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="16dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/back"
+                style="@style/Widget.Cupid.IconButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_marginTop="8dp"
+                android:contentDescription="@string/action_back"
+                app:icon="@drawable/ic_chevron_left" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:paddingHorizontal="24dp">
+
+                <TextView
+                    style="@style/Widget.Cupid.Title"
+                    android:layout_marginTop="40dp"
+                    android:text="@string/otp_title" />
+
+                <TextView
+                    style="@style/Widget.Cupid.Subtitle"
+                    android:layout_marginTop="24dp"
+                    android:text="@string/otp_message"
+                    android:textColor="@color/cupid_rose"
+                    android:textSize="18sp" />
+
+                <LinearLayout
+                    android:id="@+id/otp_boxes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp"
+                    android:orientation="horizontal" />
+
+                <TextView
+                    style="@style/Widget.Cupid.Subtitle"
+                    android:layout_marginTop="36dp"
+                    android:fontFamily="@font/inter_regular"
+                    android:text="@string/otp_not_received"
+                    android:textColor="@color/cupid_text_dark"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/resend"
+                    style="@style/Widget.Cupid.TextLink"
+                    android:layout_gravity="center_horizontal"
+                    android:fontFamily="@font/inter_semibold"
+                    android:textColor="@color/cupid_primary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/submit"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="20dp"
+                    android:layout_marginTop="40dp"
+                    android:enabled="false"
+                    android:text="@string/action_continue" />
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:minHeight="32dp" />
+
+                <TextView
+                    android:id="@+id/login_link"
+                    style="@style/Widget.Cupid.TextLink"
+                    android:layout_gravity="center_horizontal" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>
