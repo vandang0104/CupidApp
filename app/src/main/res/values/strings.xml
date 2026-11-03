@@ -208,4 +208,45 @@
     <string name="filter_reset">Đặt lại mặc định</string>
     <string name="filter_save">Lưu bộ lọc</string>
     <string name="filter_save_note">Áp dụng cho những hồ sơ tiếp theo.</string>
+    <!-- 5.2 Ghép đôi -->
+    <string name="match_title">Cupid se duyên</string>
+    <string name="match_headline">Hai bạn hợp gu rồi!</string>
+    <string name="match_message">%1$s cũng thích bạn. Một lời chào có thể mở đầu một câu chuyện thật đẹp.</string>
+    <string name="match_photo_of">Ảnh của %1$s</string>
+    <string name="match_common_title">%1$d điều khiến hai bạn gần nhau hơn</string>
+    <string name="match_location_info">Cùng ở %1$s · Cách nhau %2$d km</string>
+    <string name="match_start_chat">Bắt đầu trò chuyện</string>
+    <string name="match_keep_exploring">Tiếp tục khám phá</string>
+
+    <string name="friends_notifications">Thông báo</string>
+    <string name="friends_tab_find">Tìm bạn</string>
+    <string name="friends_tab_friends">Bạn bè · %1$d</string>
+    <string name="friends_tab_requests">Lời mời · %1$d</string>
+    <string name="friends_action_respond">Phản hồi</string>
+    <string name="friends_action_add">Kết bạn</string>
+    <string name="friends_action_friend">Bạn bè</string>
+
+    <!-- 6. Tìm và kết bạn -->
+    <string name="friends_find_title">Tìm và kết bạn</string>
+    <string name="friends_find_subtitle">Thêm bạn mới, thêm câu chuyện vui</string>
+    <string name="friends_search_by_name">Tìm theo tên</string>
+    <string name="friends_search_name_hint">Tìm tên hoặc tên hiển thị…</string>
+    <string name="friends_suggest_title">Có thể bạn muốn kết nối</string>
+    <string name="friends_suggest_count">%1$d người dùng tại %2$s</string>
+
+    <!-- 6.1 Bạn bè -->
+    <string name="friends_title">Bạn bè</string>
+    <string name="friends_subtitle">Những kết nối nhỏ, niềm vui lớn</string>
+    <string name="friends_requests_title">Lời mời kết bạn</string>
+    <string name="friends_request_name">Ngọc Hạ, 24</string>
+    <string name="friends_request_meta">TP. Hồ Chí Minh · 10 phút trước</string>
+    <string name="friends_request_note">Cùng thích cà phê và đọc sách với bạn.</string>
+    <string name="friends_accept">Chấp nhận</string>
+    <string name="friends_decline">Từ chối</string>
+    <string name="friends_list_title">Bạn bè của bạn</string>
+    <string name="friends_search_list_hint">Tìm trong danh sách bạn bè</string>
+    <string name="friends_find_more">Tìm thêm bạn mới</string>
+    <string name="friends_open_chat">Nhắn tin với %1$s</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

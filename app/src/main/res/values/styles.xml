@@ -1,6 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <style name="ShapeAppearance.Cupid.Photo.Match">
+        <item name="cornerSize">28dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Cupid.Avatar" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="Widget.Cupid.Button.Compact">
+        <item name="android:minHeight">40dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="cornerRadius">20dp</item>
+    </style>
+
+    <style name="Widget.Cupid.Button.Outlined.Compact">
+        <item name="android:minHeight">40dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="cornerRadius">20dp</item>
+    </style>
+
     <!-- Typography: Baloo 2 for headings and chips, Inter for body and buttons -->
     <style name="TextAppearance.Cupid.Display" parent="TextAppearance.Material3.HeadlineLarge">
         <item name="android:fontFamily">@font/baloo2_bold</item>
