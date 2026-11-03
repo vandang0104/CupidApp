@@ -230,4 +230,17 @@
     <fragment
         android:id="@+id/filterFragment"
         android:name="com.example.cupid.ui.home.FilterFragment" />
+    <!-- 5.2 Ghép đôi -->
+    <fragment
+        android:id="@+id/matchFragment"
+        android:name="com.example.cupid.ui.match.MatchFragment" />
+    <!-- 6.1 Bạn bè -->
+    <fragment
+        android:id="@+id/friendsFragment"
+        android:name="com.example.cupid.ui.friends.FriendsFragment" />
+    <!-- 6. Tìm và kết bạn -->
+    <fragment
+        android:id="@+id/findFriendsFragment"
+        android:name="com.example.cupid.ui.friends.FindFriendsFragment" />
+
 </navigation>
