@@ -235,6 +235,13 @@
             app:exitAnim="@anim/slide_out_left"
             app:popEnterAnim="@anim/slide_in_left"
             app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_home_to_settings"
+            app:destination="@id/settingsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
     </fragment>
 
     <!-- 7.1 Đăng bài -->
@@ -264,6 +271,57 @@
     <fragment
         android:id="@+id/videoCallFragment"
         android:name="com.example.cupid.ui.chat.VideoCallFragment" />
+
+    <!-- 10.2 Cài đặt -->
+    <fragment
+        android:id="@+id/settingsFragment"
+        android:name="com.example.cupid.ui.profile.SettingsFragment">
+        <action
+            android:id="@+id/action_settings_to_editProfile"
+            app:destination="@id/editProfileFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_settings_to_changePassword"
+            app:destination="@id/changePasswordFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_settings_to_report"
+            app:destination="@id/reportFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_settings_to_blockList"
+            app:destination="@id/blockListFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_settings_to_login"
+            app:destination="@id/loginFragment"
+            app:enterAnim="@anim/fade_in"
+            app:exitAnim="@anim/fade_out"
+            app:popUpTo="@id/nav_graph"
+            app:popUpToInclusive="true" />
+    </fragment>
+
+    <!-- 10.2b Báo cáo -->
+    <fragment
+        android:id="@+id/reportFragment"
+        android:name="com.example.cupid.ui.profile.ReportFragment" />
+
+    <!-- 10.2c Danh sách chặn -->
+    <fragment
+        android:id="@+id/blockListFragment"
+        android:name="com.example.cupid.ui.profile.BlockListFragment" />
 
     <!-- 10.2a Đổi mật khẩu (opened from "Tài khoản và cài đặt" until 10.2 Cài đặt exists) -->
     <fragment
