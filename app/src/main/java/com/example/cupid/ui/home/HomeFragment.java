@@ -13,6 +13,7 @@ import androidx.fragment.app.FragmentTransaction;
 
 import com.example.cupid.R;
 import com.example.cupid.databinding.FragmentHomeBinding;
+import com.example.cupid.ui.feed.FeedFragment;
 import com.example.cupid.ui.profile.ProfileFragment;
 
 /** Main shell with the bottom navigation: "Khám phá" and "Hồ sơ" are built, the rest are placeholders. */
@@ -79,7 +80,7 @@ public class HomeFragment extends Fragment {
 
     private static Fragment createTab(int tabId) {
         if (tabId == R.id.tab_friends) return ComingSoonFragment.newInstance(R.string.nav_friends);
-        if (tabId == R.id.tab_feed) return ComingSoonFragment.newInstance(R.string.nav_feed);
+        if (tabId == R.id.tab_feed) return new FeedFragment();
         if (tabId == R.id.tab_matches) return ComingSoonFragment.newInstance(R.string.nav_matches);
         if (tabId == R.id.tab_profile) return new ProfileFragment();
         return new DiscoverFragment();

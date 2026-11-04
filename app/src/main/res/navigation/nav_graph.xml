@@ -214,7 +214,31 @@
             app:exitAnim="@anim/slide_out_left"
             app:popEnterAnim="@anim/slide_in_left"
             app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_home_to_createPost"
+            app:destination="@id/createPostFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_home_to_comments"
+            app:destination="@id/commentsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
     </fragment>
+
+    <!-- 7.1 Đăng bài -->
+    <fragment
+        android:id="@+id/createPostFragment"
+        android:name="com.example.cupid.ui.feed.CreatePostFragment" />
+
+    <!-- 7.2 Bình luận -->
+    <fragment
+        android:id="@+id/commentsFragment"
+        android:name="com.example.cupid.ui.feed.CommentsFragment" />
 
     <!-- 10.2a Đổi mật khẩu (opened from "Tài khoản và cài đặt" until 10.2 Cài đặt exists) -->
     <fragment
