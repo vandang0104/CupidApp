@@ -214,7 +214,56 @@
             app:exitAnim="@anim/slide_out_left"
             app:popEnterAnim="@anim/slide_in_left"
             app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_home_to_createPost"
+            app:destination="@id/createPostFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_home_to_comments"
+            app:destination="@id/commentsFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+        <action
+            android:id="@+id/action_home_to_chat"
+            app:destination="@id/chatFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
     </fragment>
+
+    <!-- 7.1 Đăng bài -->
+    <fragment
+        android:id="@+id/createPostFragment"
+        android:name="com.example.cupid.ui.feed.CreatePostFragment" />
+
+    <!-- 7.2 Bình luận -->
+    <fragment
+        android:id="@+id/commentsFragment"
+        android:name="com.example.cupid.ui.feed.CommentsFragment" />
+
+    <!-- 8.1 Trò chuyện chi tiết -->
+    <fragment
+        android:id="@+id/chatFragment"
+        android:name="com.example.cupid.ui.chat.ChatFragment">
+        <action
+            android:id="@+id/action_chat_to_videoCall"
+            app:destination="@id/videoCallFragment"
+            app:enterAnim="@anim/fade_in"
+            app:exitAnim="@anim/fade_out"
+            app:popEnterAnim="@anim/fade_in"
+            app:popExitAnim="@anim/fade_out" />
+    </fragment>
+
+    <!-- 8.2 Cuộc gọi Video -->
+    <fragment
+        android:id="@+id/videoCallFragment"
+        android:name="com.example.cupid.ui.chat.VideoCallFragment" />
 
     <!-- 10.2a Đổi mật khẩu (opened from "Tài khoản và cài đặt" until 10.2 Cài đặt exists) -->
     <fragment

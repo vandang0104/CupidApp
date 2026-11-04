@@ -218,6 +218,59 @@
     <string name="match_start_chat">Bắt đầu trò chuyện</string>
     <string name="match_keep_exploring">Tiếp tục khám phá</string>
 
+    <!-- 7. Bảng tin (Feed) -->
+    <string name="feed_title">Bảng tin</string>
+    <string name="feed_subtitle">Chia sẻ một chút về ngày của bạn</string>
+    <string name="feed_prompt_hint">%1$s ơi, hôm nay có gì vui?</string>
+    <string name="feed_tab_for_you">Dành cho bạn</string>
+    <string name="feed_tab_friends">Bạn bè</string>
+    <string name="feed_like_count">%1$d lượt thích</string>
+    <string name="feed_comment_count">%1$d bình luận</string>
+    <string name="feed_like_comment_summary">%1$d lượt thích · %2$d bình luận</string>
+    <string name="feed_reply">Trả lời</string>
+
+    <!-- 7.1 Đăng bài -->
+    <string name="post_create_title">Đăng bài</string>
+    <string name="post_draft_button">Bản nháp</string>
+    <string name="post_privacy_everyone">Mọi người</string>
+    <string name="post_input_default_text">Cuối tuần này mình định khám phá một quán cà phê mới ở quận 3. Ai có quán ruột với nhạc hay và góc ngồi thật chill không? ☕</string>
+    <string name="post_input_hint">Viết suy nghĩ của bạn...</string>
+    <string name="post_char_count">%1$d / 1.000 ký tự</string>
+    <string name="post_add_photo_title">Thêm ảnh vào bài viết</string>
+    <string name="post_add_photo_subtitle">Không bắt buộc · Tối đa 4 ảnh</string>
+    <string name="post_guideline_title">Một không gian dễ thương</string>
+    <string name="post_guideline_content">Chia sẻ chân thành và tôn trọng mọi người. Đừng đăng thông tin riêng tư của người khác nhé.</string>
+    <string name="post_submit">Đăng bài</string>
+    <string name="post_footer_note">Chia sẻ với mọi người trên Cupid.</string>
+    <string name="post_success_toast">Bài viết đã được đăng!</string>
+    <string name="post_draft_toast">Đã lưu bản nháp</string>
+
+    <!-- 7.2 Bình luận -->
+    <string name="comments_title">Bình luận</string>
+    <string name="comments_all_header">Tất cả bình luận · %1$d</string>
+    <string name="comments_input_hint">Viết bình luận của bạn...</string>
+    <string name="comments_send_desc">Gửi bình luận</string>
+
+    <!-- 8. Ghép đôi & Trò chuyện -->
+    <string name="matches_tab_title">Ghép đôi</string>
+    <string name="matches_subtitle">Những người cũng muốn biết bạn hơn</string>
+    <string name="matches_want_match_header">Muốn ghép đôi · %1$d</string>
+    <string name="matches_meta_info">Ghép đôi hôm nay · %1$d sở thích chung</string>
+    <string name="matches_tag_new">Mới</string>
+    <string name="matches_btn_accept">Đồng ý</string>
+    <string name="matches_btn_skip">Bỏ qua</string>
+    <string name="chat_search_hint">Tìm cuộc trò chuyện</string>
+    <string name="chat_section_title">Trò chuyện</string>
+    <string name="chat_banner_matched">💖 Hai bạn đã ghép đôi hôm nay</string>
+    <string name="chat_status_online">Đang hoạt động</string>
+    <string name="chat_input_hint">Nhắn cho %1$s...</string>
+    <string name="chat_typing_indicator">%1$s đang nhập...</string>
+    <string name="video_call_status">Đang gọi video · 02:34</string>
+    <string name="video_call_security_note">Bạn đang kết nối với %1$s</string>
+    <string name="video_call_mute_mic">Tắt mic</string>
+    <string name="video_call_mute_cam">Tắt camera</string>
+    <string name="video_call_end">Kết thúc</string>
+
     <string name="friends_notifications">Thông báo</string>
     <string name="friends_tab_find">Tìm bạn</string>
     <string name="friends_tab_friends">Bạn bè · %1$d</string>
