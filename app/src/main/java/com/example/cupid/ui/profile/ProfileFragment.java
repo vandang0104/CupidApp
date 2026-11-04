@@ -37,10 +37,8 @@ public class ProfileFragment extends Fragment {
         binding.edit.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.action_home_to_editProfile));
         // 10.2 Cài đặt is not built yet, so "Tài khoản và cài đặt" goes straight to 10.2a.
-        binding.settings.setOnClickListener(v ->
-                Snackbar.make(v, R.string.feature_coming_soon, Snackbar.LENGTH_SHORT)
-                        .setAnchorView(requireActivity().findViewById(R.id.bottom_nav))
-                        .show());
+        binding.settings.setOnClickListener(v -> NavHostFragment.findNavController(this)
+                .navigate(R.id.action_home_to_settings));
         binding.account.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.action_home_to_changePassword));
     }

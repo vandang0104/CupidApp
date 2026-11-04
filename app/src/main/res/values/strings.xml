@@ -271,6 +271,43 @@
     <string name="video_call_mute_cam">Tắt camera</string>
     <string name="video_call_end">Kết thúc</string>
 
+    <!-- 10.2 Cài đặt & An toàn -->
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_section_account">Tài khoản</string>
+    <string name="settings_personal_info">Thông tin cá nhân</string>
+    <string name="settings_change_password">Đổi mật khẩu</string>
+    <string name="settings_notifications">Thông báo</string>
+    <string name="settings_section_safety">An toàn &amp; hỗ trợ</string>
+    <string name="settings_report">Báo cáo</string>
+    <string name="settings_report_desc">Hồ sơ, tin nhắn hoặc hành vi không phù hợp</string>
+    <string name="settings_block_list">Danh sách chặn</string>
+    <string name="settings_logout">Đăng xuất</string>
+    <string name="settings_version">Cupid · Phiên bản 1.0.0</string>
+
+    <!-- 10.2b Báo cáo -->
+    <string name="report_title">Báo cáo</string>
+    <string name="report_status_review">Hồ sơ đang được báo cáo · Cupid xem xét kín đáo</string>
+    <string name="report_question">Bạn muốn báo cáo điều gì?</string>
+    <string name="report_reason_fake">Hồ sơ giả hoặc mạo danh</string>
+    <string name="report_reason_inappropriate">Nội dung không phù hợp</string>
+    <string name="report_reason_harassment">Quấy rối hoặc đe dọa</string>
+    <string name="report_reason_spam">Spam hoặc lừa đảo</string>
+    <string name="report_reason_underage">Người dùng dưới 18 tuổi</string>
+    <string name="report_reason_other">Lý do khác</string>
+    <string name="report_description_title">Mô tả thêm (không bắt buộc)</string>
+    <string name="report_description_hint">Kể thêm để Cupid hiểu rõ hơn...</string>
+    <string name="report_block_switch">Chặn %1$s sau khi gửi báo cáo</string>
+    <string name="report_submit">Gửi báo cáo</string>
+    <string name="report_success_toast">Đã gửi báo cáo</string>
+
+    <!-- 10.2c Danh sách chặn -->
+    <string name="block_list_title">Danh sách chặn</string>
+    <string name="block_list_subtitle">Người bị chặn không thể xem hồ sơ hay nhắn tin cho bạn.</string>
+    <string name="block_list_header">Đã chặn · %1$d</string>
+    <string name="block_list_unblock">Bỏ chặn</string>
+    <string name="block_list_footer">Bạn có thể bỏ chặn bất cứ lúc nào. Người được bỏ chặn sẽ không nhận được thông báo.</string>
+    <string name="block_list_unblocked_toast">Đã bỏ chặn %1$s</string>
+
     <string name="friends_notifications">Thông báo</string>
     <string name="friends_tab_find">Tìm bạn</string>
     <string name="friends_tab_friends">Bạn bè · %1$d</string>
