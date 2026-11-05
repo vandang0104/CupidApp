@@ -19,10 +19,19 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.model.SendOtpRequest;
+import com.example.cupid.data.model.VerifyOtpResponse;
 import com.example.cupid.databinding.FragmentOtpBinding;
 import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.TextLinks;
 import com.google.android.material.snackbar.Snackbar;
+
+import android.widget.Toast;
+import com.example.cupid.data.api.ApiClient;
+import com.example.cupid.data.model.VerifyOtpRequest;
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /** 2.1 / 3.1 Xác minh OTP — one screen for both the sign-up and the password-reset flow. */
 public class OtpFragment extends Fragment {
@@ -66,13 +75,83 @@ public class OtpFragment extends Fragment {
         buildDigitBoxes();
 
         binding.submit.setOnClickListener(v -> {
-            // TODO: gửi mã OTP lên backend để xác minh.
-            nav.navigate(isRegister() ? R.id.action_otp_to_registerInfo : R.id.action_otp_to_resetPassword);
+            // 1. Lấy email đã được truyền từ màn trước sang
+            String email = requireArguments().getString(ARG_EMAIL);
+
+            // 2. Gom 6 ô chữ số OTP thành một chuỗi hoàn chỉnh
+            StringBuilder sb = new StringBuilder();
+            for (EditText digit : digits) {
+                if (digit != null) {
+                    sb.append(digit.getText().toString());
+                }
+            }
+            String otpCode = sb.toString();
+
+            if (otpCode.length() < 6) {
+                Toast.makeText(requireContext(), "Vui lòng nhập đủ 6 số OTP", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            VerifyOtpRequest request = new VerifyOtpRequest(email, otpCode);
+
+            // 3. Gọi API Xác thực OTP
+            ApiClient.getApiService(requireContext()).verifyOtp(request).enqueue(new Callback<VerifyOtpResponse>() {
+                @Override
+                public void onResponse(@NonNull Call<VerifyOtpResponse> call, @NonNull Response<VerifyOtpResponse> response) {
+                    if (response.isSuccessful() && response.body() != null) {
+                        // Lấy registrationToken server trả về
+                        String regToken = response.body().getRegistrationToken();
+
+                        Toast.makeText(requireContext(), "Xác thực OTP thành công!", Toast.LENGTH_SHORT).show();
+
+                        // Đóng gói registrationToken để truyền sang màn nhập Họ tên & Mật khẩu
+                        Bundle args = new Bundle();
+                        args.putString("registration_token", regToken);
+
+                        // Chuyển màn hình phù hợp (Register hoặc Reset password)
+                        if (isRegister()) {
+                            nav.navigate(R.id.action_otp_to_registerInfo, args);
+                        } else {
+                            nav.navigate(R.id.action_otp_to_resetPassword, args);
+                        }
+                    } else {
+                        Toast.makeText(requireContext(), "Mã OTP không chính xác hoặc đã hết hạn!", Toast.LENGTH_SHORT).show();
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<VerifyOtpResponse> call, @NonNull Throwable t) {
+                    Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                }
+            });
         });
         binding.resend.setOnClickListener(v -> {
-            // TODO: gọi API gửi lại OTP.
-            Snackbar.make(v, R.string.otp_resent, Snackbar.LENGTH_SHORT).show();
-            startResendCooldown();
+            // Lấy email từ arguments
+            String email = requireArguments().getString(ARG_EMAIL);
+            if (email == null || email.isEmpty()) {
+                Toast.makeText(requireContext(), "Không tìm thấy email", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            SendOtpRequest request = new SendOtpRequest(email);
+
+            // Gọi API gửi lại OTP
+            ApiClient.getApiService(requireContext()).sendOtp(request).enqueue(new Callback<Void>() {
+                @Override
+                public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                    if (response.isSuccessful()) {
+                        Snackbar.make(v, R.string.otp_resent, Snackbar.LENGTH_SHORT).show();
+                        startResendCooldown(); // Bắt đầu đếm ngược 60 giây lại từ đầu
+                    } else {
+                        Toast.makeText(requireContext(), "Không thể gửi lại mã OTP, vui lòng thử lại!", Toast.LENGTH_SHORT).show();
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                    Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                }
+            });
         });
         TextLinks.bind(binding.loginLink,
                 isRegister() ? R.string.have_account : R.string.remembered_account,
