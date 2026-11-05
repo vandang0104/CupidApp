@@ -18,6 +18,15 @@ import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.TextLinks;
 import com.example.cupid.ui.common.Validators;
 
+import android.widget.Toast;
+
+import com.example.cupid.data.api.ApiClient;
+import com.example.cupid.data.model.SendOtpRequest;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 /** 2. Đăng ký */
 public class RegisterEmailFragment extends Fragment {
 
@@ -51,12 +60,30 @@ public class RegisterEmailFragment extends Fragment {
     }
 
     private void submit() {
-        if (!Validators.email(binding.emailLayout)) {
-            return;
-        }
-        // TODO: gọi API gửi OTP đăng ký.
-        NavHostFragment.findNavController(this).navigate(R.id.action_registerEmail_to_otp,
-                OtpFragment.args(OtpFragment.MODE_REGISTER, Validators.text(binding.emailLayout)));
+        String email = Validators.text(binding.emailLayout);
+
+        SendOtpRequest request = new SendOtpRequest(email);
+
+        ApiClient.getApiService(requireContext()).sendOtp(request).enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                if (response.isSuccessful()) {
+                    Toast.makeText(requireContext(), "Đã gửi mã OTP tới email của bạn", Toast.LENGTH_SHORT).show();
+
+                    // Chuyển sang màn OTP và truyền email theo
+                    NavHostFragment.findNavController(RegisterEmailFragment.this)
+                            .navigate(R.id.action_registerEmail_to_otp,
+                                    OtpFragment.args(OtpFragment.MODE_REGISTER, email));
+                } else {
+                    Toast.makeText(requireContext(), "Email đã tồn tại hoặc không hợp lệ!", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     @Override

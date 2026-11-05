@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,10 +14,18 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiClient;
+import com.example.cupid.data.local.TokenManager;
+import com.example.cupid.data.model.LoginResponse;
+import com.example.cupid.data.model.RegisterRequest;
 import com.example.cupid.databinding.FragmentRegisterInfoBinding;
 import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.TextLinks;
 import com.example.cupid.ui.common.Validators;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /** 2.2 Đăng ký tài khoản */
 public class RegisterInfoFragment extends Fragment {
@@ -58,8 +67,37 @@ public class RegisterInfoFragment extends Fragment {
         if (!valid) {
             return;
         }
-        // TODO: gọi API tạo tài khoản.
-        NavHostFragment.findNavController(this).navigate(R.id.action_registerInfo_to_registerSuccess);
+
+        NavController nav = NavHostFragment.findNavController(this);
+        String regToken = "";
+        if (getArguments() != null) {
+            regToken = getArguments().getString("registration_token", "");
+        }
+
+        String fullName = Validators.text(binding.fullNameLayout);
+        String password = Validators.text(binding.passwordLayout);
+
+        RegisterRequest request = new RegisterRequest(regToken, fullName, password);
+
+        ApiClient.getApiService(requireContext()).register(request).enqueue(new Callback<LoginResponse>() {
+            @Override
+            public void onResponse(@NonNull Call<LoginResponse> call, @NonNull Response<LoginResponse> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    String token = response.body().getAccessToken();
+                    TokenManager.getInstance(requireContext()).saveAuthToken(token);
+
+                    Toast.makeText(requireContext(), "Tạo tài khoản thành công!", Toast.LENGTH_SHORT).show();
+                    nav.navigate(R.id.action_registerInfo_to_registerSuccess);
+                } else {
+                    Toast.makeText(requireContext(), "Đăng ký thất bại, vui lòng thử lại!", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<LoginResponse> call, @NonNull Throwable t) {
+                Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     @Override
