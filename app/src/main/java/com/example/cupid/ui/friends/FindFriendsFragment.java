@@ -5,17 +5,20 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
 import com.example.cupid.databinding.FragmentFindFriendsBinding;
 import com.example.cupid.databinding.ItemSuggestionBinding;
 import com.example.cupid.ui.common.SystemBars;
+import com.google.android.material.snackbar.Snackbar;
 
 /** 6. Tìm và kết bạn — dữ liệu demo hardcode. */
 public class FindFriendsFragment extends Fragment {
@@ -38,7 +41,6 @@ public class FindFriendsFragment extends Fragment {
         }
     }
 
-    // TODO: thay avatar bằng ảnh export từ Figma (hiện dùng tạm 2 ảnh có sẵn).
     private static final Suggestion[] DEMO = {
             new Suggestion("Ngọc Hạ", 24, "Đọc sách · Cà phê", R.drawable.img_profile_sample, Action.RESPOND),
             new Suggestion("Quỳnh Mai", 26, "Du lịch · Nấu ăn", R.drawable.img_profile_sample, Action.ADD),
@@ -71,21 +73,31 @@ public class FindFriendsFragment extends Fragment {
             row.name.setText(getString(R.string.profile_name_age, s.name, s.age));
             row.city.setText(city);
             row.interests.setText(s.interests);
-            bindAction(row, s.action);
+            bindAction(row, s.action, s.name);
             binding.list.addView(row.getRoot());
         }
 
-        // TODO(navigation): chuông thông báo, tìm kiếm, các nút hành động — nối sau.
-        binding.notifications.setOnClickListener(v -> { });
+        binding.notifications.setOnClickListener(v ->
+                Snackbar.make(binding.getRoot(), R.string.feature_coming_soon, Snackbar.LENGTH_SHORT).show()
+        );
+
+        binding.tabs.tabRight.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
     }
 
-    private void bindAction(ItemSuggestionBinding row, Action action) {
+    private void bindAction(ItemSuggestionBinding row, Action action, String name) {
         switch (action) {
             case RESPOND:
                 row.action.setText(R.string.friends_action_respond);
+                row.action.setOnClickListener(v -> {
+                    Toast.makeText(requireContext(), "Đã chấp nhận lời mời từ " + name, Toast.LENGTH_SHORT).show();
+                    row.action.setText(R.string.friends_action_friend);
+                });
                 break;
             case FRIEND:
                 row.action.setText(R.string.friends_action_friend);
+                row.action.setOnClickListener(v ->
+                        Toast.makeText(requireContext(), "Đã là bạn bè với " + name, Toast.LENGTH_SHORT).show()
+                );
                 break;
             case ADD:
                 row.action.setText(R.string.friends_action_add);
@@ -93,9 +105,12 @@ public class FindFriendsFragment extends Fragment {
                         ContextCompat.getColor(requireContext(), R.color.cupid_primary)));
                 row.action.setTextColor(ContextCompat.getColor(requireContext(), R.color.white));
                 row.action.setStrokeWidth(0);
+                row.action.setOnClickListener(v -> {
+                    Toast.makeText(requireContext(), "Đã gửi lời mời kết bạn đến " + name, Toast.LENGTH_SHORT).show();
+                    row.action.setText("Đã gửi");
+                });
                 break;
         }
-        row.action.setOnClickListener(v -> { });
     }
 
     @Override

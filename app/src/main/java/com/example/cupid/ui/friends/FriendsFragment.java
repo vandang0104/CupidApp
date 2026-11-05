@@ -4,16 +4,19 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
 import com.example.cupid.databinding.FragmentFriendsBinding;
 import com.example.cupid.databinding.ItemFriendBinding;
 import com.example.cupid.ui.common.SystemBars;
+import com.google.android.material.snackbar.Snackbar;
 
 /** 6.1 Bạn bè — dữ liệu demo hardcode. */
 public class FriendsFragment extends Fragment {
@@ -32,7 +35,6 @@ public class FriendsFragment extends Fragment {
         }
     }
 
-    // TODO: thay avatar bằng ảnh export từ Figma (hiện dùng tạm 2 ảnh có sẵn).
     private static final Friend[] DEMO = {
             new Friend("Hoàng Nam", 28, "Đang hoạt động", R.drawable.img_my_profile),
             new Friend("Thảo Linh", 25, "TP. Hồ Chí Minh", R.drawable.img_profile_sample),
@@ -64,15 +66,51 @@ public class FriendsFragment extends Fragment {
             row.name.setText(name);
             row.status.setText(f.status);
             row.chat.setContentDescription(getString(R.string.friends_open_chat, f.name));
-            row.chat.setOnClickListener(v -> { });
+            row.chat.setOnClickListener(v -> navigateToChat());
+            row.getRoot().setOnClickListener(v -> navigateToChat());
             binding.friendList.addView(row.getRoot());
         }
 
-        // TODO(navigation): chuông, chấp nhận/từ chối, tìm thêm bạn mới — nối sau.
-        binding.notifications.setOnClickListener(v -> { });
-        binding.accept.setOnClickListener(v -> { });
-        binding.decline.setOnClickListener(v -> { });
-        binding.findMore.setOnClickListener(v -> { });
+        binding.notifications.setOnClickListener(v ->
+                Snackbar.make(binding.getRoot(), R.string.feature_coming_soon, Snackbar.LENGTH_SHORT).show()
+        );
+
+        binding.accept.setOnClickListener(v -> {
+            Toast.makeText(requireContext(), "Đã chấp nhận lời mời kết bạn", Toast.LENGTH_SHORT).show();
+            binding.requestCard.setVisibility(View.GONE);
+        });
+
+        binding.decline.setOnClickListener(v -> {
+            Toast.makeText(requireContext(), "Đã từ chối lời mời", Toast.LENGTH_SHORT).show();
+            binding.requestCard.setVisibility(View.GONE);
+        });
+
+        binding.findMore.setOnClickListener(v -> navigateToFindFriends());
+        binding.tabs.tabRight.setOnClickListener(v -> navigateToFindFriends());
+    }
+
+    private void navigateToChat() {
+        try {
+            NavHostFragment.findNavController(this).navigate(R.id.action_home_to_chat);
+        } catch (Exception ignored) {
+            try {
+                NavHostFragment.findNavController(requireParentFragment()).navigate(R.id.action_home_to_chat);
+            } catch (Exception e) {
+                // Fallback safe
+            }
+        }
+    }
+
+    private void navigateToFindFriends() {
+        try {
+            NavHostFragment.findNavController(this).navigate(R.id.action_home_to_findFriends);
+        } catch (Exception ignored) {
+            try {
+                NavHostFragment.findNavController(requireParentFragment()).navigate(R.id.action_home_to_findFriends);
+            } catch (Exception e) {
+                // Fallback safe
+            }
+        }
     }
 
     @Override

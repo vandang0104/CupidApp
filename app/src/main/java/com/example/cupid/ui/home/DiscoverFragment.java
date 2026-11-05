@@ -45,6 +45,9 @@ public class DiscoverFragment extends Fragment {
         }
         binding.openFilter.setOnClickListener(v -> openFilter());
         binding.emptyOpenFilter.setOnClickListener(v -> openFilter());
+        binding.profileCard.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.action_home_to_match)
+        );
         binding.skip.setOnClickListener(v -> dismissProfile(-1, false));
         binding.like.setOnClickListener(v -> dismissProfile(1, true));
         renderProfile();
