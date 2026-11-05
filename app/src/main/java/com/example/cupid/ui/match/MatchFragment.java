@@ -62,9 +62,15 @@ public class MatchFragment extends Fragment {
             binding.commonInterests.addView(commonChip(interest));
         }
 
-        // TODO(navigation): nối sau khi xong tất cả màn hình
-        binding.startChat.setOnClickListener(v -> { });
-        binding.keepExploring.setOnClickListener(v -> { });
+        binding.startChat.setOnClickListener(v -> {
+            try {
+                NavHostFragment.findNavController(this).navigate(R.id.action_home_to_chat);
+            } catch (Exception e) {
+                NavHostFragment.findNavController(this).popBackStack();
+            }
+        });
+
+        binding.keepExploring.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
     }
 
     private Chip commonChip(String label) {
