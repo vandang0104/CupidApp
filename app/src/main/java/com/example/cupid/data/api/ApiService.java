@@ -4,9 +4,17 @@ import com.example.cupid.data.model.LoginRequest;
 import com.example.cupid.data.model.LoginResponse;
 import com.example.cupid.data.model.RegisterRequest;
 import com.example.cupid.data.model.SendOtpRequest;
+import com.example.cupid.data.model.UpdateProfileRequest;
 import com.example.cupid.data.model.VerifyOtpRequest;
 import com.example.cupid.data.model.VerifyOtpResponse;
+import com.example.cupid.data.model.CityModel;
+import com.example.cupid.data.model.InterestModel;
 
+import java.util.List;
+
+import retrofit2.http.GET;
+import retrofit2.http.PATCH;
+import retrofit2.http.Query;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.POST;
@@ -29,4 +37,16 @@ public interface ApiService {
     // 3. Đăng ký tài khoản chính thức
     @POST("api/v1/auth/register")
     Call<LoginResponse> register(@Body RegisterRequest request); //Trả về LoginResponse luôn để đăng nhập tự động
+
+    // Cập nhật hồ sơ (Onboarding & Chỉnh sửa hồ sơ)
+    @PATCH("api/v1/me")
+    Call<Void> updateProfile(@Body UpdateProfileRequest request);
+
+    // Lấy danh sách Tỉnh/Thành phố (hỗ trợ tìm kiếm với tham số q)
+    @GET("api/v1/cities") // Kiểm tra lại tiền tố api/v1 trên Swagger
+    Call<List<CityModel>> getCities(@Query("q") String query);
+
+    // Lấy danh sách Sở thích (hỗ trợ tìm kiếm q và giới hạn limit)
+    @GET("api/v1/interests") // Kiểm tra lại tiền tố api/v1 trên Swagger
+    Call<List<InterestModel>> getInterests(@Query("q") String query, @Query("limit") Integer limit);
 }
