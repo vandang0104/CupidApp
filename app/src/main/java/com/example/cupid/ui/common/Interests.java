@@ -17,7 +17,6 @@ import java.util.Locale;
 public final class Interests {
 
     public static final int MAX_SELECTED = 5;
-    public static final int MAX_TAG_LENGTH = 20;
 
     private Interests() {
     }
@@ -28,7 +27,7 @@ public final class Interests {
 
     public static List<String> catalog(Context context) {
         List<String> all = new ArrayList<>(defaults(context));
-        all.addAll(Arrays.asList(context.getResources().getStringArray(R.array.interest_hashtags)));
+        all.addAll(Arrays.asList(context.getResources().getStringArray(R.array.interests_more)));
         return all;
     }
 
@@ -43,7 +42,7 @@ public final class Interests {
         return 0;
     }
 
-    /** Lowercase, accent-free and without '#', so "#Bong" matches "#bóng đá". */
+    /** Lowercase, accent-free and without '#', so "#bóng" and "BONG" both match "Bóng đá". */
     public static String normalize(String value) {
         String noHash = value.replace("#", "").trim().toLowerCase(Locale.ROOT)
                 .replace('đ', 'd');
@@ -52,19 +51,6 @@ public final class Interests {
 
     public static boolean sameTag(String a, String b) {
         return normalize(a).equals(normalize(b));
-    }
-
-    /** A typed tag is valid when it has 1–2 words and at most 20 characters. */
-    public static boolean isValidTag(String raw) {
-        String value = raw.replace("#", "").trim();
-        if (value.isEmpty() || value.length() > MAX_TAG_LENGTH) {
-            return false;
-        }
-        return value.split("\\s+").length <= 2;
-    }
-
-    public static String asTag(String raw) {
-        return "#" + raw.replace("#", "").trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
     }
 
     public static Chip chip(Context context, String label, boolean checkable) {
