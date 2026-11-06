@@ -8,6 +8,8 @@ public class UpdateInterestsRequest {
     @SerializedName("interestIds")
     private List<Integer> interestIds;
 
+    public UpdateInterestsRequest() {}
+
     public UpdateInterestsRequest(List<Integer> interestIds) {
         this.interestIds = interestIds;
     }

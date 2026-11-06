@@ -6,12 +6,22 @@ import com.example.cupid.data.model.PreferencesModel;
 import com.example.cupid.data.model.RegisterRequest;
 import com.example.cupid.data.model.SendOtpRequest;
 import com.example.cupid.data.model.UpdateInterestsRequest;
+import com.example.cupid.data.model.UpdateLocationRequest;
 import com.example.cupid.data.model.UpdateProfileRequest;
+import com.example.cupid.data.model.UserProfileResponse;
 import com.example.cupid.data.model.VerifyOtpRequest;
 import com.example.cupid.data.model.VerifyOtpResponse;
 import com.example.cupid.data.model.CityModel;
 import com.example.cupid.data.model.InterestModel;
 import com.example.cupid.data.model.DiscoverResponse;
+import okhttp3.MultipartBody;
+import retrofit2.http.Multipart;
+import retrofit2.http.Part;
+import retrofit2.http.DELETE;
+import retrofit2.http.Path;
+import retrofit2.http.PUT;
+import retrofit2.http.Path;
+// ...
 
 import java.util.List;
 
@@ -42,10 +52,6 @@ public interface ApiService {
     @POST("api/v1/auth/register")
     Call<LoginResponse> register(@Body RegisterRequest request); //Trả về LoginResponse luôn để đăng nhập tự động
 
-    // Cập nhật hồ sơ (Onboarding & Chỉnh sửa hồ sơ)
-    @PATCH("api/v1/me")
-    Call<Void> updateProfile(@Body UpdateProfileRequest request);
-
     // Lấy danh sách Tỉnh/Thành phố (hỗ trợ tìm kiếm với tham số q)
     @GET("api/v1/cities") // Kiểm tra lại tiền tố api/v1 trên Swagger
     Call<List<CityModel>> getCities(@Query("q") String query);
@@ -53,10 +59,6 @@ public interface ApiService {
     // Lấy danh sách Sở thích (hỗ trợ tìm kiếm q và giới hạn limit)
     @GET("api/v1/interests") // Kiểm tra lại tiền tố api/v1 trên Swagger
     Call<List<InterestModel>> getInterests(@Query("q") String query, @Query("limit") Integer limit);
-
-    // Đặt sở thích của tôi (tối đa 5)
-    @PUT("api/v1/me/interests")
-    Call<Void> updateInterests(@Body UpdateInterestsRequest request);
 
     // Lấy danh sách Khám phá (Discover)
     @GET("api/v1/discover")
@@ -69,4 +71,33 @@ public interface ApiService {
     // Lưu bộ lọc nâng cao
     @PUT("api/v1/me/preferences")
     Call<PreferencesModel> updatePreferences(@Body PreferencesModel request);
+
+    // 1. Lấy thông tin hồ sơ của tôi (Màn 10, 10.1)
+    @GET("api/v1/me")
+    Call<UserProfileResponse> getMyProfile();
+
+    // 2. Cập nhật thông tin cá nhân (Màn 10.1)
+    @PATCH("api/v1/me")
+    Call<UserProfileResponse> updateProfile(@Body UpdateProfileRequest request);
+
+    // 3. Đặt danh sách sở thích (Màn 4.4 & 10.1)
+    @PUT("api/v1/me/interests")
+    Call<UserProfileResponse> updateInterests(@Body UpdateInterestsRequest request);
+
+    // 4. Cập nhật vị trí GPS
+    @PUT("api/v1/me/location")
+    Call<Void> updateLocation(@Body UpdateLocationRequest request);
+
+    // 5. Thêm ảnh mới (Màn 10.1)
+    @Multipart
+    @POST("api/v1/me/photos")
+    Call<UserProfileResponse> uploadPhoto(@Part MultipartBody.Part photo);
+
+    // 6. Xóa ảnh (Màn 10.1)
+    @DELETE("api/v1/me/photos/{photoId}")
+    Call<UserProfileResponse> deletePhoto(@Path("photoId") String photoId);
+
+    // 7. Đặt ảnh chính (Màn 10.1)
+    @PUT("api/v1/me/photos/{photoId}/main")
+    Call<UserProfileResponse> setMainPhoto(@Path("photoId") String photoId);
 }
