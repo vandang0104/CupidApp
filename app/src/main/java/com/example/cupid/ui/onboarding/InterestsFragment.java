@@ -11,11 +11,19 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiClient;
+import com.example.cupid.data.model.InterestModel;
 import com.example.cupid.databinding.FragmentInterestsBinding;
 import com.example.cupid.ui.common.AddInterestBottomSheet;
 import com.example.cupid.ui.common.InterestPicker;
+import com.example.cupid.ui.common.Interests;
 
 import java.util.ArrayList;
+import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /** 4.4 Chọn sở thích (+ 4.4a Xem thêm sở thích as a bottom sheet) */
 public class InterestsFragment extends Fragment {
@@ -24,6 +32,7 @@ public class InterestsFragment extends Fragment {
 
     private FragmentInterestsBinding binding;
     private final ArrayList<String> selected = new ArrayList<>();
+    private InterestPicker picker;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -49,9 +58,10 @@ public class InterestsFragment extends Fragment {
         OnboardingSteps.bind(this, binding.root, binding.header, binding.actions, 4);
         binding.actions.next.setText(R.string.action_continue);
 
-        InterestPicker picker = new InterestPicker(binding.chips, selected,
+        picker = new InterestPicker(binding.chips, selected,
                 getString(R.string.interests_more), Integer.MAX_VALUE, this::onSelectionChanged,
                 () -> AddInterestBottomSheet.show(getChildFragmentManager(), selected));
+        
         getChildFragmentManager().setFragmentResultListener(AddInterestBottomSheet.REQUEST_KEY,
                 getViewLifecycleOwner(), (key, result) -> {
                     ArrayList<String> values = result.getStringArrayList(AddInterestBottomSheet.KEY_SELECTED);
@@ -59,10 +69,47 @@ public class InterestsFragment extends Fragment {
                         picker.setSelection(values);
                     }
                 });
-        picker.render();
+
+        fetchInterests();
 
         binding.actions.next.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.action_interests_to_height));
+    }
+
+    private void fetchInterests() {
+        ApiClient.getApiService(requireContext()).getInterests(null, 15).enqueue(new Callback<List<InterestModel>>() {
+            @Override
+            public void onResponse(@NonNull Call<List<InterestModel>> call, @NonNull Response<List<InterestModel>> response) {
+                if (response.isSuccessful() && response.body() != null && binding != null) {
+                    List<InterestModel> serverList = response.body();
+                    List<String> names = new ArrayList<>();
+                    for (InterestModel item : serverList) {
+                        if (item.getName() != null) {
+                            names.add(item.getName());
+                        }
+                    }
+                    if (!names.isEmpty()) {
+                        // Cập nhật lại catalog cho picker
+                        picker.setCatalog(names);
+                    } else {
+                        fallbackLocal();
+                    }
+                } else {
+                    fallbackLocal();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<List<InterestModel>> call, @NonNull Throwable t) {
+                fallbackLocal();
+            }
+        });
+    }
+
+    private void fallbackLocal() {
+        if (binding != null && picker != null) {
+            picker.setCatalog(Interests.catalog(requireContext()));
+        }
     }
 
     private void onSelectionChanged() {

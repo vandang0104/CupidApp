@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -11,10 +12,15 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiClient;
 import com.example.cupid.databinding.FragmentHeightBinding;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /** 4.5 Chọn chiều cao */
 public class HeightFragment extends Fragment {
@@ -58,8 +64,28 @@ public class HeightFragment extends Fragment {
             selectedHeight = MIN_HEIGHT + index;
         });
 
-        binding.actions.next.setOnClickListener(v -> NavHostFragment.findNavController(this)
-                .navigate(R.id.action_global_home));
+        binding.actions.next.setOnClickListener(v -> {
+            OnboardingData.getInstance().setHeightCm(selectedHeight);
+
+            ApiClient.getApiService(requireContext()).updateProfile(OnboardingData.getInstance()).enqueue(new Callback<Void>() {
+                @Override
+                public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                    if (binding != null) {
+                        Toast.makeText(requireContext(), "Thiết lập hồ sơ thành công!", Toast.LENGTH_SHORT).show();
+                        NavHostFragment.findNavController(HeightFragment.this)
+                                .navigate(R.id.action_global_home);
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                    if (binding != null) {
+                        NavHostFragment.findNavController(HeightFragment.this)
+                                .navigate(R.id.action_global_home);
+                    }
+                }
+            });
+        });
     }
 
     @Override

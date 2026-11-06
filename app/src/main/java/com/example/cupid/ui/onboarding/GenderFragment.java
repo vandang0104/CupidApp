@@ -52,8 +52,13 @@ public class GenderFragment extends Fragment {
         }
         render();
 
-        binding.actions.next.setOnClickListener(v -> NavHostFragment.findNavController(this)
-                .navigate(R.id.action_gender_to_city));
+        binding.actions.next.setOnClickListener(v -> {
+            String genderStr = "OTHER";
+            if (selected == 0) genderStr = "FEMALE";
+            else if (selected == 1) genderStr = "MALE";
+            OnboardingData.getInstance().setGender(genderStr);
+            NavHostFragment.findNavController(this).navigate(R.id.action_gender_to_city);
+        });
     }
 
     private void select(int index) {

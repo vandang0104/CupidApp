@@ -77,6 +77,8 @@ public class BirthdayFragment extends Fragment {
                 Snackbar.make(v, R.string.birthday_note, Snackbar.LENGTH_SHORT).show();
                 return;
             }
+            String birthDateStr = String.format(Locale.ROOT, "%04d-%02d-%02d", year, month, day);
+            OnboardingData.getInstance().setBirthDate(birthDateStr);
             NavHostFragment.findNavController(this).navigate(R.id.action_birthday_to_gender);
         });
     }
