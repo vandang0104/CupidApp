@@ -53,6 +53,10 @@ public final class ProfileState {
         return instance;
     }
 
+    public static String displayName(Context context) {
+        return get(context).name;
+    }
+
     static ProfileState copyOf(ProfileState source) {
         ProfileState copy = new ProfileState();
         copy.copyFrom(source);

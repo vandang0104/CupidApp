@@ -60,6 +60,10 @@ public class RegisterEmailFragment extends Fragment {
     }
 
     private void submit() {
+        if (!Validators.email(binding.emailLayout)) {
+            return;
+        }
+
         String email = Validators.text(binding.emailLayout);
 
         SendOtpRequest request = new SendOtpRequest(email);
