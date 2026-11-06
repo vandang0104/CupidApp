@@ -2,7 +2,7 @@
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/nav_graph"
-    app:startDestination="@id/splashFragment">
+    app:startDestination="@id/editProfileFragment">
 
     <!-- 0. Start -->
     <fragment
@@ -178,7 +178,20 @@
 
     <fragment
         android:id="@+id/interestsFragment"
-        android:name="com.example.cupid.ui.onboarding.InterestsFragment" />
+        android:name="com.example.cupid.ui.onboarding.InterestsFragment">
+        <action
+            android:id="@+id/action_interests_to_height"
+            app:destination="@id/heightFragment"
+            app:enterAnim="@anim/slide_in_right"
+            app:exitAnim="@anim/slide_out_left"
+            app:popEnterAnim="@anim/slide_in_left"
+            app:popExitAnim="@anim/slide_out_right" />
+    </fragment>
+
+    <!-- 4.5 Chọn chiều cao -->
+    <fragment
+        android:id="@+id/heightFragment"
+        android:name="com.example.cupid.ui.onboarding.HeightFragment" />
 
     <!-- Bỏ qua / Hoàn tất ở bất kỳ bước nào đều vào Khám phá -->
     <action
