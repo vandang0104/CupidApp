@@ -4,6 +4,7 @@ import com.example.cupid.data.model.LoginRequest;
 import com.example.cupid.data.model.LoginResponse;
 import com.example.cupid.data.model.RegisterRequest;
 import com.example.cupid.data.model.SendOtpRequest;
+import com.example.cupid.data.model.UpdateInterestsRequest;
 import com.example.cupid.data.model.UpdateProfileRequest;
 import com.example.cupid.data.model.VerifyOtpRequest;
 import com.example.cupid.data.model.VerifyOtpResponse;
@@ -14,6 +15,7 @@ import java.util.List;
 
 import retrofit2.http.GET;
 import retrofit2.http.PATCH;
+import retrofit2.http.PUT;
 import retrofit2.http.Query;
 import retrofit2.Call;
 import retrofit2.http.Body;
@@ -49,4 +51,8 @@ public interface ApiService {
     // Lấy danh sách Sở thích (hỗ trợ tìm kiếm q và giới hạn limit)
     @GET("api/v1/interests") // Kiểm tra lại tiền tố api/v1 trên Swagger
     Call<List<InterestModel>> getInterests(@Query("q") String query, @Query("limit") Integer limit);
+
+    // Đặt sở thích của tôi (tối đa 5)
+    @PUT("api/v1/me/interests")
+    Call<Void> updateInterests(@Body UpdateInterestsRequest request);
 }

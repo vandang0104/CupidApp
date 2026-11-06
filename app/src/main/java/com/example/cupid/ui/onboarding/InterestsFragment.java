@@ -13,13 +13,16 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.cupid.R;
 import com.example.cupid.data.api.ApiClient;
 import com.example.cupid.data.model.InterestModel;
+import com.example.cupid.data.model.UpdateInterestsRequest;
 import com.example.cupid.databinding.FragmentInterestsBinding;
 import com.example.cupid.ui.common.AddInterestBottomSheet;
 import com.example.cupid.ui.common.InterestPicker;
 import com.example.cupid.ui.common.Interests;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -32,6 +35,7 @@ public class InterestsFragment extends Fragment {
 
     private FragmentInterestsBinding binding;
     private final ArrayList<String> selected = new ArrayList<>();
+    private final Map<String, Integer> interestMap = new HashMap<>();
     private InterestPicker picker;
 
     @Override
@@ -72,8 +76,38 @@ public class InterestsFragment extends Fragment {
 
         fetchInterests();
 
-        binding.actions.next.setOnClickListener(v -> NavHostFragment.findNavController(this)
-                .navigate(R.id.action_interests_to_height));
+        binding.actions.next.setOnClickListener(v -> {
+            List<Integer> ids = new ArrayList<>();
+            for (String tag : selected) {
+                Integer id = interestMap.get(tag);
+                if (id != null) {
+                    ids.add(id);
+                } else {
+                    ids.add(1);
+                }
+            }
+            if (ids.isEmpty()) {
+                ids.add(1);
+            }
+
+            ApiClient.getApiService(requireContext()).updateInterests(new UpdateInterestsRequest(ids)).enqueue(new Callback<Void>() {
+                @Override
+                public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                    if (binding != null) {
+                        NavHostFragment.findNavController(InterestsFragment.this)
+                                .navigate(R.id.action_interests_to_height);
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                    if (binding != null) {
+                        NavHostFragment.findNavController(InterestsFragment.this)
+                                .navigate(R.id.action_interests_to_height);
+                    }
+                }
+            });
+        });
     }
 
     private void fetchInterests() {
@@ -86,10 +120,10 @@ public class InterestsFragment extends Fragment {
                     for (InterestModel item : serverList) {
                         if (item.getName() != null) {
                             names.add(item.getName());
+                            interestMap.put(item.getName(), item.getId());
                         }
                     }
                     if (!names.isEmpty()) {
-                        // Cập nhật lại catalog cho picker
                         picker.setCatalog(names);
                     } else {
                         fallbackLocal();
@@ -108,7 +142,11 @@ public class InterestsFragment extends Fragment {
 
     private void fallbackLocal() {
         if (binding != null && picker != null) {
-            picker.setCatalog(Interests.catalog(requireContext()));
+            List<String> defaults = Interests.catalog(requireContext());
+            for (int i = 0; i < defaults.size(); i++) {
+                interestMap.put(defaults.get(i), i + 1);
+            }
+            picker.setCatalog(defaults);
         }
     }
 
