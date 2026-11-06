@@ -34,7 +34,7 @@ public class InterestsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         OnboardingSteps.bind(this, binding.root, binding.header, binding.actions, 4);
-        binding.actions.next.setText(R.string.interests_finish);
+        binding.actions.next.setText(R.string.action_continue);
 
         InterestPicker picker = new InterestPicker(binding.chips, selected,
                 getString(R.string.interests_more), Integer.MAX_VALUE, this::onSelectionChanged,
@@ -49,7 +49,7 @@ public class InterestsFragment extends Fragment {
         picker.render();
 
         binding.actions.next.setOnClickListener(v -> NavHostFragment.findNavController(this)
-                .navigate(R.id.action_global_home));
+                .navigate(R.id.action_interests_to_height));
     }
 
     private void onSelectionChanged() {

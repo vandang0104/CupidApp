@@ -103,6 +103,12 @@
     <string name="interests_finish">Hoàn tất</string>
     <string name="interests_limit">Bạn chỉ chọn được tối đa 5 sở thích</string>
 
+    <!-- 4.5 Chọn chiều cao -->
+    <string name="height_title">Người ấy cao thế nào?</string>
+    <string name="height_subtitle">Chọn chiều cao bạn muốn cho người ấy</string>
+    <string name="height_unit">Chiều cao (cm)</string>
+    <string name="height_instruction">Vuốt lên hoặc xuống để chọn chiều cao.\nBạn có thể thay đổi sau trong Chỉnh sửa hồ sơ.</string>
+
     <!-- 4.4a / 5.1a Thêm sở thích -->
     <string name="add_interest_title">Thêm sở thích</string>
     <string name="add_interest_message">Chọn gợi ý có sẵn để dễ tìm điểm chung với nửa kia.</string>

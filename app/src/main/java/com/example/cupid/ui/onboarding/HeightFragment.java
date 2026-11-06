@@ -1,0 +1,61 @@
+package com.example.cupid.ui.onboarding;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.navigation.fragment.NavHostFragment;
+
+import com.example.cupid.R;
+import com.example.cupid.databinding.FragmentHeightBinding;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** 4.5 Chọn chiều cao */
+public class HeightFragment extends Fragment {
+
+    private static final int MIN_HEIGHT = 140;
+    private static final int MAX_HEIGHT = 200;
+    private static final int DEFAULT_HEIGHT = 170;
+
+    private FragmentHeightBinding binding;
+    private int selectedHeight = DEFAULT_HEIGHT;
+
+    @Nullable
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
+        binding = FragmentHeightBinding.inflate(inflater, container, false);
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        OnboardingSteps.bind(this, binding.root, binding.header, binding.actions, 5);
+        binding.actions.next.setText(R.string.interests_finish); // "Hoàn tất"
+
+        List<String> items = new ArrayList<>();
+        for (int h = MIN_HEIGHT; h <= MAX_HEIGHT; h++) {
+            items.add(h + " cm");
+        }
+
+        binding.heightPicker.setItems(items, selectedHeight - MIN_HEIGHT);
+        binding.heightPicker.setOnValueChangeListener((picker, index) -> {
+            selectedHeight = MIN_HEIGHT + index;
+        });
+
+        binding.actions.next.setOnClickListener(v -> NavHostFragment.findNavController(this)
+                .navigate(R.id.action_global_home));
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+}
