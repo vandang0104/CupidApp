@@ -3,6 +3,7 @@ package com.example.cupid.ui.auth;
 import android.graphics.Paint;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.os.SystemClock;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.KeyEvent;
@@ -42,11 +43,16 @@ public class OtpFragment extends Fragment {
     private static final String ARG_EMAIL = "email";
     private static final int CODE_LENGTH = 6;
     private static final long RESEND_COOLDOWN_MS = 60_000;
+    private static final String STATE_DIGITS = "digits";
+    private static final String STATE_RESEND_ENDS_AT = "resend_ends_at";
 
     private FragmentOtpBinding binding;
     private final EditText[] digits = new EditText[CODE_LENGTH];
     @Nullable
     private CountDownTimer resendTimer;
+    private long resendEndsAt;
+    @Nullable
+    private String restoredDigits;
 
     public static Bundle args(String mode, String email) {
         Bundle args = new Bundle();
@@ -57,6 +63,15 @@ public class OtpFragment extends Fragment {
 
     private boolean isRegister() {
         return MODE_REGISTER.equals(requireArguments().getString(ARG_MODE));
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            restoredDigits = savedInstanceState.getString(STATE_DIGITS);
+            resendEndsAt = savedInstanceState.getLong(STATE_RESEND_ENDS_AT);
+        }
     }
 
     @Nullable
@@ -98,6 +113,9 @@ public class OtpFragment extends Fragment {
             ApiClient.getApiService(requireContext()).verifyOtp(request).enqueue(new Callback<VerifyOtpResponse>() {
                 @Override
                 public void onResponse(@NonNull Call<VerifyOtpResponse> call, @NonNull Response<VerifyOtpResponse> response) {
+                    if (!isAdded()) {
+                        return;
+                    }
                     if (response.isSuccessful() && response.body() != null) {
                         // Lấy registrationToken server trả về
                         String regToken = response.body().getRegistrationToken();
@@ -121,6 +139,9 @@ public class OtpFragment extends Fragment {
 
                 @Override
                 public void onFailure(@NonNull Call<VerifyOtpResponse> call, @NonNull Throwable t) {
+                    if (!isAdded()) {
+                        return;
+                    }
                     Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 }
             });
@@ -139,9 +160,12 @@ public class OtpFragment extends Fragment {
             ApiClient.getApiService(requireContext()).sendOtp(request).enqueue(new Callback<Void>() {
                 @Override
                 public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                    if (!isAdded()) {
+                        return;
+                    }
                     if (response.isSuccessful()) {
                         Snackbar.make(v, R.string.otp_resent, Snackbar.LENGTH_SHORT).show();
-                        startResendCooldown(); // Bắt đầu đếm ngược 60 giây lại từ đầu
+                        startResendCooldown(RESEND_COOLDOWN_MS); // Bắt đầu đếm ngược 60 giây lại từ đầu
                     } else {
                         Toast.makeText(requireContext(), "Không thể gửi lại mã OTP, vui lòng thử lại!", Toast.LENGTH_SHORT).show();
                     }
@@ -149,6 +173,9 @@ public class OtpFragment extends Fragment {
 
                 @Override
                 public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                    if (!isAdded()) {
+                        return;
+                    }
                     Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
                 }
             });
@@ -158,8 +185,8 @@ public class OtpFragment extends Fragment {
                 R.string.login_now,
                 () -> nav.popBackStack(R.id.loginFragment, false));
 
-        startResendCooldown();
-        digits[0].requestFocus();
+        resumeResendCooldown();
+        restoreDigits();
     }
 
     private void buildDigitBoxes() {
@@ -201,6 +228,39 @@ public class OtpFragment extends Fragment {
         }
     }
 
+    /** The digit boxes are added in code and have no ids, so Android cannot restore them itself. */
+    private void restoreDigits() {
+        int filled = 0;
+        if (restoredDigits != null) {
+            for (; filled < restoredDigits.length() && filled < CODE_LENGTH; filled++) {
+                digits[filled].setText(String.valueOf(restoredDigits.charAt(filled)));
+            }
+            restoredDigits = null;
+        }
+        digits[Math.min(filled, CODE_LENGTH - 1)].requestFocus();
+    }
+
+    /** Keeps the countdown running through a rotation instead of restarting it from 60 seconds. */
+    private void resumeResendCooldown() {
+        if (resendEndsAt == 0) {
+            startResendCooldown(RESEND_COOLDOWN_MS);
+            return;
+        }
+        long remaining = resendEndsAt - SystemClock.elapsedRealtime();
+        if (remaining > 0) {
+            startResendCooldown(remaining);
+        } else {
+            showResendReady();
+        }
+    }
+
+    private void showResendReady() {
+        binding.resend.setEnabled(true);
+        binding.resend.setText(R.string.otp_resend);
+        binding.resend.setTextColor(ContextCompat.getColor(requireContext(), R.color.cupid_primary));
+        binding.resend.setPaintFlags(binding.resend.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+    }
+
     private void updateSubmit() {
         boolean complete = true;
         for (EditText digit : digits) {
@@ -209,14 +269,15 @@ public class OtpFragment extends Fragment {
         binding.submit.setEnabled(complete);
     }
 
-    private void startResendCooldown() {
+    private void startResendCooldown(long durationMs) {
+        resendEndsAt = SystemClock.elapsedRealtime() + durationMs;
         if (resendTimer != null) {
             resendTimer.cancel();
         }
         binding.resend.setEnabled(false);
         binding.resend.setTextColor(ContextCompat.getColor(requireContext(), R.color.cupid_text_hint));
         binding.resend.setPaintFlags(binding.resend.getPaintFlags() & ~Paint.UNDERLINE_TEXT_FLAG);
-        resendTimer = new CountDownTimer(RESEND_COOLDOWN_MS, 1000) {
+        resendTimer = new CountDownTimer(durationMs, 1000) {
             @Override
             public void onTick(long millisUntilFinished) {
                 if (binding != null) {
@@ -228,14 +289,23 @@ public class OtpFragment extends Fragment {
             @Override
             public void onFinish() {
                 if (binding != null) {
-                    binding.resend.setEnabled(true);
-                    binding.resend.setText(R.string.otp_resend);
-                    binding.resend.setTextColor(ContextCompat.getColor(requireContext(), R.color.cupid_primary));
-                    binding.resend.setPaintFlags(
-                            binding.resend.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+                    showResendReady();
                 }
             }
         }.start();
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        StringBuilder typed = new StringBuilder();
+        for (EditText digit : digits) {
+            if (digit != null) {
+                typed.append(digit.getText());
+            }
+        }
+        outState.putString(STATE_DIGITS, typed.toString());
+        outState.putLong(STATE_RESEND_ENDS_AT, resendEndsAt);
     }
 
     @Override

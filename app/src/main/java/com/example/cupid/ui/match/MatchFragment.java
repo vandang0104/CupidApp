@@ -13,6 +13,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.cupid.R;
 import com.example.cupid.databinding.FragmentMatchBinding;
 import com.example.cupid.ui.common.Interests;
+import com.example.cupid.ui.common.LandscapeLayout;
 import com.example.cupid.ui.common.SystemBars;
 import com.google.android.material.chip.Chip;
 
@@ -39,6 +40,7 @@ public class MatchFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         SystemBars.applyPadding(binding.root, true, true);
+        LandscapeLayout.moveFooterIntoScroll(binding.footer, binding.scrollContent);
 
         String myName = getString(R.string.sample_my_name);
         String partnerName = getString(R.string.sample_profile_first_name);

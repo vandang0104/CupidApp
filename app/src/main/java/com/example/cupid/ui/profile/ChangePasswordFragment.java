@@ -18,6 +18,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
 import com.example.cupid.databinding.FragmentChangePasswordBinding;
+import com.example.cupid.ui.common.LandscapeLayout;
 import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.Validators;
 import com.google.android.material.snackbar.Snackbar;
@@ -41,6 +42,7 @@ public class ChangePasswordFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         NavController nav = NavHostFragment.findNavController(this);
         SystemBars.applyPadding(binding.root, true, true);
+        LandscapeLayout.moveFooterIntoScroll(binding.footer, binding.scrollContent);
         binding.back.setOnClickListener(v -> nav.popBackStack());
         Validators.clearErrorOnEdit(binding.currentPasswordLayout, binding.newPasswordLayout,
                 binding.confirmPasswordLayout);

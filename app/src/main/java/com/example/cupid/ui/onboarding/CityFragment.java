@@ -30,10 +30,20 @@ import java.util.Set;
 /** 4.3 Chọn thành phố */
 public class CityFragment extends Fragment {
 
+    private static final String STATE_SELECTED = "selected";
+
     private FragmentCityBinding binding;
     private final CityAdapter adapter = new CityAdapter();
     @Nullable
     private String selected;
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            selected = savedInstanceState.getString(STATE_SELECTED);
+        }
+    }
 
     @Nullable
     @Override
@@ -91,6 +101,12 @@ public class CityFragment extends Fragment {
 
     private void updateNext() {
         binding.actions.next.setEnabled(selected != null);
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_SELECTED, selected);
     }
 
     @Override

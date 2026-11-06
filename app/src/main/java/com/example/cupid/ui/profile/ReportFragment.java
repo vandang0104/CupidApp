@@ -26,7 +26,17 @@ import com.example.cupid.ui.common.SystemBars;
 public class ReportFragment extends Fragment {
 
     private FragmentReportBinding binding;
+    private static final String STATE_REASON = "reason";
+
     private int selectedReasonIndex = 2; // Default option 3 (Quấy rối hoặc đe dọa)
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            selectedReasonIndex = savedInstanceState.getInt(STATE_REASON, selectedReasonIndex);
+        }
+    }
 
     @Nullable
     @Override
@@ -96,6 +106,12 @@ public class ReportFragment extends Fragment {
             texts[i].setTextColor(ContextCompat.getColor(requireContext(), isSelected ? R.color.cupid_rose : R.color.cupid_text_dark));
             texts[i].setTypeface(null, isSelected ? Typeface.BOLD : Typeface.NORMAL);
         }
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_REASON, selectedReasonIndex);
     }
 
     @Override

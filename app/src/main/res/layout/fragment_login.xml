@@ -11,8 +11,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="44dp"
-        android:paddingTop="48dp"
+        android:paddingHorizontal="@dimen/auth_padding_horizontal"
+        android:paddingTop="@dimen/auth_login_padding_top"
         android:paddingBottom="16dp">
 
         <TextView

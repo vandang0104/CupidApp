@@ -25,6 +25,9 @@ public class BirthdayFragment extends Fragment {
 
     private static final int MIN_AGE = 18;
     private static final int MAX_AGE = 80;
+    private static final String STATE_DAY = "day";
+    private static final String STATE_MONTH = "month";
+    private static final String STATE_YEAR = "year";
 
     private FragmentBirthdayBinding binding;
     private final int currentYear = Calendar.getInstance().get(Calendar.YEAR);
@@ -32,6 +35,16 @@ public class BirthdayFragment extends Fragment {
     private int day = 12;
     private int month = 6;
     private int year = Math.min(2004, currentYear - MIN_AGE);
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            day = savedInstanceState.getInt(STATE_DAY, day);
+            month = savedInstanceState.getInt(STATE_MONTH, month);
+            year = savedInstanceState.getInt(STATE_YEAR, year);
+        }
+    }
 
     @Nullable
     @Override
@@ -94,6 +107,14 @@ public class BirthdayFragment extends Fragment {
             values.add(String.format(Locale.ROOT, "%02d", i));
         }
         return values;
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_DAY, day);
+        outState.putInt(STATE_MONTH, month);
+        outState.putInt(STATE_YEAR, year);
     }
 
     @Override

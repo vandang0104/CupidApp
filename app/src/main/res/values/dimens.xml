@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sign-in screens: values-land overrides these so one layout works in both orientations -->
+    <dimen name="auth_padding_horizontal">44dp</dimen>
+    <dimen name="auth_login_padding_top">48dp</dimen>
+    <dimen name="auth_title_gap_register">72dp</dimen>
+    <dimen name="auth_title_gap_forgot">60dp</dimen>
+    <dimen name="otp_padding_horizontal">24dp</dimen>
+    <dimen name="otp_title_gap">40dp</dimen>
+    <dimen name="otp_boxes_padding">0dp</dimen>
+    <integer name="auth_deco_visibility">0</integer>
+
+    <integer name="edit_photo_columns">3</integer>
+</resources>

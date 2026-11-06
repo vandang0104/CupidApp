@@ -103,12 +103,12 @@ public class AddInterestBottomSheet extends BottomSheetDialogFragment {
         });
         binding.input.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
-                addTyped();
+                addExactMatch();
                 return true;
             }
             return false;
         });
-        binding.inputLayout.setEndIconOnClickListener(v -> addTyped());
+        binding.inputLayout.setEndIconOnClickListener(v -> addExactMatch());
         renderSuggestions();
         renderSelected();
     }
@@ -130,27 +130,15 @@ public class AddInterestBottomSheet extends BottomSheetDialogFragment {
         return text == null ? "" : text.toString().trim();
     }
 
-    private void addTyped() {
+    /** The list is fixed: pressing search only adds a full match, it never creates a new interest. */
+    private void addExactMatch() {
         String raw = query();
-        if (raw.isEmpty()) {
-            return;
-        }
-        if (!Interests.isValidTag(raw)) {
-            binding.inputLayout.setError(getString(R.string.add_interest_invalid));
-            return;
-        }
-        String existing = findInCatalog(raw);
-        add(existing != null ? existing : Interests.asTag(raw));
-    }
-
-    @Nullable
-    private String findInCatalog(String raw) {
         for (String item : Interests.catalog(requireContext())) {
             if (Interests.sameTag(item, raw)) {
-                return item;
+                add(item);
+                return;
             }
         }
-        return null;
     }
 
     private boolean isSelected(String label) {
@@ -181,17 +169,16 @@ public class AddInterestBottomSheet extends BottomSheetDialogFragment {
         String query = query();
         String needle = Interests.normalize(query);
         List<String> matches = new ArrayList<>();
+        boolean foundInCatalog = false;
         for (String item : Interests.catalog(requireContext())) {
-            if (!isSelected(item) && Interests.normalize(item).contains(needle)) {
-                matches.add(item);
+            if (Interests.normalize(item).contains(needle)) {
+                foundInCatalog = true;
+                if (!isSelected(item)) {
+                    matches.add(item);
+                }
             }
         }
-        // Offer to create the typed tag when nothing in the catalog matches it exactly.
-        if (!query.isEmpty() && Interests.isValidTag(query) && findInCatalog(query) == null
-                && !isSelected(query)) {
-            matches.add(0, Interests.asTag(query));
-        }
-
+        binding.noResults.setVisibility(foundInCatalog ? View.GONE : View.VISIBLE);
         binding.suggestionsTitle.setText(query.isEmpty()
                 ? getString(R.string.add_interest_suggestions)
                 : getString(R.string.add_interest_suggestions_for, query.replace("#", "")));

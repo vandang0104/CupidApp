@@ -29,14 +29,68 @@
         <item>Làm vườn</item>
     </string-array>
 
-    <!-- Hashtag gợi ý trong "Thêm sở thích" (4.4a, 5.1a) -->
-    <string-array name="interest_hashtags">
-        <item>#bóng đá</item>
-        <item>#bóng rổ</item>
-        <item>#bóng chuyền</item>
-        <item>#bóng bàn</item>
-        <item>#bóng chày</item>
-        <item>#leo núi</item>
+    <!-- Phần còn lại của danh sách sở thích cố định, khớp bảng interests ở backend (tổng 75 mục) -->
+    <string-array name="interests_more">
+        <item>Bóng đá</item>
+        <item>Bóng rổ</item>
+        <item>Bơi lội</item>
+        <item>Gym</item>
+        <item>Ca hát</item>
+        <item>Bóng chuyền</item>
+        <item>Bóng bàn</item>
+        <item>Bóng chày</item>
+        <item>Cầu lông</item>
+        <item>Tennis</item>
+        <item>Pickleball</item>
+        <item>Leo núi</item>
+        <item>Chạy bộ</item>
+        <item>Đạp xe</item>
+        <item>Cắm trại</item>
+        <item>Câu cá</item>
+        <item>Lướt sóng</item>
+        <item>Trượt ván</item>
+        <item>Võ thuật</item>
+        <item>Boxing</item>
+        <item>Bi-a</item>
+        <item>Golf</item>
+        <item>Phượt</item>
+        <item>Ẩm thực</item>
+        <item>Trà sữa</item>
+        <item>Làm bánh</item>
+        <item>Pha chế</item>
+        <item>Guitar</item>
+        <item>Piano</item>
+        <item>Karaoke</item>
+        <item>Concert</item>
+        <item>K-pop</item>
+        <item>Rap</item>
+        <item>Anime</item>
+        <item>Manga</item>
+        <item>Truyện tranh</item>
+        <item>Phim Hàn</item>
+        <item>Netflix</item>
+        <item>Vẽ tranh</item>
+        <item>Thiết kế</item>
+        <item>Thời trang</item>
+        <item>Làm đẹp</item>
+        <item>Đồ thủ công</item>
+        <item>Viết lách</item>
+        <item>Thơ ca</item>
+        <item>Học ngoại ngữ</item>
+        <item>Lập trình</item>
+        <item>Công nghệ</item>
+        <item>Khởi nghiệp</item>
+        <item>Đầu tư</item>
+        <item>Thiền</item>
+        <item>Tình nguyện</item>
+        <item>Yêu chó</item>
+        <item>Yêu mèo</item>
+        <item>Cờ vua</item>
+        <item>Board game</item>
+        <item>Game online</item>
+        <item>Xe máy</item>
+        <item>Ô tô</item>
+        <item>Đi biển</item>
     </string-array>
 
     <!-- 34 tỉnh / thành phố sau sắp xếp hành chính 2025, dùng cho ô tìm kiếm -->

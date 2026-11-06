@@ -1,6 +1,7 @@
 package com.example.cupid.ui.home;
 
 import android.content.Context;
+import android.os.Bundle;
 
 import com.example.cupid.ui.common.Interests;
 
@@ -43,6 +44,29 @@ public final class FilterState {
         state.heightMax = DEFAULT_HEIGHT_MAX;
         state.distanceKm = DEFAULT_DISTANCE_KM;
         state.interests.addAll(Interests.defaults(context).subList(0, 3));
+        return state;
+    }
+
+    void writeTo(Bundle bundle) {
+        bundle.putInt("ageMin", ageMin);
+        bundle.putInt("ageMax", ageMax);
+        bundle.putInt("heightMin", heightMin);
+        bundle.putInt("heightMax", heightMax);
+        bundle.putInt("distanceKm", distanceKm);
+        bundle.putStringArrayList("interests", new ArrayList<>(interests));
+    }
+
+    static FilterState readFrom(Bundle bundle) {
+        FilterState state = new FilterState();
+        state.ageMin = bundle.getInt("ageMin");
+        state.ageMax = bundle.getInt("ageMax");
+        state.heightMin = bundle.getInt("heightMin");
+        state.heightMax = bundle.getInt("heightMax");
+        state.distanceKm = bundle.getInt("distanceKm");
+        ArrayList<String> saved = bundle.getStringArrayList("interests");
+        if (saved != null) {
+            state.interests.addAll(saved);
+        }
         return state;
     }
 

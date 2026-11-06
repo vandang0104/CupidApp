@@ -22,9 +22,18 @@ public class HeightFragment extends Fragment {
     private static final int MIN_HEIGHT = 140;
     private static final int MAX_HEIGHT = 200;
     private static final int DEFAULT_HEIGHT = 170;
+    private static final String STATE_HEIGHT = "height";
 
     private FragmentHeightBinding binding;
     private int selectedHeight = DEFAULT_HEIGHT;
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            selectedHeight = savedInstanceState.getInt(STATE_HEIGHT, selectedHeight);
+        }
+    }
 
     @Nullable
     @Override
@@ -51,6 +60,12 @@ public class HeightFragment extends Fragment {
 
         binding.actions.next.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.action_global_home));
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_HEIGHT, selectedHeight);
     }
 
     @Override

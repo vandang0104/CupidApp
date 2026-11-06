@@ -8,12 +8,15 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
 import com.example.cupid.databinding.FragmentVideoCallBinding;
-import com.example.cupid.ui.common.SystemBars;
 
 /** 8.2 Cuộc gọi Video — Màn hình cuộc gọi video với Thảo Linh. */
 public class VideoCallFragment extends Fragment {
@@ -32,7 +35,16 @@ public class VideoCallFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        SystemBars.applyPadding(binding.root, true, false);
+        // The video fills the whole screen, so only the overlays move below the status bar.
+        int headerTop = ((ViewGroup.MarginLayoutParams) binding.headerInfo.getLayoutParams()).topMargin;
+        int pipTop = ((ViewGroup.MarginLayoutParams) binding.pipContainer.getLayoutParams()).topMargin;
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root, (v, windowInsets) -> {
+            Insets bars = windowInsets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            setTopMargin(binding.headerInfo, headerTop + bars.top);
+            setTopMargin(binding.pipContainer, pipTop + bars.top);
+            return windowInsets;
+        });
 
         // Nút Kết thúc cuộc gọi -> Quay lại màn hình Trò chuyện
         binding.btnEndCall.setOnClickListener(v -> {
@@ -51,6 +63,30 @@ public class VideoCallFragment extends Fragment {
             isMutedCam = !isMutedCam;
             Toast.makeText(requireContext(), isMutedCam ? "Đã tắt camera" : "Đã bật camera", Toast.LENGTH_SHORT).show();
         });
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        setLightStatusBar(false);
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        setLightStatusBar(true);
+    }
+
+    /** Every other screen is light; here the status bar sits on the dark video and needs white icons. */
+    private void setLightStatusBar(boolean light) {
+        WindowCompat.getInsetsController(requireActivity().getWindow(), binding.getRoot())
+                .setAppearanceLightStatusBars(light);
+    }
+
+    private static void setTopMargin(View view, int top) {
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+        params.topMargin = top;
+        view.setLayoutParams(params);
     }
 
     @Override

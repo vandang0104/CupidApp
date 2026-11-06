@@ -60,6 +60,10 @@ public class RegisterEmailFragment extends Fragment {
     }
 
     private void submit() {
+        if (!Validators.email(binding.emailLayout)) {
+            return;
+        }
+
         String email = Validators.text(binding.emailLayout);
 
         SendOtpRequest request = new SendOtpRequest(email);
@@ -67,6 +71,9 @@ public class RegisterEmailFragment extends Fragment {
         ApiClient.getApiService(requireContext()).sendOtp(request).enqueue(new Callback<Void>() {
             @Override
             public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                if (!isAdded()) {
+                    return;
+                }
                 if (response.isSuccessful()) {
                     Toast.makeText(requireContext(), "Đã gửi mã OTP tới email của bạn", Toast.LENGTH_SHORT).show();
 
@@ -81,6 +88,9 @@ public class RegisterEmailFragment extends Fragment {
 
             @Override
             public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                if (!isAdded()) {
+                    return;
+                }
                 Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });

@@ -14,6 +14,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.cupid.R;
 import com.example.cupid.databinding.FragmentFeedBinding;
 import com.example.cupid.ui.common.SystemBars;
+import com.example.cupid.ui.profile.ProfileState;
 import com.google.android.material.snackbar.Snackbar;
 
 /** 7. Bảng tin — Màn hình bảng tin chia sẻ bài viết. */
@@ -57,6 +58,13 @@ public class FeedFragment extends Fragment {
         outState.putBoolean(STATE_FOR_YOU_SELECTED, isForYouSelected);
         outState.putBoolean(STATE_POST1_LIKED, isPost1Liked);
         outState.putInt(STATE_POST1_LIKES, post1Likes);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        binding.promptText.setText(getString(R.string.feed_prompt_hint,
+                ProfileState.displayName(requireContext())));
     }
 
     private void setupTabs() {

@@ -22,6 +22,7 @@ import com.example.cupid.databinding.FragmentEditProfileBinding;
 import com.example.cupid.databinding.ItemEditPhotoBinding;
 import com.example.cupid.ui.common.AddInterestBottomSheet;
 import com.example.cupid.ui.common.InterestPicker;
+import com.example.cupid.ui.common.LandscapeLayout;
 import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.Validators;
 import com.google.android.material.datepicker.CalendarConstraints;
@@ -52,7 +53,9 @@ public class EditProfileFragment extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        draft = ProfileState.copyOf(ProfileState.get(requireContext()));
+        draft = savedInstanceState != null
+                ? ProfileState.readFrom(savedInstanceState)
+                : ProfileState.copyOf(ProfileState.get(requireContext()));
     }
 
     @Nullable
@@ -67,9 +70,11 @@ public class EditProfileFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         NavController nav = NavHostFragment.findNavController(this);
         SystemBars.applyPadding(binding.root, true, true);
+        LandscapeLayout.moveFooterIntoScroll(binding.footer, binding.scrollContent);
         binding.back.setOnClickListener(v -> nav.popBackStack());
 
-        binding.photos.setLayoutManager(new GridLayoutManager(requireContext(), 3));
+        binding.photos.setLayoutManager(new GridLayoutManager(requireContext(),
+                getResources().getInteger(R.integer.edit_photo_columns)));
         binding.photos.setAdapter(photoAdapter);
         binding.addPhoto.setOnClickListener(v -> {
             if (draft.photos.size() >= ProfileState.MAX_PHOTOS) {
@@ -184,6 +189,12 @@ public class EditProfileFragment extends Fragment {
             }
         });
         picker.show(getChildFragmentManager(), "birthday");
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        draft.writeTo(outState);
     }
 
     @Override

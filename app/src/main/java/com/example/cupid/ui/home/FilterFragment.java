@@ -15,6 +15,7 @@ import com.example.cupid.R;
 import com.example.cupid.databinding.FragmentFilterBinding;
 import com.example.cupid.ui.common.AddInterestBottomSheet;
 import com.example.cupid.ui.common.InterestPicker;
+import com.example.cupid.ui.common.LandscapeLayout;
 import com.example.cupid.ui.common.SystemBars;
 
 import java.util.ArrayList;
@@ -33,8 +34,12 @@ public class FilterFragment extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        draft = FilterState.defaults(requireContext());
-        draft.copyFrom(FilterState.get(requireContext()));
+        if (savedInstanceState != null) {
+            draft = FilterState.readFrom(savedInstanceState);
+        } else {
+            draft = FilterState.defaults(requireContext());
+            draft.copyFrom(FilterState.get(requireContext()));
+        }
     }
 
     @Nullable
@@ -49,6 +54,7 @@ public class FilterFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         NavController nav = NavHostFragment.findNavController(this);
         SystemBars.applyPadding(binding.root, true, true);
+        LandscapeLayout.moveFooterIntoScroll(binding.footer, binding.scrollContent);
         binding.back.setOnClickListener(v -> nav.popBackStack());
 
         binding.ageSlider.addOnChangeListener((slider, value, fromUser) -> {
@@ -107,6 +113,12 @@ public class FilterFragment extends Fragment {
         binding.heightValue.setText(getString(R.string.filter_height_value, draft.heightMin, draft.heightMax));
         binding.distanceValue.setText(getString(R.string.filter_distance_value, draft.distanceKm));
         binding.interestsValue.setText(getString(R.string.filter_interests_value, draft.interests.size()));
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        draft.writeTo(outState);
     }
 
     @Override
