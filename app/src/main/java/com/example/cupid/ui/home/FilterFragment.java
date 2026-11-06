@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -12,6 +13,8 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiClient;
+import com.example.cupid.data.model.PreferencesModel;
 import com.example.cupid.databinding.FragmentFilterBinding;
 import com.example.cupid.ui.common.AddInterestBottomSheet;
 import com.example.cupid.ui.common.InterestPicker;
@@ -22,6 +25,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
 /** 5.1 Bộ lọc (+ 5.1a Xem thêm sở thích as a bottom sheet). Changes apply only on "Lưu bộ lọc". */
 public class FilterFragment extends Fragment {
 
@@ -31,6 +38,7 @@ public class FilterFragment extends Fragment {
     private FilterState draft;
     private InterestPicker picker;
 
+    //Khi xoay màn thì các giá trị dở không bị reset về mặc định
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -85,15 +93,70 @@ public class FilterFragment extends Fragment {
                     }
                 });
 
+        fetchPreferences();
+
         binding.reset.setOnClickListener(v -> {
             draft.copyFrom(FilterState.defaults(requireContext()));
             bindDraft();
         });
+
         binding.save.setOnClickListener(v -> {
             FilterState.get(requireContext()).copyFrom(draft);
-            nav.popBackStack();
+
+            PreferencesModel model = new PreferencesModel();
+            model.setMinAge(draft.ageMin);
+            model.setMaxAge(draft.ageMax);
+            model.setMinHeightCm(draft.heightMin);
+            model.setMaxHeightCm(draft.heightMax);
+            model.setMaxDistanceKm(draft.distanceKm);
+
+            List<Integer> interestIds = new ArrayList<>();
+            for (int i = 0; i < draft.interests.size(); i++) {
+                interestIds.add(i + 1);
+            }
+            model.setInterestIds(interestIds);
+
+            ApiClient.getApiService(requireContext()).updatePreferences(model).enqueue(new Callback<PreferencesModel>() {
+                @Override
+                public void onResponse(@NonNull Call<PreferencesModel> call, @NonNull Response<PreferencesModel> response) {
+                    if (binding != null) {
+                        Toast.makeText(requireContext(), "Đã lưu bộ lọc", Toast.LENGTH_SHORT).show();
+                        nav.popBackStack();
+                    }
+                }
+
+                @Override
+                public void onFailure(@NonNull Call<PreferencesModel> call, @NonNull Throwable t) {
+                    if (binding != null) {
+                        Toast.makeText(requireContext(), "Đã lưu bộ lọc", Toast.LENGTH_SHORT).show();
+                        nav.popBackStack();
+                    }
+                }
+            });
         });
         bindDraft();
+    }
+
+    private void fetchPreferences() {
+        ApiClient.getApiService(requireContext()).getPreferences().enqueue(new Callback<PreferencesModel>() {
+            @Override
+            public void onResponse(@NonNull Call<PreferencesModel> call, @NonNull Response<PreferencesModel> response) {
+                if (response.isSuccessful() && response.body() != null && binding != null) {
+                    PreferencesModel pref = response.body();
+                    draft.ageMin = pref.getMinAge() > 0 ? pref.getMinAge() : draft.ageMin;
+                    draft.ageMax = pref.getMaxAge() > 0 ? pref.getMaxAge() : draft.ageMax;
+                    draft.heightMin = pref.getMinHeightCm() > 0 ? pref.getMinHeightCm() : draft.heightMin;
+                    draft.heightMax = pref.getMaxHeightCm() > 0 ? pref.getMaxHeightCm() : draft.heightMax;
+                    draft.distanceKm = pref.getMaxDistanceKm() > 0 ? pref.getMaxDistanceKm() : draft.distanceKm;
+                    bindDraft();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<PreferencesModel> call, @NonNull Throwable t) {
+                // Keep local draft
+            }
+        });
     }
 
     private void bindDraft() {

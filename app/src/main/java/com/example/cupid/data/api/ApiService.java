@@ -2,6 +2,7 @@ package com.example.cupid.data.api;
 
 import com.example.cupid.data.model.LoginRequest;
 import com.example.cupid.data.model.LoginResponse;
+import com.example.cupid.data.model.PreferencesModel;
 import com.example.cupid.data.model.RegisterRequest;
 import com.example.cupid.data.model.SendOtpRequest;
 import com.example.cupid.data.model.UpdateInterestsRequest;
@@ -10,6 +11,7 @@ import com.example.cupid.data.model.VerifyOtpRequest;
 import com.example.cupid.data.model.VerifyOtpResponse;
 import com.example.cupid.data.model.CityModel;
 import com.example.cupid.data.model.InterestModel;
+import com.example.cupid.data.model.DiscoverResponse;
 
 import java.util.List;
 
@@ -55,4 +57,16 @@ public interface ApiService {
     // Đặt sở thích của tôi (tối đa 5)
     @PUT("api/v1/me/interests")
     Call<Void> updateInterests(@Body UpdateInterestsRequest request);
+
+    // Lấy danh sách Khám phá (Discover)
+    @GET("api/v1/discover")
+    Call<DiscoverResponse> getDiscover(@Query("limit") int limit, @Query("offset") int offset);
+
+    // Lấy bộ lọc hiện tại
+    @GET("api/v1/me/preferences")
+    Call<PreferencesModel> getPreferences();
+
+    // Lưu bộ lọc nâng cao
+    @PUT("api/v1/me/preferences")
+    Call<PreferencesModel> updatePreferences(@Body PreferencesModel request);
 }
