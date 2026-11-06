@@ -20,8 +20,18 @@ import com.example.cupid.databinding.FragmentGenderBinding;
 /** 4.2 Chọn giới tính */
 public class GenderFragment extends Fragment {
 
+    private static final String STATE_SELECTED = "selected";
+
     private FragmentGenderBinding binding;
     private int selected = -1;
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            selected = savedInstanceState.getInt(STATE_SELECTED, selected);
+        }
+    }
 
     @Nullable
     @Override
@@ -65,6 +75,12 @@ public class GenderFragment extends Fragment {
                     on ? R.font.baloo2_semibold : R.font.baloo2_regular));
         }
         binding.actions.next.setEnabled(selected >= 0);
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_SELECTED, selected);
     }
 
     @Override

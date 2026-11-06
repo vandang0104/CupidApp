@@ -10,6 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
+        android:visibility="@integer/auth_deco_visibility"
         android:layout_marginBottom="-40dp"
         android:adjustViewBounds="true"
         android:importantForAccessibility="no"
@@ -42,11 +43,11 @@
                 android:layout_height="0dp"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:paddingHorizontal="24dp">
+                android:paddingHorizontal="@dimen/otp_padding_horizontal">
 
                 <TextView
                     style="@style/Widget.Cupid.Title"
-                    android:layout_marginTop="40dp"
+                    android:layout_marginTop="@dimen/otp_title_gap"
                     android:text="@string/otp_title" />
 
                 <TextView
@@ -59,6 +60,7 @@
                 <LinearLayout
                     android:id="@+id/otp_boxes"
                     android:layout_width="match_parent"
+                    android:paddingHorizontal="@dimen/otp_boxes_padding"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="28dp"
                     android:orientation="horizontal" />

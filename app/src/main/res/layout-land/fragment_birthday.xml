@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4.1 Landscape: title and buttons on the left, the date wheels on the right -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cupid_background"
+    android:orientation="horizontal">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <include
+                android:id="@+id/header"
+                layout="@layout/include_onboarding_header" />
+
+            <TextView
+                style="@style/Widget.Cupid.Title"
+                android:paddingHorizontal="24dp"
+                android:text="@string/birthday_title" />
+
+            <TextView
+                style="@style/Widget.Cupid.Subtitle"
+                android:paddingHorizontal="24dp"
+                android:text="@string/birthday_subtitle" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:minHeight="8dp" />
+
+            <include
+                android:id="@+id/actions"
+                layout="@layout/include_onboarding_actions" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:paddingVertical="8dp"
+        android:paddingEnd="24dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/birthday_day"
+                android:textAppearance="@style/TextAppearance.Cupid.Caption"
+                android:textColor="@color/cupid_text_hint" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/birthday_month"
+                android:textAppearance="@style/TextAppearance.Cupid.Caption"
+                android:textColor="@color/cupid_text_hint" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:text="@string/birthday_year"
+                android:textAppearance="@style/TextAppearance.Cupid.Caption"
+                android:textColor="@color/cupid_text_hint" />
+        </LinearLayout>
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_picker"
+            android:paddingHorizontal="11dp">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_gravity="center_vertical"
+                android:background="@drawable/bg_picker_selection" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginVertical="8dp"
+                android:orientation="horizontal">
+
+                <com.example.cupid.ui.common.WheelPicker
+                    android:id="@+id/day"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/birthday_day" />
+
+                <com.example.cupid.ui.common.WheelPicker
+                    android:id="@+id/month"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/birthday_month" />
+
+                <com.example.cupid.ui.common.WheelPicker
+                    android:id="@+id/year"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:contentDescription="@string/birthday_year" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <TextView
+            style="@style/Widget.Cupid.Subtitle"
+            android:layout_marginTop="4dp"
+            android:text="@string/birthday_note"
+            android:textSize="14sp" />
+    </LinearLayout>
+</LinearLayout>

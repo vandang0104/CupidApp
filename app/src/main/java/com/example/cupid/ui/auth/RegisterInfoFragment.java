@@ -82,6 +82,9 @@ public class RegisterInfoFragment extends Fragment {
         ApiClient.getApiService(requireContext()).register(request).enqueue(new Callback<LoginResponse>() {
             @Override
             public void onResponse(@NonNull Call<LoginResponse> call, @NonNull Response<LoginResponse> response) {
+                if (!isAdded()) {
+                    return;
+                }
                 if (response.isSuccessful() && response.body() != null) {
                     String token = response.body().getAccessToken();
                     TokenManager.getInstance(requireContext()).saveAuthToken(token);
@@ -95,6 +98,9 @@ public class RegisterInfoFragment extends Fragment {
 
             @Override
             public void onFailure(@NonNull Call<LoginResponse> call, @NonNull Throwable t) {
+                if (!isAdded()) {
+                    return;
+                }
                 Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });

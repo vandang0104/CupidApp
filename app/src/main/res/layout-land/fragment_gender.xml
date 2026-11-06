@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4.2 Landscape: title and buttons on the left, the options on the right -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cupid_background"
+    android:orientation="horizontal">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <include
+                android:id="@+id/header"
+                layout="@layout/include_onboarding_header" />
+
+            <TextView
+                style="@style/Widget.Cupid.Title"
+                android:paddingHorizontal="24dp"
+                android:text="@string/gender_title" />
+
+            <TextView
+                style="@style/Widget.Cupid.Subtitle"
+                android:paddingHorizontal="24dp"
+                android:text="@string/gender_subtitle" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:minHeight="8dp" />
+
+            <include
+                android:id="@+id/actions"
+                layout="@layout/include_onboarding_actions" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:paddingVertical="8dp"
+            android:paddingEnd="24dp">
+
+            <LinearLayout
+                android:id="@+id/option_female"
+                style="@style/Widget.Cupid.GenderOption">
+
+                <ImageView
+                    android:id="@+id/radio_female"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_radio_unchecked" />
+
+                <TextView
+                    android:id="@+id/label_female"
+                    style="@style/Widget.Cupid.GenderOption.Label"
+                    android:text="@string/gender_female" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/option_male"
+                style="@style/Widget.Cupid.GenderOption"
+                android:layout_marginTop="14dp">
+
+                <ImageView
+                    android:id="@+id/radio_male"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_radio_unchecked" />
+
+                <TextView
+                    android:id="@+id/label_male"
+                    style="@style/Widget.Cupid.GenderOption.Label"
+                    android:text="@string/gender_male" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/option_other"
+                style="@style/Widget.Cupid.GenderOption"
+                android:layout_marginTop="14dp">
+
+                <ImageView
+                    android:id="@+id/radio_other"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_radio_unchecked" />
+
+                <TextView
+                    android:id="@+id/label_other"
+                    style="@style/Widget.Cupid.GenderOption.Label"
+                    android:text="@string/gender_other" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Widget.Cupid.Subtitle"
+                android:layout_marginTop="12dp"
+                android:text="@string/gender_note"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

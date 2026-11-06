@@ -20,8 +20,21 @@ import java.util.ArrayList;
 /** 4.4 Chọn sở thích (+ 4.4a Xem thêm sở thích as a bottom sheet) */
 public class InterestsFragment extends Fragment {
 
+    private static final String STATE_SELECTED = "selected";
+
     private FragmentInterestsBinding binding;
     private final ArrayList<String> selected = new ArrayList<>();
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            ArrayList<String> restored = savedInstanceState.getStringArrayList(STATE_SELECTED);
+            if (restored != null) {
+                selected.addAll(restored);
+            }
+        }
+    }
 
     @Nullable
     @Override
@@ -55,6 +68,12 @@ public class InterestsFragment extends Fragment {
     private void onSelectionChanged() {
         binding.count.setText(getString(R.string.interests_count, selected.size()));
         binding.actions.next.setEnabled(!selected.isEmpty());
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putStringArrayList(STATE_SELECTED, selected);
     }
 
     @Override

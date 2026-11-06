@@ -2,6 +2,7 @@ package com.example.cupid.ui.profile;
 
 import android.content.Context;
 import android.net.Uri;
+import android.os.Bundle;
 import android.widget.ImageView;
 
 import androidx.annotation.DrawableRes;
@@ -61,6 +62,46 @@ public final class ProfileState {
         ProfileState copy = new ProfileState();
         copy.copyFrom(source);
         return copy;
+    }
+
+    void writeTo(Bundle bundle) {
+        bundle.putString("name", name);
+        bundle.putInt("birthYear", birthYear);
+        bundle.putInt("birthMonth", birthMonth);
+        bundle.putInt("birthDay", birthDay);
+        bundle.putString("gender", gender);
+        bundle.putString("city", city);
+        bundle.putString("about", about);
+        bundle.putStringArrayList("interests", new ArrayList<>(interests));
+        int[] resIds = new int[photos.size()];
+        String[] uris = new String[photos.size()];
+        for (int i = 0; i < photos.size(); i++) {
+            resIds[i] = photos.get(i).resId;
+            uris[i] = photos.get(i).uri == null ? null : photos.get(i).uri.toString();
+        }
+        bundle.putIntArray("photoResIds", resIds);
+        bundle.putStringArray("photoUris", uris);
+    }
+
+    static ProfileState readFrom(Bundle bundle) {
+        ProfileState state = new ProfileState();
+        state.name = bundle.getString("name");
+        state.birthYear = bundle.getInt("birthYear");
+        state.birthMonth = bundle.getInt("birthMonth");
+        state.birthDay = bundle.getInt("birthDay");
+        state.gender = bundle.getString("gender");
+        state.city = bundle.getString("city");
+        state.about = bundle.getString("about");
+        ArrayList<String> savedInterests = bundle.getStringArrayList("interests");
+        if (savedInterests != null) {
+            state.interests.addAll(savedInterests);
+        }
+        int[] resIds = bundle.getIntArray("photoResIds");
+        String[] uris = bundle.getStringArray("photoUris");
+        for (int i = 0; resIds != null && uris != null && i < resIds.length; i++) {
+            state.photos.add(uris[i] != null ? Photo.of(Uri.parse(uris[i])) : Photo.of(resIds[i]));
+        }
+        return state;
     }
 
     void copyFrom(ProfileState other) {
