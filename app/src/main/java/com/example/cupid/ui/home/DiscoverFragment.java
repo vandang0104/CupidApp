@@ -11,13 +11,22 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiClient;
+import com.example.cupid.data.model.DiscoverResponse;
+import com.example.cupid.data.model.InterestModel;
 import com.example.cupid.databinding.FragmentDiscoverBinding;
 import com.example.cupid.ui.common.Interests;
 import com.example.cupid.ui.common.SystemBars;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 
-/** 5. Khám phá — one sample profile from the design, then an empty state. */
+import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+/** 5. Khám phá — Tải danh sách hồ sơ từ API GET /discover. */
 public class DiscoverFragment extends Fragment {
 
     private static final String STATE_DISMISSED = "dismissed";
@@ -40,9 +49,8 @@ public class DiscoverFragment extends Fragment {
             dismissed = savedInstanceState.getBoolean(STATE_DISMISSED);
         }
 
-        for (String interest : Interests.defaults(requireContext()).subList(0, 3)) {
-            binding.commonInterests.addView(Interests.badge(requireContext(), interest));
-        }
+        fetchDiscoverProfiles();
+
         binding.openFilter.setOnClickListener(v -> openFilter());
         binding.emptyOpenFilter.setOnClickListener(v -> openFilter());
         binding.profileCard.setOnClickListener(v ->
@@ -63,6 +71,44 @@ public class DiscoverFragment extends Fragment {
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putBoolean(STATE_DISMISSED, dismissed);
+    }
+
+    private void fetchDiscoverProfiles() {
+        ApiClient.getApiService(requireContext()).getDiscover(10, 0).enqueue(new Callback<DiscoverResponse>() {
+            @Override
+            public void onResponse(@NonNull Call<DiscoverResponse> call, @NonNull Response<DiscoverResponse> response) {
+                if (response.isSuccessful() && response.body() != null && binding != null) {
+                    List<DiscoverResponse.UserProfile> items = response.body().getItems();
+                    if (items != null && !items.isEmpty()) {
+                        DiscoverResponse.UserProfile profile = items.get(0);
+                        
+                        binding.name.setText(getString(R.string.profile_name_age, profile.getDisplayName(), profile.getAge()));
+                        
+                        binding.commonInterests.removeAllViews();
+                        List<InterestModel> interests = profile.getInterests();
+                        if (interests != null && !interests.isEmpty()) {
+                            for (InterestModel interest : interests) {
+                                binding.commonInterests.addView(Interests.badge(requireContext(), interest.getName()));
+                            }
+                        } else {
+                            for (String interest : Interests.defaults(requireContext()).subList(0, 3)) {
+                                binding.commonInterests.addView(Interests.badge(requireContext(), interest));
+                            }
+                        }
+                    } else {
+                        dismissed = true;
+                        renderProfile();
+                    }
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<DiscoverResponse> call, @NonNull Throwable t) {
+                for (String interest : Interests.defaults(requireContext()).subList(0, 3)) {
+                    binding.commonInterests.addView(Interests.badge(requireContext(), interest));
+                }
+            }
+        });
     }
 
     private void openFilter() {
