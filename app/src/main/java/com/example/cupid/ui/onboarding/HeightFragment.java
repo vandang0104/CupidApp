@@ -13,6 +13,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
 import com.example.cupid.data.api.ApiClient;
+import com.example.cupid.data.model.UserProfileResponse;
 import com.example.cupid.databinding.FragmentHeightBinding;
 
 import java.util.ArrayList;
@@ -67,30 +68,30 @@ public class HeightFragment extends Fragment {
         binding.actions.next.setOnClickListener(v -> {
             OnboardingData.getInstance().setHeightCm(selectedHeight);
 
-            ApiClient.getApiService(requireContext()).updateProfile(OnboardingData.getInstance()).enqueue(new Callback<Void>() {
-                @Override
-                public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
-                    if (binding != null) {
-                        Toast.makeText(requireContext(), "Thiết lập hồ sơ thành công!", Toast.LENGTH_SHORT).show();
-                        NavHostFragment.findNavController(HeightFragment.this)
-                                .navigate(R.id.action_global_home);
-                    }
-                }
+            ApiClient.getApiService(requireContext()).updateProfile(OnboardingData.getInstance())
+                    .enqueue(new Callback<UserProfileResponse>() { // <-- Đã sửa Void thành UserProfileResponse
+                        @Override
+                        public void onResponse(@NonNull Call<UserProfileResponse> call, @NonNull Response<UserProfileResponse> response) {
+                            if (binding != null) {
+                                Toast.makeText(requireContext(), "Thiết lập hồ sơ thành công!", Toast.LENGTH_SHORT).show();
+                                NavHostFragment.findNavController(HeightFragment.this)
+                                        .navigate(R.id.action_global_home);
+                            }
+                        }
 
-                @Override
-                public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
-                    if (binding != null) {
-                        NavHostFragment.findNavController(HeightFragment.this)
-                                .navigate(R.id.action_global_home);
-                    }
-                }
-            });
+                        @Override
+                        public void onFailure(@NonNull Call<UserProfileResponse> call, @NonNull Throwable t) {
+                            if (binding != null) {
+                                NavHostFragment.findNavController(HeightFragment.this)
+                                        .navigate(R.id.action_global_home);
+                            }
+                        }
+                    });
         });
     }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
         outState.putInt(STATE_HEIGHT, selectedHeight);
     }
 

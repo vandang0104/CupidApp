@@ -14,6 +14,7 @@ import com.example.cupid.R;
 import com.example.cupid.data.api.ApiClient;
 import com.example.cupid.data.model.InterestModel;
 import com.example.cupid.data.model.UpdateInterestsRequest;
+import com.example.cupid.data.model.UserProfileResponse;
 import com.example.cupid.databinding.FragmentInterestsBinding;
 import com.example.cupid.ui.common.AddInterestBottomSheet;
 import com.example.cupid.ui.common.InterestPicker;
@@ -65,7 +66,7 @@ public class InterestsFragment extends Fragment {
         picker = new InterestPicker(binding.chips, selected,
                 getString(R.string.interests_more), Integer.MAX_VALUE, this::onSelectionChanged,
                 () -> AddInterestBottomSheet.show(getChildFragmentManager(), selected));
-        
+
         getChildFragmentManager().setFragmentResultListener(AddInterestBottomSheet.REQUEST_KEY,
                 getViewLifecycleOwner(), (key, result) -> {
                     ArrayList<String> values = result.getStringArrayList(AddInterestBottomSheet.KEY_SELECTED);
@@ -90,23 +91,24 @@ public class InterestsFragment extends Fragment {
                 ids.add(1);
             }
 
-            ApiClient.getApiService(requireContext()).updateInterests(new UpdateInterestsRequest(ids)).enqueue(new Callback<Void>() {
-                @Override
-                public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
-                    if (binding != null) {
-                        NavHostFragment.findNavController(InterestsFragment.this)
-                                .navigate(R.id.action_interests_to_height);
-                    }
-                }
+            ApiClient.getApiService(requireContext()).updateInterests(new UpdateInterestsRequest(ids))
+                    .enqueue(new Callback<UserProfileResponse>() {
+                        @Override
+                        public void onResponse(@NonNull Call<UserProfileResponse> call, @NonNull Response<UserProfileResponse> response) {
+                            if (binding != null) {
+                                NavHostFragment.findNavController(InterestsFragment.this)
+                                        .navigate(R.id.action_interests_to_height);
+                            }
+                        }
 
-                @Override
-                public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
-                    if (binding != null) {
-                        NavHostFragment.findNavController(InterestsFragment.this)
-                                .navigate(R.id.action_interests_to_height);
-                    }
-                }
-            });
+                        @Override
+                        public void onFailure(@NonNull Call<UserProfileResponse> call, @NonNull Throwable t) {
+                            if (binding != null) {
+                                NavHostFragment.findNavController(InterestsFragment.this)
+                                        .navigate(R.id.action_interests_to_height);
+                            }
+                        }
+                    });
         });
     }
 
