@@ -1,7 +1,9 @@
 package com.example.cupid.data.api;
 
+import com.example.cupid.data.model.ChangePasswordRequest;
 import com.example.cupid.data.model.LoginRequest;
 import com.example.cupid.data.model.LoginResponse;
+import com.example.cupid.data.model.LogoutRequest;
 import com.example.cupid.data.model.PreferencesModel;
 import com.example.cupid.data.model.RegisterRequest;
 import com.example.cupid.data.model.SendOtpRequest;
@@ -39,6 +41,14 @@ public interface ApiService {
     //Đăng nhập
     @POST("api/v1/auth/login")
     Call<LoginResponse> login(@Body LoginRequest request);
+
+    //Đăng xuất
+    @POST("api/v1/auth/logout")
+    Call<Void> logout(@Body LogoutRequest request);
+
+    //Đổi mật khẩu
+    @POST("api/v1/auth/password/change")
+    Call<LoginResponse> changePassword(@Body ChangePasswordRequest request);
 
     // 1. Gửi OTP đến email
     @POST("api/v1/auth/register/otp")

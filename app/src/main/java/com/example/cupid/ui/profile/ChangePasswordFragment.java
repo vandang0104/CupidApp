@@ -17,11 +17,19 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiClient;
+import com.example.cupid.data.local.TokenManager;
+import com.example.cupid.data.model.ChangePasswordRequest;
+import com.example.cupid.data.model.LoginResponse;
 import com.example.cupid.databinding.FragmentChangePasswordBinding;
 import com.example.cupid.ui.common.LandscapeLayout;
 import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.Validators;
 import com.google.android.material.snackbar.Snackbar;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /** 10.2a Đổi mật khẩu — live strength meter and requirement checklist. */
 public class ChangePasswordFragment extends Fragment {
@@ -138,10 +146,38 @@ public class ChangePasswordFragment extends Fragment {
         if (!valid) {
             return;
         }
-        // TODO: gọi API đổi mật khẩu (kiểm tra mật khẩu hiện tại ở backend).
-        Snackbar.make(requireActivity().findViewById(android.R.id.content),
-                R.string.change_password_done, Snackbar.LENGTH_SHORT).show();
-        nav.popBackStack();
+
+        ChangePasswordRequest request = new ChangePasswordRequest(current, next);
+
+        ApiClient.getApiService(requireContext()).changePassword(request).enqueue(new Callback<LoginResponse>() {
+            @Override
+            public void onResponse(@NonNull Call<LoginResponse> call, @NonNull Response<LoginResponse> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    // Lưu cặp token mới được server trả về (theo mô tả Swagger: các thiết bị khác bị đăng xuất, máy hiện tại nhận cặp token mới)
+                    String newToken = response.body().getAccessToken();
+                    String newRefreshToken = response.body().getRefreshToken();
+                    if (newToken != null) {
+                        TokenManager.getInstance(requireContext()).saveAuthToken(newToken);
+                    }
+                    if (newRefreshToken != null) {
+                        TokenManager.getInstance(requireContext()).saveRefreshToken(newRefreshToken);
+                    }
+
+                    Snackbar.make(requireActivity().findViewById(android.R.id.content),
+                            R.string.change_password_done, Snackbar.LENGTH_SHORT).show();
+                    nav.popBackStack();
+                } else {
+                    binding.currentPasswordLayout.setError("Mật khẩu hiện tại không chính xác");
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<LoginResponse> call, @NonNull Throwable t) {
+                Snackbar.make(requireActivity().findViewById(android.R.id.content),
+                        "Lỗi kết nối: " + t.getMessage(), Snackbar.LENGTH_SHORT).show();
+                nav.popBackStack();
+            }
+        });
     }
 
     @Override
