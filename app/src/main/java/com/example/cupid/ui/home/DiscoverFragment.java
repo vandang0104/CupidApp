@@ -3,11 +3,15 @@ package com.example.cupid.ui.home;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.location.Location;
 import android.location.LocationManager;
 import android.os.Bundle;
 import android.os.CancellationSignal;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,6 +29,7 @@ import com.example.cupid.R;
 import com.example.cupid.data.api.ApiCallback;
 import com.example.cupid.data.api.ApiClient;
 import com.example.cupid.data.api.ApiError;
+import com.example.cupid.data.local.TokenManager;
 import com.example.cupid.data.model.DiscoverResponse;
 import com.example.cupid.data.model.InterestModel;
 import com.example.cupid.data.model.UpdateLocationRequest;
@@ -32,6 +37,8 @@ import com.example.cupid.databinding.FragmentDiscoverBinding;
 import com.example.cupid.ui.common.Images;
 import com.example.cupid.ui.common.Interests;
 import com.example.cupid.ui.common.SystemBars;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
@@ -47,9 +54,10 @@ public class DiscoverFragment extends Fragment {
     /** Còn từng này thẻ thì tải trang kế tiếp, để không phải chờ khi vuốt. */
     private static final int LOAD_MORE_THRESHOLD = 3;
     private static final int MAX_CARD_INTERESTS = 3;
-
-    /** Chỉ hỏi quyền vị trí một lần mỗi lần mở app. */
-    private static boolean locationAsked;
+    /** Tự ẩn, vì thông báo này che mất nút Thích và Bỏ qua trên màn hình nhỏ. */
+    private static final int HINT_DURATION_MS = 7000;
+    private static final long RECENT_LOCATION_MS = 10 * 60 * 1000;
+    private static final long LOCATION_WAIT_MS = 8000;
 
     private enum Screen {LOADING, CARD, EMPTY, ERROR, INCOMPLETE}
 
@@ -65,13 +73,27 @@ public class DiscoverFragment extends Fragment {
     @Nullable
     private DiscoverResponse.Preferences activePreferences;
     @Nullable
+    private DiscoverResponse.Preferences renderedPreferences;
+    @Nullable
     private String errorMessage;
     private Screen screen = Screen.LOADING;
+    private boolean locationAsked;
+    private boolean locationSent;
+    private boolean locationRequesting;
+    private boolean locationOffHintShown;
+    /** Chưa gửi được vị trí vì thiếu quyền hoặc máy tắt Vị trí; có lại thì thử tiếp khi quay về app. */
+    private boolean locationBlocked;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable loadWithoutWaiting = () -> {
+        if (binding != null && !loaded && pageCall == null) {
+            reload();
+        }
+    };
 
     private final ActivityResultLauncher<String> locationPermission =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
-                if (granted) {
-                    sendLastKnownLocation();
+                if (binding != null) {
+                    updateLocationThenLoad();
                 }
             });
 
@@ -96,9 +118,45 @@ public class DiscoverFragment extends Fragment {
         // Tab giữ lại dữ liệu khi quay về từ màn khác; chỉ tải lại khi bộ lọc đã đổi hoặc lần trước lỗi.
         boolean stale = !loaded || loadedFilterVersion != FilterState.version();
         if (stale && pageCall == null) {
-            reload();
+            updateLocationThenLoad();
         } else {
             render();
+        }
+    }
+
+    /** Quay lại từ Cài đặt sau khi bật Vị trí hoặc cấp quyền thì lấy vị trí và tải lại danh sách. */
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (locationBlocked && hasLocationPermission() && isLocationOn()) {
+            locationBlocked = false;
+            updateLocationThenLoad();
+        }
+    }
+
+    /**
+     * Lấy vị trí trước rồi mới tải danh sách, để không hiện những người lọc theo vị trí cũ trên server.
+     * Không có quyền, máy tắt Vị trí hoặc chưa hoàn tất hồ sơ thì tải luôn.
+     */
+    private void updateLocationThenLoad() {
+        screen = Screen.LOADING;
+        render();
+        if (locationSent || !TokenManager.getInstance(requireContext()).isOnboardingCompleted()) {
+            reload();
+        } else if (!hasLocationPermission()) {
+            if (locationAsked) {
+                locationBlocked = true;
+                reload();
+            } else {
+                locationAsked = true;
+                locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION);
+            }
+        } else if (!isLocationOn()) {
+            locationBlocked = true;
+            showLocationOffHint();
+            reload();
+        } else {
+            requestLocation();
         }
     }
 
@@ -138,7 +196,6 @@ public class DiscoverFragment extends Fragment {
                 }
                 screen = current < cards.size() ? Screen.CARD : Screen.EMPTY;
                 render();
-                askForLocationOnce();
             }
 
             @Override
@@ -267,9 +324,44 @@ public class DiscoverFragment extends Fragment {
             binding.quote.setText(getString(R.string.discover_quote, card.getBio().trim()));
         }
 
-        binding.commonInterests.removeAllViews();
-        for (String interest : cardInterests(card)) {
-            binding.commonInterests.addView(Interests.badge(requireContext(), interest));
+        showChips(cardInterests(card));
+        preloadNextPhoto();
+    }
+
+    /** Tạo chip rất chậm trên máy yếu nên dùng lại chip đã có, chỉ đổi chữ. */
+    private void showChips(List<String> labels) {
+        ChipGroup group = binding.commonInterests;
+        for (int i = 0; i < labels.size(); i++) {
+            if (i < group.getChildCount()) {
+                ((Chip) group.getChildAt(i)).setText(labels.get(i));
+                group.getChildAt(i).setVisibility(View.VISIBLE);
+            } else {
+                group.addView(Interests.badge(requireContext(), labels.get(i)));
+            }
+        }
+        for (int i = labels.size(); i < group.getChildCount(); i++) {
+            group.getChildAt(i).setVisibility(View.GONE);
+        }
+        group.post(this::hideOverflowingChips);
+    }
+
+    /** Hàng chip chỉ có một dòng: ẩn chip bị thẻ cắt mất thay vì hiện nửa chữ. */
+    private void hideOverflowingChips() {
+        if (binding == null) {
+            return;
+        }
+        ChipGroup group = binding.commonInterests;
+        int limit = group.getWidth() - group.getPaddingRight();
+        for (int i = group.getChildCount() - 1; i > 0; i--) {
+            if (group.getChildAt(i).getRight() > limit) {
+                group.getChildAt(i).setVisibility(View.GONE);
+            }
+        }
+    }
+
+    private void preloadNextPhoto() {
+        if (current + 1 < cards.size()) {
+            Images.preload(binding.photo, cards.get(current + 1).getMainPhotoUrl());
         }
     }
 
@@ -315,45 +407,82 @@ public class DiscoverFragment extends Fragment {
     }
 
     private void renderActiveFilters() {
-        binding.activeFilters.removeAllViews();
-        if (activePreferences == null) {
+        if (activePreferences == null || activePreferences == renderedPreferences
+                && binding.activeFilters.getChildCount() > 0) {
             return;
         }
+        renderedPreferences = activePreferences;
+        binding.activeFilters.removeAllViews();
         binding.activeFilters.addView(Interests.badge(requireContext(), getString(R.string.discover_age_range,
                 activePreferences.getMinAge(), activePreferences.getMaxAge())));
         binding.activeFilters.addView(Interests.badge(requireContext(), getString(R.string.discover_distance,
                 activePreferences.getMaxDistanceKm())));
     }
 
-    private void askForLocationOnce() {
-        if (locationAsked) {
+    private boolean hasLocationPermission() {
+        return ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private LocationManager locationManager() {
+        return (LocationManager) requireContext().getSystemService(Context.LOCATION_SERVICE);
+    }
+
+    private boolean isLocationOn() {
+        return LocationManagerCompat.isLocationEnabled(locationManager());
+    }
+
+    /** Có vị trí vừa xong thì gửi luôn; không thì xin vị trí mới, chờ lâu quá thì hiện danh sách trước. */
+    @SuppressLint("MissingPermission")
+    private void requestLocation() {
+        if (locationRequesting) {
+            handler.postDelayed(loadWithoutWaiting, LOCATION_WAIT_MS);
             return;
         }
-        locationAsked = true;
-        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION)
-                == PackageManager.PERMISSION_GRANTED) {
-            sendLastKnownLocation();
-        } else {
-            locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION);
+        LocationManager manager = locationManager();
+        Location known = lastKnownLocation(manager);
+        if (known != null && System.currentTimeMillis() - known.getTime() < RECENT_LOCATION_MS) {
+            sendLocation(known);
+            return;
+        }
+        String provider = manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+                ? LocationManager.NETWORK_PROVIDER : LocationManager.GPS_PROVIDER;
+        locationRequesting = true;
+        handler.postDelayed(loadWithoutWaiting, LOCATION_WAIT_MS);
+        try {
+            LocationManagerCompat.getCurrentLocation(manager, provider, (CancellationSignal) null,
+                    ContextCompat.getMainExecutor(requireContext()),
+                    location -> onLocationResult(location != null ? location : lastKnownLocation(manager)));
+        } catch (SecurityException | IllegalArgumentException providerNotUsable) {
+            // Android cũ không cho quyền vị trí gần đúng dùng GPS.
+            onLocationResult(lastKnownLocation(manager));
         }
     }
 
-    /** Xin vị trí hiện tại; không lấy được thì dùng vị trí gần nhất máy còn nhớ. */
-    @SuppressLint("MissingPermission")
-    private void sendLastKnownLocation() {
-        if (getContext() == null) {
+    private void onLocationResult(@Nullable Location location) {
+        locationRequesting = false;
+        handler.removeCallbacks(loadWithoutWaiting);
+        if (binding == null) {
             return;
         }
-        LocationManager manager = (LocationManager) requireContext().getSystemService(Context.LOCATION_SERVICE);
-        String provider = manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
-                ? LocationManager.NETWORK_PROVIDER : LocationManager.GPS_PROVIDER;
-        if (!manager.isProviderEnabled(provider)) {
-            sendLocation(lastKnownLocation(manager));
+        if (location != null) {
+            sendLocation(location);
+        } else if (!loaded && pageCall == null) {
+            reload();
+        }
+    }
+
+    /** Công tắc Vị trí của máy đang tắt: nhắc một lần, vì server vẫn tính theo vị trí đã lưu trước đó. */
+    private void showLocationOffHint() {
+        if (locationOffHintShown) {
             return;
         }
-        LocationManagerCompat.getCurrentLocation(manager, provider, (CancellationSignal) null,
-                ContextCompat.getMainExecutor(requireContext()), location ->
-                        sendLocation(location != null ? location : lastKnownLocation(manager)));
+        locationOffHintShown = true;
+        Snackbar.make(binding.getRoot(), R.string.discover_location_off, HINT_DURATION_MS)
+                .setAction(R.string.discover_location_turn_on, v ->
+                        startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)))
+                .setAnchorView(requireActivity().findViewById(R.id.bottom_nav))
+                .show();
     }
 
     @SuppressLint("MissingPermission")
@@ -369,24 +498,22 @@ public class DiscoverFragment extends Fragment {
         return latest;
     }
 
-    /** Gửi PUT /me/location để server tính khoảng cách. Chưa có vị trí thì server dùng tọa độ thành phố. */
-    private void sendLocation(@Nullable Location location) {
-        if (location == null || !isAdded()) {
-            return;
-        }
+    /** Gửi PUT /me/location để server tính khoảng cách, xong thì tải danh sách theo vị trí đó. */
+    private void sendLocation(@NonNull Location location) {
         UpdateLocationRequest request = new UpdateLocationRequest(location.getLatitude(), location.getLongitude());
         ApiClient.getApiService(requireContext()).updateLocation(request).enqueue(new ApiCallback<Void>(this) {
             @Override
             protected void onSuccess(@Nullable Void nothing) {
-                // Danh sách đang có được lọc theo vị trí cũ, kể cả khi đang trống.
-                if (screen == Screen.CARD || screen == Screen.EMPTY) {
-                    reload();
-                }
+                locationSent = true;
+                reload();
             }
 
             @Override
             protected void onError(@NonNull ApiError error) {
-                // Không ảnh hưởng việc xem hồ sơ; lần mở app sau sẽ gửi lại.
+                // Không ảnh hưởng việc xem hồ sơ: server tính theo vị trí đã lưu trước đó.
+                if (!loaded && pageCall == null) {
+                    reload();
+                }
             }
         });
     }
@@ -394,6 +521,7 @@ public class DiscoverFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        handler.removeCallbacks(loadWithoutWaiting);
         if (pageCall != null) {
             pageCall.cancel();
             pageCall = null;

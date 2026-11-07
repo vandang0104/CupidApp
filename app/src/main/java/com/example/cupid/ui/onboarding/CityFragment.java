@@ -6,11 +6,15 @@ import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -63,6 +67,14 @@ public class CityFragment extends Fragment {
         OnboardingSteps.bind(this, binding.root, binding.header, binding.actions, 3);
         binding.list.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.list.setAdapter(adapter);
+        makeRoomForKeyboard();
+        binding.search.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                hideKeyboard();
+                return true;
+            }
+            return false;
+        });
 
         binding.search.addTextChangedListener(new TextWatcher() {
             @Override
@@ -91,6 +103,32 @@ public class CityFragment extends Fragment {
                     NavHostFragment.findNavController(this).navigate(R.id.action_city_to_interests));
         });
         updateNext();
+    }
+
+    /**
+     * Màn hình dọc nhỏ hoặc cỡ chữ lớn: tiêu đề và nút chiếm hết chỗ còn lại khi bàn phím mở, làm mất ô
+     * tìm kiếm và danh sách. Trong lúc gõ thì ẩn chúng đi. Màn ngang đã chia hai cột nên không cần.
+     */
+    private void makeRoomForKeyboard() {
+        if (binding.introTitle == null || binding.introSubtitle == null) {
+            return;
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.searchLayout, (v, insets) -> {
+            boolean typing = insets.isVisible(WindowInsetsCompat.Type.ime());
+            int visibility = typing ? View.GONE : View.VISIBLE;
+            binding.introTitle.setVisibility(visibility);
+            binding.introSubtitle.setVisibility(visibility);
+            binding.actions.getRoot().setVisibility(visibility);
+            return insets;
+        });
+    }
+
+    private void hideKeyboard() {
+        WindowInsetsControllerCompat controller = ViewCompat.getWindowInsetsController(binding.search);
+        if (controller != null) {
+            controller.hide(WindowInsetsCompat.Type.ime());
+        }
+        binding.search.clearFocus();
     }
 
     private String query() {
@@ -180,6 +218,7 @@ public class CityFragment extends Fragment {
                 selectedId = city.getId();
                 notifyDataSetChanged();
                 updateNext();
+                hideKeyboard();
             });
         }
 

@@ -36,7 +36,7 @@ public class ChatFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        SystemBars.applyPadding(binding.root, true, false);
+        SystemBars.applyPadding(binding.root, true, true);
 
         // Nút quay lại -> Trở về danh sách ghép đôi
         binding.back.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());

@@ -351,6 +351,8 @@
     <string name="interests_reselect">Có sở thích không còn trong danh sách, vui lòng chọn lại</string>
     <string name="filter_saved">Đã lưu bộ lọc</string>
     <string name="discover_location">%1$s · Cách bạn %2$s km</string>
+    <string name="discover_location_off">Vị trí đang tắt nên khoảng cách có thể chưa đúng</string>
+    <string name="discover_location_turn_on">Bật</string>
     <string name="discover_location_distance">Cách bạn %1$s km</string>
     <string name="discover_quote">“%1$s”</string>
     <string name="discover_error_title">Chưa tải được hồ sơ</string>

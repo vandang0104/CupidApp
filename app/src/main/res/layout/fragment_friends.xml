@@ -139,7 +139,9 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
+                        android:maxLines="1"
                         android:minHeight="48dp"
+                        android:paddingHorizontal="8dp"
                         android:text="@string/friends_accept"
                         android:textSize="16sp" />
 
@@ -150,7 +152,9 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="12dp"
                         android:layout_weight="1"
+                        android:maxLines="1"
                         android:minHeight="48dp"
+                        android:paddingHorizontal="8dp"
                         android:text="@string/friends_decline" />
                 </LinearLayout>
             </LinearLayout>

@@ -19,11 +19,13 @@
         android:paddingHorizontal="44dp">
 
         <TextView
+            android:id="@+id/intro_title"
             style="@style/Widget.Cupid.Title"
             android:layout_marginTop="4dp"
             android:text="@string/city_title" />
 
         <TextView
+            android:id="@+id/intro_subtitle"
             style="@style/Widget.Cupid.Subtitle"
             android:layout_marginTop="4dp"
             android:text="@string/city_subtitle" />
