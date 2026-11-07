@@ -57,6 +57,8 @@ public class DiscoverFragment extends Fragment {
     /** Tự ẩn, vì thông báo này che mất nút Thích và Bỏ qua trên màn hình nhỏ. */
     private static final int HINT_DURATION_MS = 7000;
     private static final long RECENT_LOCATION_MS = 10 * 60 * 1000;
+    /** Không lấy được vị trí mới thì chỉ dùng vị trí cũ trong khoảng này; cũ hơn có thể đã ở thành phố khác. */
+    private static final long STALE_LOCATION_MS = 60 * 60 * 1000;
     private static final long LOCATION_WAIT_MS = 8000;
 
     private enum Screen {LOADING, CARD, EMPTY, ERROR, INCOMPLETE}
@@ -452,10 +454,10 @@ public class DiscoverFragment extends Fragment {
         try {
             LocationManagerCompat.getCurrentLocation(manager, provider, (CancellationSignal) null,
                     ContextCompat.getMainExecutor(requireContext()),
-                    location -> onLocationResult(location != null ? location : lastKnownLocation(manager)));
+                    location -> onLocationResult(location != null ? location : usableLastKnown(manager)));
         } catch (SecurityException | IllegalArgumentException providerNotUsable) {
             // Android cũ không cho quyền vị trí gần đúng dùng GPS.
-            onLocationResult(lastKnownLocation(manager));
+            onLocationResult(usableLastKnown(manager));
         }
     }
 
@@ -483,6 +485,12 @@ public class DiscoverFragment extends Fragment {
                         startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)))
                 .setAnchorView(requireActivity().findViewById(R.id.bottom_nav))
                 .show();
+    }
+
+    @Nullable
+    private static Location usableLastKnown(LocationManager manager) {
+        Location known = lastKnownLocation(manager);
+        return known != null && System.currentTimeMillis() - known.getTime() < STALE_LOCATION_MS ? known : null;
     }
 
     @SuppressLint("MissingPermission")
