@@ -59,7 +59,7 @@ public class FindFriendsFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        SystemBars.applyPadding(binding.root, true, false);
+        SystemBars.applyPadding(binding.root, true, true);
 
         String city = getString(R.string.sample_my_city);
         binding.tabs.tabLeft.setText(R.string.friends_tab_find);

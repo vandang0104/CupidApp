@@ -88,11 +88,15 @@
 
                 <TextView
                     android:id="@+id/name"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
+                    android:layout_width="match_parent"
+                    android:layout_height="56dp"
                     android:fontFamily="@font/baloo2_bold"
+                    android:gravity="center_vertical"
+                    android:maxLines="1"
                     android:textColor="@color/white"
-                    android:textSize="32sp" />
+                    app:autoSizeMaxTextSize="32sp"
+                    app:autoSizeMinTextSize="18sp"
+                    app:autoSizeTextType="uniform" />
 
                 <TextView
                     android:id="@+id/location"
@@ -115,7 +119,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="9dp"
                     android:ellipsize="end"
-                    android:maxLines="3"
+                    android:maxLines="2"
                     android:textAppearance="@style/TextAppearance.Cupid.Body"
                     android:textColor="@color/white" />
             </LinearLayout>

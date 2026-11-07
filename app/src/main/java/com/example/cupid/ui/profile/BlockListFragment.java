@@ -31,7 +31,7 @@ public class BlockListFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        SystemBars.applyPadding(binding.root, true, false);
+        SystemBars.applyPadding(binding.root, true, true);
 
         binding.back.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
 
