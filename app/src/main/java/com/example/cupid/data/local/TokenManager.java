@@ -8,6 +8,7 @@ public class TokenManager {
 
     private static final String PREF_NAME = "cupid_auth_prefs";
     private static final String KEY_TOKEN = "jwt_token";
+    private static final String KEY_REFRESH_TOKEN = "refresh_token";
     private static final String KEY_USER_ID = "user_id";
     private static final String KEY_USER_EMAIL = "user_email";
     private static final String KEY_IS_LOGGED_IN = "is_logged_in";
@@ -32,6 +33,14 @@ public class TokenManager {
 
     public String getAuthToken() {
         return prefs.getString(KEY_TOKEN, null);
+    }
+
+    public void saveRefreshToken(String refreshToken) {
+        prefs.edit().putString(KEY_REFRESH_TOKEN, refreshToken).apply();
+    }
+
+    public String getRefreshToken() {
+        return prefs.getString(KEY_REFRESH_TOKEN, null);
     }
 
     public void saveUserEmail(String email) {

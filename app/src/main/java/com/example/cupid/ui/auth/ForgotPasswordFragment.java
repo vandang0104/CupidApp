@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,10 +14,16 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiClient;
+import com.example.cupid.data.model.SendOtpRequest;
 import com.example.cupid.databinding.FragmentForgotPasswordBinding;
 import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.TextLinks;
 import com.example.cupid.ui.common.Validators;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /** 3. Quên mật khẩu */
 public class ForgotPasswordFragment extends Fragment {
@@ -54,9 +61,27 @@ public class ForgotPasswordFragment extends Fragment {
         if (!Validators.email(binding.emailLayout)) {
             return;
         }
-        // TODO: gọi API gửi OTP đặt lại mật khẩu.
-        NavHostFragment.findNavController(this).navigate(R.id.action_forgotPassword_to_otp,
-                OtpFragment.args(OtpFragment.MODE_RESET, Validators.text(binding.emailLayout)));
+        String email = Validators.text(binding.emailLayout);
+        SendOtpRequest request = new SendOtpRequest(email);
+
+        ApiClient.getApiService(requireContext()).sendPasswordOtp(request).enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                if (response.isSuccessful()) {
+                    Toast.makeText(requireContext(), "Đã gửi mã OTP đặt lại mật khẩu", Toast.LENGTH_SHORT).show();
+                    NavHostFragment.findNavController(ForgotPasswordFragment.this)
+                            .navigate(R.id.action_forgotPassword_to_otp,
+                                    OtpFragment.args(OtpFragment.MODE_RESET, email));
+                } else {
+                    Toast.makeText(requireContext(), "Email không tồn tại trong hệ thống!", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     @Override
