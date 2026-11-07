@@ -5,6 +5,7 @@ import android.content.Context;
 import androidx.annotation.DrawableRes;
 
 import com.example.cupid.R;
+import com.example.cupid.data.repo.InterestCatalog;
 import com.google.android.material.chip.Chip;
 
 import java.text.Normalizer;
@@ -17,16 +18,29 @@ import java.util.Locale;
 public final class Interests {
 
     public static final int MAX_SELECTED = 5;
+    private static final int DEFAULT_COUNT = 15;
 
     private Interests() {
     }
 
+    /** Nhóm gợi ý đầu tiên ở 4.4: 15 mục đầu của server, chưa tải được thì dùng danh sách có sẵn. */
     public static List<String> defaults(Context context) {
+        if (InterestCatalog.isLoaded()) {
+            List<String> names = InterestCatalog.names();
+            return names.subList(0, Math.min(DEFAULT_COUNT, names.size()));
+        }
+        return localDefaults(context);
+    }
+
+    private static List<String> localDefaults(Context context) {
         return Arrays.asList(context.getResources().getStringArray(R.array.interests_default));
     }
 
     public static List<String> catalog(Context context) {
-        List<String> all = new ArrayList<>(defaults(context));
+        if (InterestCatalog.isLoaded()) {
+            return InterestCatalog.names();
+        }
+        List<String> all = new ArrayList<>(localDefaults(context));
         all.addAll(Arrays.asList(context.getResources().getStringArray(R.array.interests_more)));
         return all;
     }
@@ -34,8 +48,7 @@ public final class Interests {
     /** Only "Cà phê", "Âm nhạc" and "Du lịch" have an icon in the design. */
     @DrawableRes
     public static int iconFor(Context context, String label) {
-        List<String> defaults = defaults(context);
-        int index = defaults.indexOf(label);
+        int index = localDefaults(context).indexOf(label);
         if (index == 0) return R.drawable.ic_coffee;
         if (index == 1) return R.drawable.ic_music;
         if (index == 2) return R.drawable.ic_plane;

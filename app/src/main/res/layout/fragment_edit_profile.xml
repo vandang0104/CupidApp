@@ -97,6 +97,7 @@
                     android:src="@drawable/ic_image_plus" />
 
                 <TextView
+                    android:id="@+id/add_photo_label"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="7dp"
@@ -123,6 +124,26 @@
                     android:layout_height="wrap_content"
                     android:autofillHints="name"
                     android:inputType="textPersonName|textCapWords"
+                    android:textSize="14sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/Widget.Cupid.EditLabel"
+                android:labelFor="@id/username"
+                android:text="@string/edit_username" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/username_layout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/username"
+                    style="@style/Widget.Cupid.EditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:autofillHints="username"
+                    android:inputType="textNoSuggestions|textVisiblePassword"
                     android:textSize="14sp" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -207,6 +228,28 @@
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/city"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/inter_regular"
+                    android:inputType="none"
+                    android:paddingVertical="14dp"
+                    android:textColor="@color/cupid_text_dark"
+                    android:textSize="14sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/Widget.Cupid.EditLabel"
+                android:labelFor="@id/height"
+                android:text="@string/edit_height" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/height_layout"
+                style="@style/Widget.Cupid.TextInputLayout.Dropdown"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/height"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/inter_regular"

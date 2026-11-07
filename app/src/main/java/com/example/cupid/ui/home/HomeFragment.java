@@ -12,6 +12,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.example.cupid.R;
+import com.example.cupid.data.repo.ProfileRepository;
 import com.example.cupid.databinding.FragmentHomeBinding;
 import com.example.cupid.ui.chat.MatchesFragment;
 import com.example.cupid.ui.feed.FeedFragment;
@@ -51,6 +52,9 @@ public class HomeFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        if (ProfileRepository.cached() == null) {
+            ProfileRepository.load(requireContext(), null); // Lời chào ở Bảng tin, tuổi ở Bộ lọc...
+        }
         showTab(currentTab);
         binding.bottomNav.getMenu().findItem(currentTab).setChecked(true);
         binding.bottomNav.setOnItemSelectedListener(item -> {

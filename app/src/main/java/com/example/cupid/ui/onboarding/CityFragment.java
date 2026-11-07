@@ -17,37 +17,36 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiCallback;
 import com.example.cupid.data.api.ApiClient;
+import com.example.cupid.data.api.ApiError;
 import com.example.cupid.data.model.CityModel;
+import com.example.cupid.data.model.UpdateProfileRequest;
 import com.example.cupid.databinding.FragmentCityBinding;
 import com.example.cupid.databinding.ItemCityBinding;
 import com.example.cupid.ui.common.Interests;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
 /** 4.3 Chọn thành phố */
 public class CityFragment extends Fragment {
 
-    private static final String STATE_SELECTED = "selected";
+    private static final String STATE_SELECTED_ID = "selected_id";
+    private static final int NONE = -1;
 
     private FragmentCityBinding binding;
     private final CityAdapter adapter = new CityAdapter();
     @Nullable
-    private String selected;
+    private List<CityModel> allCities;
+    private int selectedId = NONE;
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (savedInstanceState != null) {
-            selected = savedInstanceState.getString(STATE_SELECTED);
+            selectedId = savedInstanceState.getInt(STATE_SELECTED_ID, NONE);
         }
     }
 
@@ -62,9 +61,9 @@ public class CityFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         OnboardingSteps.bind(this, binding.root, binding.header, binding.actions, 3);
-
         binding.list.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.list.setAdapter(adapter);
+
         binding.search.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -72,62 +71,60 @@ public class CityFragment extends Fragment {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                filter(s.toString());
+                showMatches();
             }
 
             @Override
             public void afterTextChanged(Editable s) {
             }
         });
-        filter(binding.search.getText() == null ? "" : binding.search.getText().toString());
+        if (allCities != null) {
+            showMatches();
+        } else {
+            loadCities();
+        }
 
         binding.actions.next.setOnClickListener(v -> {
-            OnboardingData.getInstance().setCityId(1);
-            NavHostFragment.findNavController(this).navigate(R.id.action_city_to_interests);
+            UpdateProfileRequest request = new UpdateProfileRequest();
+            request.setCityId(selectedId);
+            OnboardingSteps.save(this, binding.actions.next, request, () ->
+                    NavHostFragment.findNavController(this).navigate(R.id.action_city_to_interests));
         });
         updateNext();
     }
 
-    private void filter(String query) {
-        String q = query != null ? query.trim() : "";
-        ApiClient.getApiService(requireContext()).getCities(q.isEmpty() ? null : q).enqueue(new Callback<List<CityModel>>() {
-            @Override
-            public void onResponse(@NonNull Call<List<CityModel>> call, @NonNull Response<List<CityModel>> response) {
-                if (response.isSuccessful() && response.body() != null && binding != null) {
-                    List<CityModel> cities = response.body();
-                    List<String> cityNames = new ArrayList<>();
-                    for (CityModel c : cities) {
-                        cityNames.add(c.getName());
-                    }
-                    binding.listTitle.setText(q.isEmpty() ? R.string.city_popular : R.string.city_results);
-                    binding.empty.setVisibility(cityNames.isEmpty() ? View.VISIBLE : View.GONE);
-                    adapter.submit(cityNames);
-                } else {
-                    filterLocal(q);
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<List<CityModel>> call, @NonNull Throwable t) {
-                if (binding != null) {
-                    filterLocal(q);
-                }
-            }
-        });
+    private String query() {
+        return binding.search.getText() == null ? "" : binding.search.getText().toString().trim();
     }
 
-    private void filterLocal(String query) {
-        String needle = Interests.normalize(query);
-        List<String> items = new ArrayList<>();
-        if (needle.isEmpty()) {
-            items.addAll(Arrays.asList(getResources().getStringArray(R.array.popular_cities)));
-        } else {
-            Set<String> all = new LinkedHashSet<>(Arrays.asList(getResources().getStringArray(R.array.popular_cities)));
-            all.addAll(Arrays.asList(getResources().getStringArray(R.array.provinces)));
-            for (String city : all) {
-                if (Interests.normalize(city).contains(needle)) {
-                    items.add(city);
-                }
+    /** Server chỉ tìm đúng dấu, nên tải cả danh sách một lần rồi lọc trên máy: "da nang" vẫn ra Đà Nẵng. */
+    private void loadCities() {
+        ApiClient.getApiService(requireContext()).getCities(null)
+                .enqueue(new ApiCallback<List<CityModel>>(this) {
+                    @Override
+                    protected void onSuccess(@Nullable List<CityModel> cities) {
+                        allCities = cities == null ? new ArrayList<>() : cities;
+                        showMatches();
+                    }
+
+                    @Override
+                    protected void onError(@NonNull ApiError error) {
+                        Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_INDEFINITE)
+                                .setAction(R.string.action_retry, v -> loadCities())
+                                .show();
+                    }
+                });
+    }
+
+    private void showMatches() {
+        if (allCities == null) {
+            return;
+        }
+        String needle = Interests.normalize(query());
+        List<CityModel> items = new ArrayList<>();
+        for (CityModel city : allCities) {
+            if (needle.isEmpty() ? city.isPopular() : Interests.normalize(city.getName()).contains(needle)) {
+                items.add(city);
             }
         }
         binding.listTitle.setText(needle.isEmpty() ? R.string.city_popular : R.string.city_results);
@@ -136,13 +133,13 @@ public class CityFragment extends Fragment {
     }
 
     private void updateNext() {
-        binding.actions.next.setEnabled(selected != null);
+        binding.actions.next.setEnabled(selectedId != NONE);
     }
 
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putString(STATE_SELECTED, selected);
+        outState.putInt(STATE_SELECTED_ID, selectedId);
     }
 
     @Override
@@ -152,9 +149,9 @@ public class CityFragment extends Fragment {
     }
 
     private final class CityAdapter extends RecyclerView.Adapter<CityAdapter.Holder> {
-        private final List<String> items = new ArrayList<>();
+        private final List<CityModel> items = new ArrayList<>();
 
-        void submit(List<String> values) {
+        void submit(List<CityModel> values) {
             items.clear();
             items.addAll(values);
             notifyDataSetChanged();
@@ -168,10 +165,10 @@ public class CityFragment extends Fragment {
 
         @Override
         public void onBindViewHolder(@NonNull Holder holder, int position) {
-            String city = items.get(position);
-            boolean on = city.equals(selected);
+            CityModel city = items.get(position);
+            boolean on = city.getId() == selectedId;
             ItemCityBinding row = holder.row;
-            row.name.setText(city);
+            row.name.setText(city.getName());
             row.getRoot().setSelected(on);
             row.pin.setImageResource(on ? R.drawable.ic_map_pin_selected : R.drawable.ic_map_pin);
             row.check.setVisibility(on ? View.VISIBLE : View.GONE);
@@ -180,7 +177,7 @@ public class CityFragment extends Fragment {
             row.name.setTypeface(ResourcesCompat.getFont(row.getRoot().getContext(),
                     on ? R.font.baloo2_semibold : R.font.baloo2_regular));
             row.getRoot().setOnClickListener(v -> {
-                selected = city;
+                selectedId = city.getId();
                 notifyDataSetChanged();
                 updateNext();
             });

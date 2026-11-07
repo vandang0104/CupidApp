@@ -5,7 +5,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -14,18 +13,17 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiCallback;
 import com.example.cupid.data.api.ApiClient;
-import com.example.cupid.data.local.TokenManager;
+import com.example.cupid.data.api.ApiError;
 import com.example.cupid.data.model.LoginResponse;
 import com.example.cupid.data.model.RegisterRequest;
 import com.example.cupid.databinding.FragmentRegisterInfoBinding;
+import com.example.cupid.ui.common.Session;
 import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.TextLinks;
 import com.example.cupid.ui.common.Validators;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import com.google.android.material.snackbar.Snackbar;
 
 /** 2.2 Đăng ký tài khoản */
 public class RegisterInfoFragment extends Fragment {
@@ -46,7 +44,6 @@ public class RegisterInfoFragment extends Fragment {
         SystemBars.applyPadding(binding.scroll, true, true);
         Validators.clearErrorOnEdit(binding.fullNameLayout, binding.passwordLayout,
                 binding.confirmPasswordLayout);
-
         binding.back.setOnClickListener(v -> nav.popBackStack());
         binding.confirmPassword.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -64,44 +61,44 @@ public class RegisterInfoFragment extends Fragment {
         boolean valid = Validators.required(binding.fullNameLayout, R.string.error_name_required);
         valid &= Validators.newPassword(binding.passwordLayout);
         valid &= Validators.matches(binding.confirmPasswordLayout, binding.passwordLayout);
-        if (!valid) {
+        if (!valid || !binding.submit.isEnabled()) {
             return;
         }
-
         NavController nav = NavHostFragment.findNavController(this);
-        String regToken = "";
-        if (getArguments() != null) {
-            regToken = getArguments().getString("registration_token", "");
-        }
-
-        String fullName = Validators.text(binding.fullNameLayout);
-        String password = Validators.text(binding.passwordLayout);
-
-        RegisterRequest request = new RegisterRequest(regToken, fullName, password);
-
-        ApiClient.getApiService(requireContext()).register(request).enqueue(new Callback<LoginResponse>() {
+        String registrationToken = getArguments() != null
+                ? getArguments().getString("registration_token", "") : "";
+        RegisterRequest request = new RegisterRequest(registrationToken,
+                Validators.text(binding.fullNameLayout), Validators.text(binding.passwordLayout));
+        binding.submit.setEnabled(false);
+        ApiClient.getApiService(requireContext()).register(request).enqueue(new ApiCallback<LoginResponse>(this) {
             @Override
-            public void onResponse(@NonNull Call<LoginResponse> call, @NonNull Response<LoginResponse> response) {
-                if (!isAdded()) {
+            protected void onSuccess(@Nullable LoginResponse auth) {
+                binding.submit.setEnabled(true);
+                if (auth == null) {
+                    onError(ApiError.parse(200, null));
                     return;
                 }
-                if (response.isSuccessful() && response.body() != null) {
-                    String token = response.body().getAccessToken();
-                    TokenManager.getInstance(requireContext()).saveAuthToken(token);
-
-                    Toast.makeText(requireContext(), "Tạo tài khoản thành công!", Toast.LENGTH_SHORT).show();
-                    nav.navigate(R.id.action_registerInfo_to_registerSuccess);
-                } else {
-                    Toast.makeText(requireContext(), "Đăng ký thất bại, vui lòng thử lại!", Toast.LENGTH_SHORT).show();
-                }
+                Session.start(requireContext(), auth);
+                nav.navigate(R.id.action_registerInfo_to_registerSuccess);
             }
 
             @Override
-            public void onFailure(@NonNull Call<LoginResponse> call, @NonNull Throwable t) {
-                if (!isAdded()) {
-                    return;
+            protected void onError(@NonNull ApiError error) {
+                binding.submit.setEnabled(true);
+                String passwordProblem = error.fieldMessage("password");
+                String nameProblem = error.fieldMessage("fullName");
+                if (passwordProblem != null) {
+                    binding.passwordLayout.setError(passwordProblem);
+                } else if (nameProblem != null) {
+                    binding.fullNameLayout.setError(nameProblem);
+                } else if (error.is("INVALID_TOKEN") || error.is("TOKEN_EXPIRED") || error.is("EMAIL_TAKEN")) {
+                    // Không dùng tiếp được phiên xác minh này: quay lại bước nhập email.
+                    Snackbar.make(requireActivity().findViewById(android.R.id.content),
+                            error.getMessage(), Snackbar.LENGTH_LONG).show();
+                    nav.popBackStack(R.id.registerEmailFragment, false);
+                } else {
+                    Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
                 }
-                Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
             }
         });
     }

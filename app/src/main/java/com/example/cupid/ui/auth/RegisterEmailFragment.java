@@ -13,19 +13,16 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiCallback;
+import com.example.cupid.data.api.ApiClient;
+import com.example.cupid.data.api.ApiError;
+import com.example.cupid.data.model.OtpSentResponse;
+import com.example.cupid.data.model.SendOtpRequest;
 import com.example.cupid.databinding.FragmentRegisterEmailBinding;
 import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.TextLinks;
 import com.example.cupid.ui.common.Validators;
-
-import android.widget.Toast;
-
-import com.example.cupid.data.api.ApiClient;
-import com.example.cupid.data.model.SendOtpRequest;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import com.google.android.material.snackbar.Snackbar;
 
 /** 2. Đăng ký */
 public class RegisterEmailFragment extends Fragment {
@@ -45,7 +42,6 @@ public class RegisterEmailFragment extends Fragment {
         NavController nav = NavHostFragment.findNavController(this);
         SystemBars.applyPadding(binding.scroll, true, true);
         Validators.clearErrorOnEdit(binding.emailLayout);
-
         binding.back.setOnClickListener(v -> nav.popBackStack());
         binding.email.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -60,40 +56,38 @@ public class RegisterEmailFragment extends Fragment {
     }
 
     private void submit() {
-        if (!Validators.email(binding.emailLayout)) {
+        if (!Validators.email(binding.emailLayout) || !binding.submit.isEnabled()) {
             return;
         }
-
+        binding.submit.setEnabled(false);
         String email = Validators.text(binding.emailLayout);
+        ApiClient.getApiService(requireContext()).sendOtp(new SendOtpRequest(email))
+                .enqueue(new ApiCallback<OtpSentResponse>(this) {
+                    @Override
+                    protected void onSuccess(@Nullable OtpSentResponse sent) {
+                        binding.submit.setEnabled(true);
+                        openOtp(email, sent == null ? OtpFragment.DEFAULT_RESEND_SECONDS : sent.getResendAfter());
+                    }
 
-        SendOtpRequest request = new SendOtpRequest(email);
+                    @Override
+                    protected void onError(@NonNull ApiError error) {
+                        binding.submit.setEnabled(true);
+                        Integer retryAfter = error.detailInt("retryAfter");
+                        if (error.is("OTP_TOO_SOON") && retryAfter != null) {
+                            // Mã gửi trước đó vẫn dùng được: vào nhập mã và chờ hết thời gian gửi lại.
+                            openOtp(email, retryAfter);
+                        } else if (error.is("EMAIL_TAKEN") || error.is(ApiError.VALIDATION_ERROR)) {
+                            binding.emailLayout.setError(error.getMessage());
+                        } else {
+                            Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
+                        }
+                    }
+                });
+    }
 
-        ApiClient.getApiService(requireContext()).sendOtp(request).enqueue(new Callback<Void>() {
-            @Override
-            public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
-                if (!isAdded()) {
-                    return;
-                }
-                if (response.isSuccessful()) {
-                    Toast.makeText(requireContext(), "Đã gửi mã OTP tới email của bạn", Toast.LENGTH_SHORT).show();
-
-                    // Chuyển sang màn OTP và truyền email theo
-                    NavHostFragment.findNavController(RegisterEmailFragment.this)
-                            .navigate(R.id.action_registerEmail_to_otp,
-                                    OtpFragment.args(OtpFragment.MODE_REGISTER, email));
-                } else {
-                    Toast.makeText(requireContext(), "Email đã tồn tại hoặc không hợp lệ!", Toast.LENGTH_SHORT).show();
-                }
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
-                if (!isAdded()) {
-                    return;
-                }
-                Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
-            }
-        });
+    private void openOtp(String email, int resendAfterSeconds) {
+        NavHostFragment.findNavController(this).navigate(R.id.action_registerEmail_to_otp,
+                OtpFragment.args(OtpFragment.MODE_REGISTER, email, resendAfterSeconds));
     }
 
     @Override

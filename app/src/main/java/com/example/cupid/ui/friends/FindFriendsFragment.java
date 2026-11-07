@@ -18,7 +18,6 @@ import com.example.cupid.R;
 import com.example.cupid.databinding.FragmentFindFriendsBinding;
 import com.example.cupid.databinding.ItemSuggestionBinding;
 import com.example.cupid.ui.common.SystemBars;
-import com.google.android.material.snackbar.Snackbar;
 
 /** 6. Tìm và kết bạn — dữ liệu demo hardcode. */
 public class FindFriendsFragment extends Fragment {
@@ -78,8 +77,7 @@ public class FindFriendsFragment extends Fragment {
         }
 
         binding.notifications.setOnClickListener(v ->
-                Snackbar.make(binding.getRoot(), R.string.feature_coming_soon, Snackbar.LENGTH_SHORT).show()
-        );
+                NavHostFragment.findNavController(this).navigate(R.id.action_global_notifications));
 
         binding.tabs.tabRight.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
     }

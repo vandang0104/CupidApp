@@ -1,12 +1,26 @@
 package com.example.cupid.ui.onboarding;
 
-import com.example.cupid.data.model.UpdateProfileRequest;
+import androidx.annotation.Nullable;
 
-/** Quản lý dữ liệu tạm thời xuyên suốt các bước Onboarding. */
-public class OnboardingData {
-    private static final UpdateProfileRequest instance = new UpdateProfileRequest();
+/** Ngày sinh chọn ở bước 4.1, chờ gửi cùng giới tính ở bước 4.2. */
+public final class OnboardingData {
 
-    public static UpdateProfileRequest getInstance() {
-        return instance;
+    @Nullable
+    private static String birthDate;
+
+    private OnboardingData() {
+    }
+
+    static void setBirthDate(String value) {
+        birthDate = value;
+    }
+
+    @Nullable
+    static String getBirthDate() {
+        return birthDate;
+    }
+
+    public static void clear() {
+        birthDate = null;
     }
 }

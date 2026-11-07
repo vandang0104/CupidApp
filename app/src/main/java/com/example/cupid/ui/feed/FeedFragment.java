@@ -12,10 +12,10 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.model.UserProfileResponse;
+import com.example.cupid.data.repo.ProfileRepository;
 import com.example.cupid.databinding.FragmentFeedBinding;
 import com.example.cupid.ui.common.SystemBars;
-import com.example.cupid.ui.profile.ProfileState;
-import com.google.android.material.snackbar.Snackbar;
 
 /** 7. Bảng tin — Màn hình bảng tin chia sẻ bài viết. */
 public class FeedFragment extends Fragment {
@@ -63,8 +63,22 @@ public class FeedFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        binding.promptText.setText(getString(R.string.feed_prompt_hint,
-                ProfileState.displayName(requireContext())));
+        renderPrompt();
+    }
+
+    /** Các tab chỉ ẩn/hiện chứ không chạy lại onResume, nên cập nhật cả khi tab được mở. */
+    @Override
+    public void onHiddenChanged(boolean hidden) {
+        super.onHiddenChanged(hidden);
+        if (!hidden && binding != null) {
+            renderPrompt();
+        }
+    }
+
+    private void renderPrompt() {
+        UserProfileResponse me = ProfileRepository.cached();
+        binding.promptText.setText(me == null ? getString(R.string.post_input_hint)
+                : getString(R.string.feed_prompt_hint, me.getDisplayName()));
     }
 
     private void setupTabs() {
@@ -118,8 +132,7 @@ public class FeedFragment extends Fragment {
         binding.post1CommentBtn.setOnClickListener(v -> navigateToComments());
 
         binding.notifications.setOnClickListener(v ->
-                Snackbar.make(binding.getRoot(), R.string.feature_coming_soon, Snackbar.LENGTH_SHORT).show()
-        );
+                NavHostFragment.findNavController(this).navigate(R.id.action_global_notifications));
     }
 
     private void updateLikeUI() {

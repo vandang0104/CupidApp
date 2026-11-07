@@ -3,11 +3,14 @@ package com.example.cupid;
 import android.content.pm.ActivityInfo;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.navigation.fragment.NavHostFragment;
+
+import com.example.cupid.ui.common.Session;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -21,6 +24,12 @@ public class MainActivity extends AppCompatActivity {
 
         NavHostFragment host =
                 (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host);
+        Session.expiredEvents().observe(this, event -> {
+            if (Session.consumeExpired()) {
+                Toast.makeText(this, R.string.session_expired, Toast.LENGTH_LONG).show();
+                host.getNavController().navigate(R.id.action_global_login);
+            }
+        });
         host.getNavController().addOnDestinationChangedListener((controller, destination, arguments) ->
                 setRequestedOrientation(isPortraitOnly(destination.getId())
                         ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT

@@ -3,14 +3,15 @@ package com.example.cupid.data.local;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import androidx.annotation.Nullable;
+
 /** Quản lý lưu trữ Auth Token và thông tin phiên đăng nhập người dùng. */
-public class TokenManager {
+public class TokenManager implements TokenStore {
 
     private static final String PREF_NAME = "cupid_auth_prefs";
     private static final String KEY_TOKEN = "jwt_token";
     private static final String KEY_REFRESH_TOKEN = "refresh_token";
-    private static final String KEY_USER_ID = "user_id";
-    private static final String KEY_USER_EMAIL = "user_email";
+    private static final String KEY_ONBOARDING_COMPLETED = "onboarding_completed";
     private static final String KEY_IS_LOGGED_IN = "is_logged_in";
 
     private static TokenManager instance;
@@ -27,36 +28,35 @@ public class TokenManager {
         return instance;
     }
 
-    public void saveAuthToken(String token) {
-        prefs.edit().putString(KEY_TOKEN, token).putBoolean(KEY_IS_LOGGED_IN, true).apply();
-    }
-
+    @Nullable
+    @Override
     public String getAuthToken() {
         return prefs.getString(KEY_TOKEN, null);
     }
 
-    public void saveRefreshToken(String refreshToken) {
-        prefs.edit().putString(KEY_REFRESH_TOKEN, refreshToken).apply();
-    }
-
+    @Nullable
+    @Override
     public String getRefreshToken() {
         return prefs.getString(KEY_REFRESH_TOKEN, null);
     }
 
-    public void saveUserEmail(String email) {
-        prefs.edit().putString(KEY_USER_EMAIL, email).apply();
+    @Override
+    public void saveTokens(String accessToken, @Nullable String refreshToken) {
+        SharedPreferences.Editor editor = prefs.edit()
+                .putString(KEY_TOKEN, accessToken)
+                .putBoolean(KEY_IS_LOGGED_IN, true);
+        if (refreshToken != null) {
+            editor.putString(KEY_REFRESH_TOKEN, refreshToken);
+        }
+        editor.apply();
     }
 
-    public String getUserEmail() {
-        return prefs.getString(KEY_USER_EMAIL, "");
+    public void setOnboardingCompleted(boolean completed) {
+        prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETED, completed).apply();
     }
 
-    public void saveUserId(String userId) {
-        prefs.edit().putString(KEY_USER_ID, userId).apply();
-    }
-
-    public String getUserId() {
-        return prefs.getString(KEY_USER_ID, "");
+    public boolean isOnboardingCompleted() {
+        return prefs.getBoolean(KEY_ONBOARDING_COMPLETED, true);
     }
 
     public boolean isLoggedIn() {
