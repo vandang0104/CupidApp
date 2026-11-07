@@ -3,6 +3,7 @@ package com.example.cupid.ui.auth;
 import android.graphics.Paint;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.os.SystemClock;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.KeyEvent;
@@ -41,6 +42,7 @@ public class OtpFragment extends Fragment {
     public static final String MODE_RESET = "reset";
     private static final String ARG_MODE = "mode";
     private static final String ARG_EMAIL = "email";
+    private static final String STATE_RESEND_TIMESTAMP = "resend_timestamp";
     private static final int CODE_LENGTH = 6;
     private static final long RESEND_COOLDOWN_MS = 60_000;
 
@@ -59,6 +61,14 @@ public class OtpFragment extends Fragment {
 
     private boolean isRegister() {
         return MODE_REGISTER.equals(requireArguments().getString(ARG_MODE));
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (savedInstanceState != null) {
+            lastResendTimestamp = savedInstanceState.getLong(STATE_RESEND_TIMESTAMP, 0);
+        }
     }
 
     @Nullable
@@ -146,6 +156,9 @@ public class OtpFragment extends Fragment {
             if (email == null || email.isEmpty()) {
                 return;
             }
+            lastResendTimestamp = SystemClock.elapsedRealtime();
+            startResendCooldown(RESEND_COOLDOWN_MS);
+
             if (isRegister()) {
                 SendOtpRequest request = new SendOtpRequest(email);
                 ApiClient.getApiService(requireContext()).sendOtp(request).enqueue(new Callback<Void>() {
@@ -153,7 +166,6 @@ public class OtpFragment extends Fragment {
                     public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
                         if (response.isSuccessful() && isAdded()) {
                             Snackbar.make(v, R.string.otp_resent, Snackbar.LENGTH_SHORT).show();
-                            startResendCooldown();
                         }
                     }
 
@@ -168,7 +180,6 @@ public class OtpFragment extends Fragment {
                     public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
                         if (response.isSuccessful() && isAdded()) {
                             Snackbar.make(v, R.string.otp_resent, Snackbar.LENGTH_SHORT).show();
-                            startResendCooldown();
                         }
                     }
 
@@ -184,7 +195,14 @@ public class OtpFragment extends Fragment {
                 R.string.login_now,
                 () -> nav.popBackStack(R.id.loginFragment, false));
 
-        startResendCooldown();
+        long elapsed = lastResendTimestamp == 0 ? RESEND_COOLDOWN_MS : (SystemClock.elapsedRealtime() - lastResendTimestamp);
+        if (lastResendTimestamp == 0 || elapsed >= RESEND_COOLDOWN_MS) {
+            lastResendTimestamp = SystemClock.elapsedRealtime();
+            startResendCooldown(RESEND_COOLDOWN_MS);
+        } else {
+            startResendCooldown(RESEND_COOLDOWN_MS - elapsed);
+        }
+
         digits[0].requestFocus();
     }
 
@@ -235,14 +253,14 @@ public class OtpFragment extends Fragment {
         binding.submit.setEnabled(complete);
     }
 
-    private void startResendCooldown() {
+    private void startResendCooldown(long durationMillis) {
         if (resendTimer != null) {
             resendTimer.cancel();
         }
         binding.resend.setEnabled(false);
         binding.resend.setTextColor(ContextCompat.getColor(requireContext(), R.color.cupid_text_hint));
         binding.resend.setPaintFlags(binding.resend.getPaintFlags() & ~Paint.UNDERLINE_TEXT_FLAG);
-        resendTimer = new CountDownTimer(RESEND_COOLDOWN_MS, 1000) {
+        resendTimer = new CountDownTimer(durationMillis, 1000) {
             @Override
             public void onTick(long millisUntilFinished) {
                 if (binding != null) {
@@ -262,6 +280,12 @@ public class OtpFragment extends Fragment {
                 }
             }
         }.start();
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putLong(STATE_RESEND_TIMESTAMP, lastResendTimestamp);
     }
 
     @Override
