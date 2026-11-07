@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,10 +14,16 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiClient;
+import com.example.cupid.data.model.ResetPasswordRequest;
 import com.example.cupid.databinding.FragmentResetPasswordBinding;
 import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.TextLinks;
 import com.example.cupid.ui.common.Validators;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 /** 3.2 Cập nhật mật khẩu */
 public class ResetPasswordFragment extends Fragment {
@@ -56,8 +63,32 @@ public class ResetPasswordFragment extends Fragment {
         if (!valid) {
             return;
         }
-        // TODO: gọi API đổi mật khẩu.
-        NavHostFragment.findNavController(this).navigate(R.id.action_resetPassword_to_resetSuccess);
+
+        NavController nav = NavHostFragment.findNavController(this);
+        String resetToken = "";
+        if (getArguments() != null) {
+            resetToken = getArguments().getString("reset_token", "");
+        }
+
+        String newPassword = Validators.text(binding.passwordLayout);
+        ResetPasswordRequest request = new ResetPasswordRequest(resetToken, newPassword);
+
+        ApiClient.getApiService(requireContext()).resetPassword(request).enqueue(new Callback<Void>() {
+            @Override
+            public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                if (response.isSuccessful()) {
+                    Toast.makeText(requireContext(), "Đặt lại mật khẩu thành công!", Toast.LENGTH_SHORT).show();
+                    nav.navigate(R.id.action_resetPassword_to_resetSuccess);
+                } else {
+                    Toast.makeText(requireContext(), "Mã token không hợp lệ hoặc đã hết hạn!", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     @Override

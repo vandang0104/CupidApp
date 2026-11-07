@@ -6,6 +6,7 @@ import com.example.cupid.data.model.LoginResponse;
 import com.example.cupid.data.model.LogoutRequest;
 import com.example.cupid.data.model.PreferencesModel;
 import com.example.cupid.data.model.RegisterRequest;
+import com.example.cupid.data.model.ResetPasswordRequest;
 import com.example.cupid.data.model.SendOtpRequest;
 import com.example.cupid.data.model.UpdateInterestsRequest;
 import com.example.cupid.data.model.UpdateLocationRequest;
@@ -13,6 +14,7 @@ import com.example.cupid.data.model.UpdateProfileRequest;
 import com.example.cupid.data.model.UserProfileResponse;
 import com.example.cupid.data.model.VerifyOtpRequest;
 import com.example.cupid.data.model.VerifyOtpResponse;
+import com.example.cupid.data.model.VerifyPasswordOtpResponse;
 import com.example.cupid.data.model.CityModel;
 import com.example.cupid.data.model.InterestModel;
 import com.example.cupid.data.model.DiscoverResponse;
@@ -49,6 +51,18 @@ public interface ApiService {
     //Đổi mật khẩu
     @POST("api/v1/auth/password/change")
     Call<LoginResponse> changePassword(@Body ChangePasswordRequest request);
+
+    // Quên mật khẩu - Bước 1: Gửi OTP tới email
+    @POST("api/v1/auth/password/otp")
+    Call<Void> sendPasswordOtp(@Body SendOtpRequest request);
+
+    // Quên mật khẩu - Bước 2: Xác minh OTP (Trả về resetToken)
+    @POST("api/v1/auth/password/verify")
+    Call<VerifyPasswordOtpResponse> verifyPasswordOtp(@Body VerifyOtpRequest request);
+
+    // Quên mật khẩu - Bước 3: Đặt mật khẩu mới
+    @POST("api/v1/auth/password/reset")
+    Call<Void> resetPassword(@Body ResetPasswordRequest request);
 
     // 1. Gửi OTP đến email
     @POST("api/v1/auth/register/otp")
