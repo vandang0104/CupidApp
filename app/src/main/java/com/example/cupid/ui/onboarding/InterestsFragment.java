@@ -12,22 +12,16 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
 import com.example.cupid.data.api.ApiClient;
-import com.example.cupid.data.model.InterestModel;
+import com.example.cupid.data.api.ApiError;
 import com.example.cupid.data.model.UpdateInterestsRequest;
-import com.example.cupid.data.model.UserProfileResponse;
+import com.example.cupid.data.repo.InterestCatalog;
 import com.example.cupid.databinding.FragmentInterestsBinding;
 import com.example.cupid.ui.common.AddInterestBottomSheet;
 import com.example.cupid.ui.common.InterestPicker;
-import com.example.cupid.ui.common.Interests;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
 /** 4.4 Chọn sở thích (+ 4.4a Xem thêm sở thích as a bottom sheet) */
 public class InterestsFragment extends Fragment {
@@ -36,7 +30,6 @@ public class InterestsFragment extends Fragment {
 
     private FragmentInterestsBinding binding;
     private final ArrayList<String> selected = new ArrayList<>();
-    private final Map<String, Integer> interestMap = new HashMap<>();
     private InterestPicker picker;
 
     @Override
@@ -66,7 +59,6 @@ public class InterestsFragment extends Fragment {
         picker = new InterestPicker(binding.chips, selected,
                 getString(R.string.interests_more), Integer.MAX_VALUE, this::onSelectionChanged,
                 () -> AddInterestBottomSheet.show(getChildFragmentManager(), selected));
-
         getChildFragmentManager().setFragmentResultListener(AddInterestBottomSheet.REQUEST_KEY,
                 getViewLifecycleOwner(), (key, result) -> {
                     ArrayList<String> values = result.getStringArrayList(AddInterestBottomSheet.KEY_SELECTED);
@@ -74,82 +66,49 @@ public class InterestsFragment extends Fragment {
                         picker.setSelection(values);
                     }
                 });
+        picker.render();
+        loadCatalog(null);
 
-        fetchInterests();
-
-        binding.actions.next.setOnClickListener(v -> {
-            List<Integer> ids = new ArrayList<>();
-            for (String tag : selected) {
-                Integer id = interestMap.get(tag);
-                if (id != null) {
-                    ids.add(id);
-                } else {
-                    ids.add(1);
-                }
-            }
-            if (ids.isEmpty()) {
-                ids.add(1);
-            }
-
-            ApiClient.getApiService(requireContext()).updateInterests(new UpdateInterestsRequest(ids))
-                    .enqueue(new Callback<UserProfileResponse>() {
-                        @Override
-                        public void onResponse(@NonNull Call<UserProfileResponse> call, @NonNull Response<UserProfileResponse> response) {
-                            if (binding != null) {
-                                NavHostFragment.findNavController(InterestsFragment.this)
-                                        .navigate(R.id.action_interests_to_height);
-                            }
-                        }
-
-                        @Override
-                        public void onFailure(@NonNull Call<UserProfileResponse> call, @NonNull Throwable t) {
-                            if (binding != null) {
-                                NavHostFragment.findNavController(InterestsFragment.this)
-                                        .navigate(R.id.action_interests_to_height);
-                            }
-                        }
-                    });
-        });
+        binding.actions.next.setOnClickListener(v -> loadCatalog(this::saveSelection));
     }
 
-    private void fetchInterests() {
-        ApiClient.getApiService(requireContext()).getInterests(null, 15).enqueue(new Callback<List<InterestModel>>() {
+    /** Hiện danh sách từ server; {@code then} chỉ chạy khi đã có danh sách để tra id. */
+    private void loadCatalog(@Nullable Runnable then) {
+        InterestCatalog.ensureLoaded(requireContext(), new InterestCatalog.Listener() {
             @Override
-            public void onResponse(@NonNull Call<List<InterestModel>> call, @NonNull Response<List<InterestModel>> response) {
-                if (response.isSuccessful() && response.body() != null && binding != null) {
-                    List<InterestModel> serverList = response.body();
-                    List<String> names = new ArrayList<>();
-                    for (InterestModel item : serverList) {
-                        if (item.getName() != null) {
-                            names.add(item.getName());
-                            interestMap.put(item.getName(), item.getId());
-                        }
-                    }
-                    if (!names.isEmpty()) {
-                        picker.setCatalog(names);
-                    } else {
-                        fallbackLocal();
-                    }
+            public void onReady() {
+                if (binding == null) {
+                    return;
+                }
+                if (then != null) {
+                    then.run();
                 } else {
-                    fallbackLocal();
+                    picker.render();
                 }
             }
 
             @Override
-            public void onFailure(@NonNull Call<List<InterestModel>> call, @NonNull Throwable t) {
-                fallbackLocal();
+            public void onFailed(@NonNull ApiError error) {
+                if (binding != null && then != null) {
+                    Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
+                }
             }
         });
     }
 
-    private void fallbackLocal() {
-        if (binding != null && picker != null) {
-            List<String> defaults = Interests.catalog(requireContext());
-            for (int i = 0; i < defaults.size(); i++) {
-                interestMap.put(defaults.get(i), i + 1);
-            }
-            picker.setCatalog(defaults);
+    private void saveSelection() {
+        List<Integer> ids = InterestCatalog.idsOf(selected);
+        if (ids == null) {
+            // Có tên không còn trong danh sách của server: cho chọn lại thay vì gửi id sai.
+            selected.clear();
+            picker.render();
+            Snackbar.make(binding.getRoot(), R.string.interests_reselect, Snackbar.LENGTH_LONG).show();
+            return;
         }
+        binding.actions.next.setEnabled(false);
+        ApiClient.getApiService(requireContext()).updateInterests(new UpdateInterestsRequest(ids))
+                .enqueue(OnboardingSteps.savedCallback(this, binding.actions.next, () ->
+                        NavHostFragment.findNavController(this).navigate(R.id.action_interests_to_height)));
     }
 
     private void onSelectionChanged() {

@@ -4,7 +4,10 @@ import com.example.cupid.data.model.ChangePasswordRequest;
 import com.example.cupid.data.model.LoginRequest;
 import com.example.cupid.data.model.LoginResponse;
 import com.example.cupid.data.model.LogoutRequest;
+import com.example.cupid.data.model.OtpSentResponse;
 import com.example.cupid.data.model.PreferencesModel;
+import com.example.cupid.data.model.PreferencesRequest;
+import com.example.cupid.data.model.RefreshTokenRequest;
 import com.example.cupid.data.model.RegisterRequest;
 import com.example.cupid.data.model.ResetPasswordRequest;
 import com.example.cupid.data.model.SendOtpRequest;
@@ -44,6 +47,10 @@ public interface ApiService {
     @POST("api/v1/auth/login")
     Call<LoginResponse> login(@Body LoginRequest request);
 
+    // Đổi refresh token lấy cặp token mới (refresh token cũ bị thu hồi)
+    @POST("api/v1/auth/refresh")
+    Call<LoginResponse> refresh(@Body RefreshTokenRequest request);
+
     //Đăng xuất
     @POST("api/v1/auth/logout")
     Call<Void> logout(@Body LogoutRequest request);
@@ -54,7 +61,7 @@ public interface ApiService {
 
     // Quên mật khẩu - Bước 1: Gửi OTP tới email
     @POST("api/v1/auth/password/otp")
-    Call<Void> sendPasswordOtp(@Body SendOtpRequest request);
+    Call<OtpSentResponse> sendPasswordOtp(@Body SendOtpRequest request);
 
     // Quên mật khẩu - Bước 2: Xác minh OTP (Trả về resetToken)
     @POST("api/v1/auth/password/verify")
@@ -66,7 +73,7 @@ public interface ApiService {
 
     // 1. Gửi OTP đến email
     @POST("api/v1/auth/register/otp")
-    Call<Void> sendOtp(@Body SendOtpRequest request);
+    Call<OtpSentResponse> sendOtp(@Body SendOtpRequest request);
 
     // 2. Xác thực mã OTP (Trả về registrationToken)
     @POST("api/v1/auth/register/verify")
@@ -94,7 +101,7 @@ public interface ApiService {
 
     // Lưu bộ lọc nâng cao
     @PUT("api/v1/me/preferences")
-    Call<PreferencesModel> updatePreferences(@Body PreferencesModel request);
+    Call<PreferencesModel> updatePreferences(@Body PreferencesRequest request);
 
     // 1. Lấy thông tin hồ sơ của tôi (Màn 10, 10.1)
     @GET("api/v1/me")

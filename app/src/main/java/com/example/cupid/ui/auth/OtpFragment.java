@@ -11,7 +11,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -21,7 +20,10 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiCallback;
 import com.example.cupid.data.api.ApiClient;
+import com.example.cupid.data.api.ApiError;
+import com.example.cupid.data.model.OtpSentResponse;
 import com.example.cupid.data.model.SendOtpRequest;
 import com.example.cupid.data.model.VerifyOtpRequest;
 import com.example.cupid.data.model.VerifyOtpResponse;
@@ -31,10 +33,6 @@ import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.TextLinks;
 import com.google.android.material.snackbar.Snackbar;
 
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
-
 /** 2.1 / 3.1 Xác minh OTP — one screen for both the sign-up and the password-reset flow. */
 public class OtpFragment extends Fragment {
 
@@ -42,20 +40,24 @@ public class OtpFragment extends Fragment {
     public static final String MODE_RESET = "reset";
     private static final String ARG_MODE = "mode";
     private static final String ARG_EMAIL = "email";
-    private static final String STATE_RESEND_TIMESTAMP = "resend_timestamp";
+    private static final String ARG_RESEND_AFTER = "resend_after";
+    private static final String STATE_RESEND_AT = "resend_at";
+    private static final String STATE_DIGITS = "digits";
     private static final int CODE_LENGTH = 6;
-    private static final long RESEND_COOLDOWN_MS = 60_000;
+    public static final int DEFAULT_RESEND_SECONDS = 60;
 
     private FragmentOtpBinding binding;
     private final EditText[] digits = new EditText[CODE_LENGTH];
     @Nullable
     private CountDownTimer resendTimer;
-    private long lastResendTimestamp = 0;
+    // Mốc (elapsedRealtime) được gửi lại mã, nên xoay màn hình không làm đếm lại từ đầu.
+    private long resendAt = 0;
 
-    public static Bundle args(String mode, String email) {
+    public static Bundle args(String mode, String email, int resendAfterSeconds) {
         Bundle args = new Bundle();
         args.putString(ARG_MODE, mode);
         args.putString(ARG_EMAIL, email);
+        args.putInt(ARG_RESEND_AFTER, resendAfterSeconds);
         return args;
     }
 
@@ -67,7 +69,7 @@ public class OtpFragment extends Fragment {
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if (savedInstanceState != null) {
-            lastResendTimestamp = savedInstanceState.getLong(STATE_RESEND_TIMESTAMP, 0);
+            resendAt = savedInstanceState.getLong(STATE_RESEND_AT, 0);
         }
     }
 
@@ -86,124 +88,144 @@ public class OtpFragment extends Fragment {
         binding.back.setOnClickListener(v -> nav.popBackStack());
         buildDigitBoxes();
 
-        binding.submit.setOnClickListener(v -> {
-            String email = requireArguments().getString(ARG_EMAIL);
-
-            StringBuilder sb = new StringBuilder();
-            for (EditText digit : digits) {
-                if (digit != null) {
-                    sb.append(digit.getText().toString());
-                }
-            }
-            String otpCode = sb.toString();
-
-            if (otpCode.length() < 6) {
-                Toast.makeText(requireContext(), "Vui lòng nhập đủ 6 số OTP", Toast.LENGTH_SHORT).show();
-                return;
-            }
-
-            VerifyOtpRequest request = new VerifyOtpRequest(email, otpCode);
-
-            if (isRegister()) {
-                ApiClient.getApiService(requireContext()).verifyOtp(request).enqueue(new Callback<VerifyOtpResponse>() {
-                    @Override
-                    public void onResponse(@NonNull Call<VerifyOtpResponse> call, @NonNull Response<VerifyOtpResponse> response) {
-                        if (!isAdded()) return;
-                        if (response.isSuccessful() && response.body() != null) {
-                            String regToken = response.body().getRegistrationToken();
-                            Toast.makeText(requireContext(), "Xác thực OTP thành công!", Toast.LENGTH_SHORT).show();
-                            Bundle args = new Bundle();
-                            args.putString("registration_token", regToken);
-                            nav.navigate(R.id.action_otp_to_registerInfo, args);
-                        } else {
-                            Toast.makeText(requireContext(), "Mã OTP không chính xác hoặc đã hết hạn!", Toast.LENGTH_SHORT).show();
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(@NonNull Call<VerifyOtpResponse> call, @NonNull Throwable t) {
-                        if (!isAdded()) return;
-                        Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
-                    }
-                });
-            } else {
-                ApiClient.getApiService(requireContext()).verifyPasswordOtp(request).enqueue(new Callback<VerifyPasswordOtpResponse>() {
-                    @Override
-                    public void onResponse(@NonNull Call<VerifyPasswordOtpResponse> call, @NonNull Response<VerifyPasswordOtpResponse> response) {
-                        if (!isAdded()) return;
-                        if (response.isSuccessful() && response.body() != null) {
-                            String resetToken = response.body().getToken();
-                            Toast.makeText(requireContext(), "Xác thực OTP thành công!", Toast.LENGTH_SHORT).show();
-                            Bundle args = new Bundle();
-                            args.putString("reset_token", resetToken);
-                            nav.navigate(R.id.action_otp_to_resetPassword, args);
-                        } else {
-                            Toast.makeText(requireContext(), "Mã OTP không chính xác hoặc đã hết hạn!", Toast.LENGTH_SHORT).show();
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(@NonNull Call<VerifyPasswordOtpResponse> call, @NonNull Throwable t) {
-                        if (!isAdded()) return;
-                        Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
-                    }
-                });
-            }
-        });
-
-        binding.resend.setOnClickListener(v -> {
-            String email = requireArguments().getString(ARG_EMAIL);
-            if (email == null || email.isEmpty()) {
-                return;
-            }
-            lastResendTimestamp = SystemClock.elapsedRealtime();
-            startResendCooldown(RESEND_COOLDOWN_MS);
-
-            if (isRegister()) {
-                SendOtpRequest request = new SendOtpRequest(email);
-                ApiClient.getApiService(requireContext()).sendOtp(request).enqueue(new Callback<Void>() {
-                    @Override
-                    public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
-                        if (response.isSuccessful() && isAdded()) {
-                            Snackbar.make(v, R.string.otp_resent, Snackbar.LENGTH_SHORT).show();
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
-                    }
-                });
-            } else {
-                SendOtpRequest request = new SendOtpRequest(email);
-                ApiClient.getApiService(requireContext()).sendPasswordOtp(request).enqueue(new Callback<Void>() {
-                    @Override
-                    public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
-                        if (response.isSuccessful() && isAdded()) {
-                            Snackbar.make(v, R.string.otp_resent, Snackbar.LENGTH_SHORT).show();
-                        }
-                    }
-
-                    @Override
-                    public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
-                    }
-                });
-            }
-        });
+        binding.submit.setOnClickListener(v -> verify(nav));
+        binding.resend.setOnClickListener(v -> resend());
 
         TextLinks.bind(binding.loginLink,
                 isRegister() ? R.string.have_account : R.string.remembered_account,
                 R.string.login_now,
                 () -> nav.popBackStack(R.id.loginFragment, false));
 
-        long elapsed = lastResendTimestamp == 0 ? RESEND_COOLDOWN_MS : (SystemClock.elapsedRealtime() - lastResendTimestamp);
-        if (lastResendTimestamp == 0 || elapsed >= RESEND_COOLDOWN_MS) {
-            lastResendTimestamp = SystemClock.elapsedRealtime();
-            startResendCooldown(RESEND_COOLDOWN_MS);
-        } else {
-            startResendCooldown(RESEND_COOLDOWN_MS - elapsed);
+        if (resendAt == 0) {
+            resendAt = SystemClock.elapsedRealtime()
+                    + requireArguments().getInt(ARG_RESEND_AFTER, DEFAULT_RESEND_SECONDS) * 1000L;
         }
+        resumeResendCooldown();
 
+        restoreDigits(savedInstanceState);
+    }
+
+    private void verify(NavController nav) {
+        String otpCode = enteredCode();
+        if (otpCode.length() < CODE_LENGTH || !binding.submit.isEnabled()) {
+            return;
+        }
+        binding.submit.setEnabled(false);
+        VerifyOtpRequest request = new VerifyOtpRequest(requireArguments().getString(ARG_EMAIL), otpCode);
+        if (isRegister()) {
+            ApiClient.getApiService(requireContext()).verifyOtp(request)
+                    .enqueue(new ApiCallback<VerifyOtpResponse>(this) {
+                        @Override
+                        protected void onSuccess(@Nullable VerifyOtpResponse verified) {
+                            updateSubmit();
+                            Bundle args = new Bundle();
+                            args.putString("registration_token", verified == null ? "" : verified.getRegistrationToken());
+                            nav.navigate(R.id.action_otp_to_registerInfo, args);
+                        }
+
+                        @Override
+                        protected void onError(@NonNull ApiError error) {
+                            showVerifyError(error);
+                        }
+                    });
+        } else {
+            ApiClient.getApiService(requireContext()).verifyPasswordOtp(request)
+                    .enqueue(new ApiCallback<VerifyPasswordOtpResponse>(this) {
+                        @Override
+                        protected void onSuccess(@Nullable VerifyPasswordOtpResponse verified) {
+                            updateSubmit();
+                            Bundle args = new Bundle();
+                            args.putString("reset_token", verified == null ? "" : verified.getToken());
+                            nav.navigate(R.id.action_otp_to_resetPassword, args);
+                        }
+
+                        @Override
+                        protected void onError(@NonNull ApiError error) {
+                            showVerifyError(error);
+                        }
+                    });
+        }
+    }
+
+    private void showVerifyError(ApiError error) {
+        Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
+        if (!error.is(ApiError.NETWORK)) {
+            clearDigits(); // Mã đã sai hoặc hết hạn thì nhập lại từ đầu.
+        }
+        updateSubmit();
+    }
+
+    private void resend() {
+        String email = requireArguments().getString(ARG_EMAIL);
+        if (email == null || email.isEmpty()) {
+            return;
+        }
+        binding.resend.setEnabled(false);
+        SendOtpRequest request = new SendOtpRequest(email);
+        ApiCallback<OtpSentResponse> callback = new ApiCallback<OtpSentResponse>(this) {
+            @Override
+            protected void onSuccess(@Nullable OtpSentResponse sent) {
+                startCooldown(sent == null ? DEFAULT_RESEND_SECONDS : sent.getResendAfter());
+                clearDigits();
+                updateSubmit();
+                Snackbar.make(binding.getRoot(), R.string.otp_resent, Snackbar.LENGTH_SHORT).show();
+            }
+
+            @Override
+            protected void onError(@NonNull ApiError error) {
+                Integer retryAfter = error.detailInt("retryAfter");
+                if (retryAfter != null) {
+                    startCooldown(retryAfter);
+                } else {
+                    binding.resend.setEnabled(true);
+                }
+                Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
+            }
+        };
+        if (isRegister()) {
+            ApiClient.getApiService(requireContext()).sendOtp(request).enqueue(callback);
+        } else {
+            ApiClient.getApiService(requireContext()).sendPasswordOtp(request).enqueue(callback);
+        }
+    }
+
+    private void startCooldown(int seconds) {
+        resendAt = SystemClock.elapsedRealtime() + seconds * 1000L;
+        resumeResendCooldown();
+    }
+
+    private void resumeResendCooldown() {
+        long remaining = resendAt - SystemClock.elapsedRealtime();
+        startResendCooldown(Math.max(remaining, 0));
+    }
+
+    private String enteredCode() {
+        StringBuilder code = new StringBuilder();
+        for (EditText digit : digits) {
+            code.append(digit.getText());
+        }
+        return code.toString();
+    }
+
+    private void clearDigits() {
+        for (EditText digit : digits) {
+            digit.setText(null);
+        }
         digits[0].requestFocus();
+    }
+
+    /** Các ô số tạo bằng code không có id nên hệ thống không tự khôi phục khi xoay màn hình. */
+    private void restoreDigits(@Nullable Bundle savedInstanceState) {
+        String saved = savedInstanceState == null ? null : savedInstanceState.getString(STATE_DIGITS);
+        int restored = 0;
+        if (saved != null) {
+            restored = Math.min(saved.length(), CODE_LENGTH);
+            for (int i = 0; i < restored; i++) {
+                digits[i].setText(saved.substring(i, i + 1));
+            }
+        }
+        digits[Math.min(restored, CODE_LENGTH - 1)].requestFocus();
+        updateSubmit();
     }
 
     private void buildDigitBoxes() {
@@ -285,7 +307,10 @@ public class OtpFragment extends Fragment {
     @Override
     public void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
-        outState.putLong(STATE_RESEND_TIMESTAMP, lastResendTimestamp);
+        outState.putLong(STATE_RESEND_AT, resendAt);
+        if (binding != null) {
+            outState.putString(STATE_DIGITS, enteredCode());
+        }
     }
 
     @Override

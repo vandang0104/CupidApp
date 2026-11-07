@@ -22,7 +22,6 @@ public final class InterestPicker {
     private final int catalogLimit;
     private final Runnable onChanged;
     private final Runnable onMore;
-    private List<String> customCatalog = null;
 
     public InterestPicker(ChipGroup group, List<String> selected, String moreLabel, int catalogLimit,
                           Runnable onChanged, Runnable onMore) {
@@ -32,11 +31,6 @@ public final class InterestPicker {
         this.catalogLimit = catalogLimit;
         this.onChanged = onChanged;
         this.onMore = onMore;
-    }
-
-    public void setCatalog(List<String> values) {
-        this.customCatalog = values;
-        render();
     }
 
     public void setSelection(List<String> values) {
@@ -49,7 +43,7 @@ public final class InterestPicker {
         Context context = group.getContext();
         group.removeAllViews();
 
-        List<String> defaults = customCatalog != null ? customCatalog : Interests.defaults(context);
+        List<String> defaults = Interests.defaults(context);
         List<String> labels = new ArrayList<>(defaults.subList(0, Math.min(catalogLimit, defaults.size())));
         for (String item : selected) {
             if (indexOf(labels, item) < 0) {

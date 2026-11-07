@@ -12,11 +12,18 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiCallback;
+import com.example.cupid.data.api.ApiError;
+import com.example.cupid.data.model.UserProfileResponse;
+import com.example.cupid.data.repo.ProfileRepository;
 import com.example.cupid.databinding.FragmentProfileBinding;
+import com.example.cupid.ui.common.Images;
 import com.example.cupid.ui.common.Interests;
 import com.example.cupid.ui.common.SystemBars;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
+
+import java.util.List;
 
 /** 10. Hồ sơ của tôi */
 public class ProfileFragment extends Fragment {
@@ -34,42 +41,90 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         SystemBars.applyPadding(binding.root, true, false);
-        binding.edit.setOnClickListener(v -> NavHostFragment.findNavController(this)
-                .navigate(R.id.action_home_to_editProfile));
-        // 10.2 Cài đặt is not built yet, so "Tài khoản và cài đặt" goes straight to 10.2a.
-        binding.settings.setOnClickListener(v -> NavHostFragment.findNavController(this)
-                .navigate(R.id.action_home_to_settings));
-        binding.account.setOnClickListener(v -> NavHostFragment.findNavController(this)
-                .navigate(R.id.action_home_to_changePassword));
+        binding.edit.setOnClickListener(v -> openEdit());
+        binding.photoMain.setOnClickListener(v -> openEdit());
+        binding.settings.setOnClickListener(v -> openSettings());
+        binding.account.setOnClickListener(v -> openSettings());
+    }
+
+    private void openEdit() {
+        NavHostFragment.findNavController(this).navigate(R.id.action_home_to_editProfile);
+    }
+
+    private void openSettings() {
+        NavHostFragment.findNavController(this).navigate(R.id.action_home_to_settings);
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        render(ProfileState.get(requireContext()));
+        UserProfileResponse cached = ProfileRepository.cached();
+        if (cached != null) {
+            render(cached);
+        }
+        fetchProfile();
     }
 
-    private void render(ProfileState profile) {
-        binding.nameAge.setText(getString(R.string.profile_name_age, profile.name, profile.age()));
-        binding.city.setText(profile.city);
-        binding.about.setText(profile.about);
+    private void fetchProfile() {
+        ProfileRepository.load(requireContext(), new ApiCallback<UserProfileResponse>(this) {
+            @Override
+            protected void onSuccess(@Nullable UserProfileResponse me) {
+                if (me != null) {
+                    render(me);
+                }
+            }
 
+            @Override
+            protected void onError(@NonNull ApiError error) {
+                if (!isHidden()) {
+                    Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG)
+                            .setAction(R.string.action_retry, v -> fetchProfile())
+                            .setAnchorView(requireActivity().findViewById(R.id.bottom_nav))
+                            .show();
+                }
+            }
+        });
+    }
+
+    private void render(UserProfileResponse me) {
+        binding.nameAge.setText(me.getAge() == null ? me.getDisplayName()
+                : getString(R.string.profile_name_age, me.getDisplayName(), me.getAge()));
+        binding.city.setText(me.getCity() == null ? getString(R.string.profile_no_city) : me.getCity().getName());
+        boolean hasBio = me.getBio() != null && !me.getBio().trim().isEmpty();
+        binding.about.setText(hasBio ? me.getBio() : getString(R.string.profile_no_bio));
+        renderPhotos(me.getPhotos());
+
+        binding.interests.removeAllViews();
+        if (me.getInterests() != null) {
+            for (UserProfileResponse.InterestDto interest : me.getInterests()) {
+                Chip chip = Interests.badge(requireContext(), interest.getName());
+                chip.setChipIconVisible(Interests.iconFor(requireContext(), interest.getName()) != 0);
+                binding.interests.addView(chip);
+            }
+        }
+    }
+
+    /** Ảnh chính + 2 ảnh phụ. Chưa có ảnh thì ô chính mời thêm ảnh, bấm vào sẽ mở màn chỉnh sửa. */
+    private void renderPhotos(@Nullable List<UserProfileResponse.UserPhotoDto> photos) {
+        int count = photos == null ? 0 : photos.size();
         ImageView[] slots = {binding.photoMain, binding.photoSecond, binding.photoThird};
         for (int i = 0; i < slots.length; i++) {
-            boolean has = i < profile.photos.size();
+            boolean has = i < count;
             slots[i].setVisibility(has ? View.VISIBLE : View.GONE);
             if (has) {
-                profile.photos.get(i).into(slots[i]);
+                slots[i].setBackground(null);
+                slots[i].setScaleType(ImageView.ScaleType.CENTER_CROP);
+                Images.load(slots[i], photos.get(i).getUrl());
                 slots[i].setContentDescription(getString(R.string.profile_photo, i + 1));
             }
         }
-        binding.sidePhotos.setVisibility(profile.photos.size() > 1 ? View.VISIBLE : View.GONE);
-
-        binding.interests.removeAllViews();
-        for (String interest : profile.interests) {
-            Chip chip = Interests.badge(requireContext(), interest);
-            chip.setChipIconVisible(Interests.iconFor(requireContext(), interest) != 0);
-            binding.interests.addView(chip);
+        binding.sidePhotos.setVisibility(count > 1 ? View.VISIBLE : View.GONE);
+        if (count == 0) {
+            binding.photoMain.setVisibility(View.VISIBLE);
+            binding.photoMain.setBackgroundResource(R.drawable.bg_add_photo);
+            binding.photoMain.setScaleType(ImageView.ScaleType.CENTER);
+            binding.photoMain.setImageResource(R.drawable.ic_image_plus);
+            binding.photoMain.setContentDescription(getString(R.string.edit_photo_add));
         }
     }
 

@@ -1,159 +1,162 @@
 package com.example.cupid.ui.profile;
 
-import android.content.Context;
-import android.net.Uri;
 import android.os.Bundle;
-import android.widget.ImageView;
 
-import androidx.annotation.DrawableRes;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 
 import com.example.cupid.R;
-import com.example.cupid.ui.common.Interests;
+import com.example.cupid.data.model.UserProfileResponse;
 
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.List;
+import java.util.Locale;
 
-/** In-memory profile shown on 10 and edited on 10.1. Sample values come from the design. */
-public final class ProfileState {
+/** Bản nháp của 10.1 Chỉnh sửa hồ sơ, dựng từ GET /me và chỉ gửi đi khi bấm "Lưu thay đổi". */
+final class ProfileState {
 
     static final int MAX_PHOTOS = 6;
 
-    private static ProfileState instance;
+    static final String GENDER_FEMALE = "FEMALE";
+    static final String GENDER_MALE = "MALE";
+    static final String GENDER_OTHER = "OTHER";
 
-    String name;
+    String name = "";
+    String username = "";
     int birthYear;
     int birthMonth;
     int birthDay;
+    @Nullable
     String gender;
-    String city;
-    String about;
-    final List<String> interests = new ArrayList<>();
+    @Nullable
+    Integer cityId;
+    @Nullable
+    String cityName;
+    @Nullable
+    Integer heightCm;
+    String about = "";
+    final ArrayList<String> interests = new ArrayList<>();
     final List<Photo> photos = new ArrayList<>();
 
     private ProfileState() {
     }
 
-    static ProfileState get(Context context) {
-        if (instance == null) {
-            ProfileState state = new ProfileState();
-            state.name = context.getString(R.string.sample_my_name);
-            state.birthYear = 1999;
-            state.birthMonth = 6;
-            state.birthDay = 12;
-            state.gender = context.getString(R.string.gender_male);
-            state.city = context.getString(R.string.sample_my_city);
-            state.about = context.getString(R.string.sample_my_about);
-            state.interests.addAll(Interests.defaults(context).subList(0, 3));
-            state.photos.add(Photo.of(R.drawable.img_my_profile));
-            state.photos.add(Photo.of(R.drawable.img_my_profile));
-            state.photos.add(Photo.of(R.drawable.img_my_hobby));
-            instance = state;
+    @NonNull
+    static ProfileState from(@NonNull UserProfileResponse me) {
+        ProfileState state = new ProfileState();
+        state.name = orEmpty(me.getDisplayName());
+        state.username = orEmpty(me.getUsername());
+        String birthDate = me.getBirthDate();
+        if (birthDate != null && birthDate.length() >= 10) {
+            state.birthYear = Integer.parseInt(birthDate.substring(0, 4));
+            state.birthMonth = Integer.parseInt(birthDate.substring(5, 7));
+            state.birthDay = Integer.parseInt(birthDate.substring(8, 10));
         }
-        return instance;
+        state.gender = me.getGender();
+        if (me.getCity() != null) {
+            state.cityId = me.getCity().getId();
+            state.cityName = me.getCity().getName();
+        }
+        state.heightCm = me.getHeightCm();
+        state.about = orEmpty(me.getBio());
+        if (me.getInterests() != null) {
+            for (UserProfileResponse.InterestDto interest : me.getInterests()) {
+                state.interests.add(interest.getName());
+            }
+        }
+        state.setPhotos(me);
+        return state;
     }
 
-    public static String displayName(Context context) {
-        return get(context).name;
+    /** Ảnh được lưu ngay từng thao tác, nên luôn lấy theo danh sách server vừa trả về. */
+    void setPhotos(@NonNull UserProfileResponse me) {
+        photos.clear();
+        if (me.getPhotos() != null) {
+            for (UserProfileResponse.UserPhotoDto photo : me.getPhotos()) {
+                photos.add(new Photo(photo.getId(), photo.getUrl()));
+            }
+        }
     }
 
-    static ProfileState copyOf(ProfileState source) {
-        ProfileState copy = new ProfileState();
-        copy.copyFrom(source);
-        return copy;
+    boolean hasBirthDate() {
+        return birthYear > 0;
+    }
+
+    @Nullable
+    String birthDateForApi() {
+        return hasBirthDate()
+                ? String.format(Locale.ROOT, "%04d-%02d-%02d", birthYear, birthMonth, birthDay) : null;
+    }
+
+    @StringRes
+    static int genderLabel(@Nullable String gender) {
+        if (GENDER_FEMALE.equals(gender)) return R.string.gender_female;
+        if (GENDER_MALE.equals(gender)) return R.string.gender_male;
+        return R.string.gender_other;
+    }
+
+    private static String orEmpty(@Nullable String value) {
+        return value == null ? "" : value;
     }
 
     void writeTo(Bundle bundle) {
         bundle.putString("name", name);
+        bundle.putString("username", username);
         bundle.putInt("birthYear", birthYear);
         bundle.putInt("birthMonth", birthMonth);
         bundle.putInt("birthDay", birthDay);
         bundle.putString("gender", gender);
-        bundle.putString("city", city);
+        bundle.putInt("cityId", cityId == null ? -1 : cityId);
+        bundle.putString("cityName", cityName);
+        bundle.putInt("heightCm", heightCm == null ? -1 : heightCm);
         bundle.putString("about", about);
-        bundle.putStringArrayList("interests", new ArrayList<>(interests));
-        int[] resIds = new int[photos.size()];
-        String[] uris = new String[photos.size()];
-        for (int i = 0; i < photos.size(); i++) {
-            resIds[i] = photos.get(i).resId;
-            uris[i] = photos.get(i).uri == null ? null : photos.get(i).uri.toString();
+        bundle.putStringArrayList("interests", interests);
+        ArrayList<String> photoIds = new ArrayList<>();
+        ArrayList<String> photoUrls = new ArrayList<>();
+        for (Photo photo : photos) {
+            photoIds.add(photo.id);
+            photoUrls.add(photo.url);
         }
-        bundle.putIntArray("photoResIds", resIds);
-        bundle.putStringArray("photoUris", uris);
+        bundle.putStringArrayList("photoIds", photoIds);
+        bundle.putStringArrayList("photoUrls", photoUrls);
     }
 
     static ProfileState readFrom(Bundle bundle) {
         ProfileState state = new ProfileState();
-        state.name = bundle.getString("name");
+        state.name = orEmpty(bundle.getString("name"));
+        state.username = orEmpty(bundle.getString("username"));
         state.birthYear = bundle.getInt("birthYear");
         state.birthMonth = bundle.getInt("birthMonth");
         state.birthDay = bundle.getInt("birthDay");
         state.gender = bundle.getString("gender");
-        state.city = bundle.getString("city");
-        state.about = bundle.getString("about");
+        int cityId = bundle.getInt("cityId", -1);
+        state.cityId = cityId < 0 ? null : Integer.valueOf(cityId);
+        state.cityName = bundle.getString("cityName");
+        int height = bundle.getInt("heightCm", -1);
+        state.heightCm = height < 0 ? null : Integer.valueOf(height);
+        state.about = orEmpty(bundle.getString("about"));
         ArrayList<String> savedInterests = bundle.getStringArrayList("interests");
         if (savedInterests != null) {
             state.interests.addAll(savedInterests);
         }
-        int[] resIds = bundle.getIntArray("photoResIds");
-        String[] uris = bundle.getStringArray("photoUris");
-        for (int i = 0; resIds != null && uris != null && i < resIds.length; i++) {
-            state.photos.add(uris[i] != null ? Photo.of(Uri.parse(uris[i])) : Photo.of(resIds[i]));
+        ArrayList<String> photoIds = bundle.getStringArrayList("photoIds");
+        ArrayList<String> photoUrls = bundle.getStringArrayList("photoUrls");
+        if (photoIds != null && photoUrls != null) {
+            for (int i = 0; i < photoIds.size(); i++) {
+                state.photos.add(new Photo(photoIds.get(i), photoUrls.get(i)));
+            }
         }
         return state;
     }
 
-    void copyFrom(ProfileState other) {
-        name = other.name;
-        birthYear = other.birthYear;
-        birthMonth = other.birthMonth;
-        birthDay = other.birthDay;
-        gender = other.gender;
-        city = other.city;
-        about = other.about;
-        interests.clear();
-        interests.addAll(other.interests);
-        photos.clear();
-        photos.addAll(other.photos);
-    }
-
-    int age() {
-        Calendar today = Calendar.getInstance();
-        int age = today.get(Calendar.YEAR) - birthYear;
-        int month = today.get(Calendar.MONTH) + 1;
-        if (month < birthMonth || (month == birthMonth && today.get(Calendar.DAY_OF_MONTH) < birthDay)) {
-            age--;
-        }
-        return age;
-    }
-
-    /** A profile picture: either a bundled sample or one picked from the gallery. */
     static final class Photo {
-        @DrawableRes
-        final int resId;
-        @Nullable
-        final Uri uri;
+        final String id;
+        final String url;
 
-        private Photo(int resId, @Nullable Uri uri) {
-            this.resId = resId;
-            this.uri = uri;
-        }
-
-        static Photo of(@DrawableRes int resId) {
-            return new Photo(resId, null);
-        }
-
-        static Photo of(Uri uri) {
-            return new Photo(0, uri);
-        }
-
-        void into(ImageView view) {
-            if (uri != null) {
-                view.setImageURI(uri);
-            } else {
-                view.setImageResource(resId);
-            }
+        Photo(String id, String url) {
+            this.id = id;
+            this.url = url;
         }
     }
 }

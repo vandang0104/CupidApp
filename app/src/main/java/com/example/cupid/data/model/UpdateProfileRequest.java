@@ -6,6 +6,12 @@ public class UpdateProfileRequest {
     @SerializedName("displayName")
     private String displayName;
 
+    @SerializedName("username")
+    private String username;
+
+    @SerializedName("bio")
+    private String bio;
+
     @SerializedName("birthDate")
     private String birthDate; // Định dạng "yyyy-MM-dd"
 
@@ -17,6 +23,14 @@ public class UpdateProfileRequest {
 
     @SerializedName("cityId")
     private Integer cityId;
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public void setBio(String bio) {
+        this.bio = bio;
+    }
 
     public String getDisplayName() {
         return displayName;

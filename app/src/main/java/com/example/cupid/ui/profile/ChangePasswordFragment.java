@@ -17,7 +17,9 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiCallback;
 import com.example.cupid.data.api.ApiClient;
+import com.example.cupid.data.api.ApiError;
 import com.example.cupid.data.local.TokenManager;
 import com.example.cupid.data.model.ChangePasswordRequest;
 import com.example.cupid.data.model.LoginResponse;
@@ -26,10 +28,6 @@ import com.example.cupid.ui.common.LandscapeLayout;
 import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.Validators;
 import com.google.android.material.snackbar.Snackbar;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
 /** 10.2a Đổi mật khẩu — live strength meter and requirement checklist. */
 public class ChangePasswordFragment extends Fragment {
@@ -84,20 +82,6 @@ public class ChangePasswordFragment extends Fragment {
         return password.length() >= MIN_LENGTH;
     }
 
-    private static boolean hasUppercase(String password) {
-        for (char c : password.toCharArray()) {
-            if (Character.isUpperCase(c)) return true;
-        }
-        return false;
-    }
-
-    private static boolean hasDigit(String password) {
-        for (char c : password.toCharArray()) {
-            if (Character.isDigit(c)) return true;
-        }
-        return false;
-    }
-
     private static boolean hasSpecial(String password) {
         for (char c : password.toCharArray()) {
             if (!Character.isLetterOrDigit(c) && !Character.isWhitespace(c)) return true;
@@ -107,8 +91,8 @@ public class ChangePasswordFragment extends Fragment {
 
     /** One segment per criterion met: length, uppercase, digit, special character. */
     private void renderStrength(String password) {
-        int score = (longEnough(password) ? 1 : 0) + (hasUppercase(password) ? 1 : 0)
-                + (hasDigit(password) ? 1 : 0) + (hasSpecial(password) ? 1 : 0);
+        int score = (longEnough(password) ? 1 : 0) + (Validators.hasUppercase(password) ? 1 : 0)
+                + (Validators.hasDigit(password) ? 1 : 0) + (hasSpecial(password) ? 1 : 0);
         View[] segments = {binding.strength1, binding.strength2, binding.strength3, binding.strength4};
         for (int i = 0; i < segments.length; i++) {
             segments[i].setActivated(i < score);
@@ -119,7 +103,7 @@ public class ChangePasswordFragment extends Fragment {
         binding.strengthLabel.setText(password.isEmpty() ? "" : getString(labels[score]));
 
         renderRule(binding.ruleLength, longEnough(password));
-        renderRule(binding.ruleCaseDigit, hasUppercase(password) && hasDigit(password));
+        renderRule(binding.ruleCaseDigit, Validators.hasUppercase(password) && Validators.hasDigit(password));
         renderRule(binding.ruleSpecial, hasSpecial(password));
     }
 
@@ -134,7 +118,8 @@ public class ChangePasswordFragment extends Fragment {
         String current = Validators.text(binding.currentPasswordLayout);
         String next = Validators.text(binding.newPasswordLayout);
         boolean valid = Validators.required(binding.currentPasswordLayout, R.string.error_password_required);
-        boolean rulesMet = longEnough(next) && hasUppercase(next) && hasDigit(next) && hasSpecial(next);
+        // Ký tự đặc biệt chỉ làm mật khẩu mạnh hơn, backend không bắt buộc.
+        boolean rulesMet = longEnough(next) && Validators.hasUppercase(next) && Validators.hasDigit(next);
         if (!rulesMet) {
             binding.newPasswordLayout.setError(getString(R.string.error_password_rules));
             valid = false;
@@ -147,35 +132,38 @@ public class ChangePasswordFragment extends Fragment {
             return;
         }
 
+        if (!binding.submit.isEnabled()) {
+            return;
+        }
+        binding.submit.setEnabled(false);
         ChangePasswordRequest request = new ChangePasswordRequest(current, next);
-
-        ApiClient.getApiService(requireContext()).changePassword(request).enqueue(new Callback<LoginResponse>() {
+        ApiClient.getApiService(requireContext()).changePassword(request).enqueue(new ApiCallback<LoginResponse>(this) {
             @Override
-            public void onResponse(@NonNull Call<LoginResponse> call, @NonNull Response<LoginResponse> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    // Lưu cặp token mới được server trả về (theo mô tả Swagger: các thiết bị khác bị đăng xuất, máy hiện tại nhận cặp token mới)
-                    String newToken = response.body().getAccessToken();
-                    String newRefreshToken = response.body().getRefreshToken();
-                    if (newToken != null) {
-                        TokenManager.getInstance(requireContext()).saveAuthToken(newToken);
-                    }
-                    if (newRefreshToken != null) {
-                        TokenManager.getInstance(requireContext()).saveRefreshToken(newRefreshToken);
-                    }
-
-                    Snackbar.make(requireActivity().findViewById(android.R.id.content),
-                            R.string.change_password_done, Snackbar.LENGTH_SHORT).show();
-                    nav.popBackStack();
-                } else {
-                    binding.currentPasswordLayout.setError("Mật khẩu hiện tại không chính xác");
+            protected void onSuccess(@Nullable LoginResponse pair) {
+                binding.submit.setEnabled(true);
+                // Các thiết bị khác bị đăng xuất, máy này nhận cặp token mới và phải lưu lại.
+                if (pair != null && pair.getAccessToken() != null) {
+                    TokenManager.getInstance(requireContext())
+                            .saveTokens(pair.getAccessToken(), pair.getRefreshToken());
                 }
+                Snackbar.make(requireActivity().findViewById(android.R.id.content),
+                        R.string.change_password_done, Snackbar.LENGTH_SHORT).show();
+                nav.popBackStack();
             }
 
             @Override
-            public void onFailure(@NonNull Call<LoginResponse> call, @NonNull Throwable t) {
-                Snackbar.make(requireActivity().findViewById(android.R.id.content),
-                        "Lỗi kết nối: " + t.getMessage(), Snackbar.LENGTH_SHORT).show();
-                nav.popBackStack();
+            protected void onError(@NonNull ApiError error) {
+                binding.submit.setEnabled(true);
+                String newPasswordProblem = error.fieldMessage("newPassword");
+                if (error.is("WRONG_PASSWORD")) {
+                    binding.currentPasswordLayout.setError(error.getMessage());
+                } else if (error.is("SAME_PASSWORD")) {
+                    binding.newPasswordLayout.setError(error.getMessage());
+                } else if (newPasswordProblem != null) {
+                    binding.newPasswordLayout.setError(newPasswordProblem);
+                } else {
+                    Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
+                }
             }
         });
     }

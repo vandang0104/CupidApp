@@ -12,7 +12,8 @@ import com.google.android.material.textfield.TextInputLayout;
 /** Form checks that show their message on the TextInputLayout itself. */
 public final class Validators {
 
-    public static final int MIN_PASSWORD_LENGTH = 6;
+    public static final int MIN_PASSWORD_LENGTH = 8;
+    public static final int MAX_PASSWORD_LENGTH = 72;
 
     private Validators() {
     }
@@ -45,7 +46,28 @@ public final class Validators {
         if (value.length() < MIN_PASSWORD_LENGTH) {
             return fail(layout, R.string.error_password_short);
         }
+        if (value.length() > MAX_PASSWORD_LENGTH) {
+            return fail(layout, R.string.error_password_long);
+        }
+        if (!hasUppercase(value) || !hasDigit(value)) {
+            return fail(layout, R.string.error_password_case_digit);
+        }
         return pass(layout);
+    }
+
+    /** Cùng luật với backend: chỉ tính chữ hoa A-Z và chữ số 0-9. */
+    public static boolean hasUppercase(String password) {
+        for (char c : password.toCharArray()) {
+            if (c >= 'A' && c <= 'Z') return true;
+        }
+        return false;
+    }
+
+    public static boolean hasDigit(String password) {
+        for (char c : password.toCharArray()) {
+            if (c >= '0' && c <= '9') return true;
+        }
+        return false;
     }
 
     public static boolean matches(TextInputLayout confirm, TextInputLayout password) {

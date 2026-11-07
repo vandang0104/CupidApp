@@ -64,13 +64,8 @@ public class MatchFragment extends Fragment {
             binding.commonInterests.addView(commonChip(interest));
         }
 
-        binding.startChat.setOnClickListener(v -> {
-            try {
-                NavHostFragment.findNavController(this).navigate(R.id.action_home_to_chat);
-            } catch (Exception e) {
-                NavHostFragment.findNavController(this).popBackStack();
-            }
-        });
+        binding.startChat.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.action_match_to_chat));
 
         binding.keepExploring.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
     }

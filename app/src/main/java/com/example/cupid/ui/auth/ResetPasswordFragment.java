@@ -5,7 +5,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -14,16 +13,16 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiCallback;
 import com.example.cupid.data.api.ApiClient;
+import com.example.cupid.data.api.ApiError;
 import com.example.cupid.data.model.ResetPasswordRequest;
 import com.example.cupid.databinding.FragmentResetPasswordBinding;
+import com.example.cupid.ui.common.Session;
 import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.TextLinks;
 import com.example.cupid.ui.common.Validators;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
+import com.google.android.material.snackbar.Snackbar;
 
 /** 3.2 Cập nhật mật khẩu */
 public class ResetPasswordFragment extends Fragment {
@@ -43,7 +42,6 @@ public class ResetPasswordFragment extends Fragment {
         NavController nav = NavHostFragment.findNavController(this);
         SystemBars.applyPadding(binding.scroll, true, true);
         Validators.clearErrorOnEdit(binding.passwordLayout, binding.confirmPasswordLayout);
-
         binding.back.setOnClickListener(v -> nav.popBackStack());
         binding.confirmPassword.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -60,33 +58,35 @@ public class ResetPasswordFragment extends Fragment {
     private void submit() {
         boolean valid = Validators.newPassword(binding.passwordLayout);
         valid &= Validators.matches(binding.confirmPasswordLayout, binding.passwordLayout);
-        if (!valid) {
+        if (!valid || !binding.submit.isEnabled()) {
             return;
         }
-
         NavController nav = NavHostFragment.findNavController(this);
-        String resetToken = "";
-        if (getArguments() != null) {
-            resetToken = getArguments().getString("reset_token", "");
-        }
-
-        String newPassword = Validators.text(binding.passwordLayout);
-        ResetPasswordRequest request = new ResetPasswordRequest(resetToken, newPassword);
-
-        ApiClient.getApiService(requireContext()).resetPassword(request).enqueue(new Callback<Void>() {
+        String resetToken = getArguments() != null ? getArguments().getString("reset_token", "") : "";
+        ResetPasswordRequest request = new ResetPasswordRequest(resetToken, Validators.text(binding.passwordLayout));
+        binding.submit.setEnabled(false);
+        ApiClient.getApiService(requireContext()).resetPassword(request).enqueue(new ApiCallback<Void>(this) {
             @Override
-            public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
-                if (response.isSuccessful()) {
-                    Toast.makeText(requireContext(), "Đặt lại mật khẩu thành công!", Toast.LENGTH_SHORT).show();
-                    nav.navigate(R.id.action_resetPassword_to_resetSuccess);
-                } else {
-                    Toast.makeText(requireContext(), "Mã token không hợp lệ hoặc đã hết hạn!", Toast.LENGTH_SHORT).show();
-                }
+            protected void onSuccess(@Nullable Void nothing) {
+                binding.submit.setEnabled(true);
+                // Server đã đăng xuất mọi thiết bị, nên phải đăng nhập lại bằng mật khẩu mới.
+                Session.clear(requireContext());
+                nav.navigate(R.id.action_resetPassword_to_resetSuccess);
             }
 
             @Override
-            public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
-                Toast.makeText(requireContext(), "Lỗi kết nối: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+            protected void onError(@NonNull ApiError error) {
+                binding.submit.setEnabled(true);
+                String passwordProblem = error.fieldMessage("newPassword");
+                if (passwordProblem != null) {
+                    binding.passwordLayout.setError(passwordProblem);
+                } else if (error.is("INVALID_TOKEN") || error.is("TOKEN_EXPIRED")) {
+                    Snackbar.make(requireActivity().findViewById(android.R.id.content),
+                            error.getMessage(), Snackbar.LENGTH_LONG).show();
+                    nav.popBackStack(R.id.forgotPasswordFragment, false);
+                } else {
+                    Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
+                }
             }
         });
     }

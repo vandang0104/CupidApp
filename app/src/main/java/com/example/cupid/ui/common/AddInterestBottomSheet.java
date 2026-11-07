@@ -14,6 +14,8 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.FragmentManager;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiError;
+import com.example.cupid.data.repo.InterestCatalog;
 import com.example.cupid.databinding.SheetAddInterestBinding;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
@@ -111,6 +113,19 @@ public class AddInterestBottomSheet extends BottomSheetDialogFragment {
         binding.inputLayout.setEndIconOnClickListener(v -> addExactMatch());
         renderSuggestions();
         renderSelected();
+        InterestCatalog.ensureLoaded(requireContext(), new InterestCatalog.Listener() {
+            @Override
+            public void onReady() {
+                if (binding != null) {
+                    renderSuggestions();
+                }
+            }
+
+            @Override
+            public void onFailed(@NonNull ApiError error) {
+                // Vẫn tìm được trong danh sách có sẵn; màn hình gọi sẽ báo lỗi lúc lưu.
+            }
+        });
     }
 
     @Override

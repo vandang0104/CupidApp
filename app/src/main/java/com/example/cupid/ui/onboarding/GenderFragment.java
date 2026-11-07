@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.model.UpdateProfileRequest;
 import com.example.cupid.databinding.FragmentGenderBinding;
 
 /** 4.2 Chọn giới tính */
@@ -56,8 +57,17 @@ public class GenderFragment extends Fragment {
             String genderStr = "OTHER";
             if (selected == 0) genderStr = "FEMALE";
             else if (selected == 1) genderStr = "MALE";
-            OnboardingData.getInstance().setGender(genderStr);
-            NavHostFragment.findNavController(this).navigate(R.id.action_gender_to_city);
+            String birthDate = OnboardingData.getBirthDate();
+            if (birthDate == null) {
+                // Dữ liệu tạm đã mất (app bị hệ thống dọn): quay lại chọn ngày sinh.
+                NavHostFragment.findNavController(this).popBackStack(R.id.birthdayFragment, false);
+                return;
+            }
+            UpdateProfileRequest request = new UpdateProfileRequest();
+            request.setBirthDate(birthDate);
+            request.setGender(genderStr);
+            OnboardingSteps.save(this, binding.actions.next, request, () ->
+                    NavHostFragment.findNavController(this).navigate(R.id.action_gender_to_city));
         });
     }
 

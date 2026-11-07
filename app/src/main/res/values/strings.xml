@@ -13,7 +13,9 @@
     <string name="error_email_required">Vui lòng nhập email</string>
     <string name="error_email_invalid">Email chưa đúng định dạng</string>
     <string name="error_password_required">Vui lòng nhập mật khẩu</string>
-    <string name="error_password_short">Mật khẩu cần ít nhất 6 ký tự</string>
+    <string name="error_password_short">Mật khẩu cần ít nhất 8 ký tự</string>
+    <string name="error_password_long">Mật khẩu tối đa 72 ký tự</string>
+    <string name="error_password_case_digit">Mật khẩu cần có chữ hoa và chữ số</string>
     <string name="error_password_mismatch">Mật khẩu xác nhận không khớp</string>
     <string name="error_name_required">Vui lòng nhập họ và tên</string>
     <string name="feature_coming_soon">Tính năng đang được hoàn thiện</string>
@@ -105,7 +107,7 @@
 
     <!-- 4.5 Chọn chiều cao -->
     <string name="height_title">Nhập chiều cao của bạn</string>
-    <string name="height_subtitle">Chọn chiều cao bạn muốn cho người ấy</string>
+    <string name="height_subtitle">Giúp Cupid gợi ý những người phù hợp hơn với bạn</string>
     <string name="height_unit">Chiều cao (cm)</string>
     <string name="height_instruction">Vuốt lên hoặc xuống để chọn chiều cao.\nBạn có thể thay đổi sau trong Chỉnh sửa hồ sơ.</string>
 
@@ -131,10 +133,7 @@
     <string name="discover_liked">Đã gửi lượt thích tới %1$s</string>
     <string name="discover_empty_title">Bạn đã xem hết hồ sơ quanh đây</string>
     <string name="discover_empty_message">Thử mở rộng bộ lọc để gặp thêm những người mới nhé.</string>
-    <string name="sample_profile_name">Thảo Linh, 25</string>
     <string name="sample_profile_first_name">Thảo Linh</string>
-    <string name="sample_profile_location">TP. Hồ Chí Minh · Cách bạn 3 km</string>
-    <string name="sample_profile_quote">“Một ly cà phê ngon và một câu chuyện vui?”</string>
 
     <string name="nav_discover">Khám phá</string>
     <string name="nav_friends">Bạn bè</string>
@@ -200,11 +199,12 @@
     <string name="filter_height_value">%1$d – %2$d cm</string>
     <string name="filter_height_min">140 cm</string>
     <string name="filter_height_max">200 cm</string>
+    <string name="filter_height_note">Thu hẹp khoảng này sẽ ẩn những người chưa nhập chiều cao.</string>
     <string name="filter_distance">Khoảng cách tối đa</string>
     <string name="filter_distance_value">%1$d km</string>
     <string name="filter_distance_min">1 km</string>
     <string name="filter_distance_max">50 km</string>
-    <string name="filter_distance_note">Tính từ vị trí hiện tại của bạn tại TP. Hồ Chí Minh.</string>
+    <string name="filter_distance_note">Tính từ vị trí hiện tại của bạn.</string>
     <string name="filter_interests">Sở thích</string>
     <string name="filter_interests_value">%1$d sở thích</string>
     <string name="filter_interests_more">Thêm ...</string>
@@ -344,4 +344,44 @@
     <string name="friends_open_chat">Nhắn tin với %1$s</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <!-- Kết nối API -->
+    <string name="action_retry">Thử lại</string>
+    <string name="session_expired">Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại</string>
+    <string name="interests_reselect">Có sở thích không còn trong danh sách, vui lòng chọn lại</string>
+    <string name="filter_saved">Đã lưu bộ lọc</string>
+    <string name="discover_location">%1$s · Cách bạn %2$s km</string>
+    <string name="discover_location_distance">Cách bạn %1$s km</string>
+    <string name="discover_quote">“%1$s”</string>
+    <string name="discover_error_title">Chưa tải được hồ sơ</string>
+    <string name="discover_incomplete_title">Hoàn tất hồ sơ để bắt đầu</string>
+    <string name="discover_incomplete_action">Hoàn tất hồ sơ</string>
+    <string name="profile_no_city">Chưa chọn thành phố</string>
+    <string name="profile_no_bio">Chưa có giới thiệu. Bấm Chỉnh sửa hồ sơ để thêm nhé.</string>
+    <string name="edit_username">Tên tài khoản</string>
+    <string name="edit_height">Chiều cao (cm)</string>
+    <string name="edit_photo_uploading">Đang xử lý ảnh…</string>
+    <string name="edit_photo_invalid">Không dùng được ảnh này, vui lòng chọn ảnh khác</string>
+    <string name="error_username">Tên tài khoản gồm 3–30 ký tự: chữ thường không dấu, số, dấu _ và .</string>
+
+    <!-- 9. Thông báo -->
+    <string name="notifications_title">Thông báo</string>
+    <string name="notifications_new_count">%1$d mới</string>
+    <string name="notifications_tab_all">Tất cả</string>
+    <string name="notifications_tab_unread">Chưa đọc · %1$d</string>
+    <string name="notifications_tab_unread_none">Chưa đọc</string>
+    <string name="notifications_mark_all">Đánh dấu tất cả đã đọc</string>
+    <string name="notifications_today">Hôm nay</string>
+    <string name="notifications_end">Bạn đã xem hết thông báo gần đây.</string>
+    <string name="notifications_empty">Bạn đã đọc hết thông báo.</string>
+    <string name="notification_1">Bạn và Thảo Linh đã ghép đôi! Gửi một lời chào nhé.</string>
+    <string name="notification_1_meta">Vừa xong · Ghép đôi</string>
+    <string name="notification_2">Ngọc Hạ đã gửi cho bạn lời mời kết bạn.</string>
+    <string name="notification_2_meta">10 phút trước · Bạn bè</string>
+    <string name="notification_3">Thảo Linh đã trả lời bình luận của bạn: “Ở quận 3 nha…”</string>
+    <string name="notification_3_meta">18 phút trước · Bảng tin</string>
+    <string name="notification_4">Hoàng Nam đã đăng một bài viết về playlist chiều tan làm.</string>
+    <string name="notification_4_meta">1 giờ trước · Bảng tin</string>
+    <string name="notification_5">Bạn và Quỳnh Mai đã ghép đôi. Cùng tìm điểm chung nào!</string>
+    <string name="notification_5_meta">Hôm qua · Ghép đôi</string>
 </resources>

@@ -72,9 +72,7 @@
                 android:id="@+id/photo"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:contentDescription="@string/sample_profile_first_name"
-                android:scaleType="centerCrop"
-                android:src="@drawable/img_profile_sample" />
+                android:scaleType="centerCrop" />
 
             <View
                 android:layout_width="match_parent"
@@ -93,14 +91,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/baloo2_bold"
-                    android:text="@string/sample_profile_name"
                     android:textColor="@color/white"
                     android:textSize="32sp" />
 
                 <TextView
+                    android:id="@+id/location"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/sample_profile_location"
                     android:textAppearance="@style/TextAppearance.Cupid.Body"
                     android:textColor="@color/white" />
 
@@ -113,14 +110,25 @@
                     app:singleLine="true" />
 
                 <TextView
+                    android:id="@+id/quote"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="9dp"
-                    android:text="@string/sample_profile_quote"
+                    android:ellipsize="end"
+                    android:maxLines="3"
                     android:textAppearance="@style/TextAppearance.Cupid.Body"
                     android:textColor="@color/white" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/loading"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorColor="@color/cupid_primary" />
 
         <LinearLayout
             android:id="@+id/empty_state"
@@ -139,6 +147,7 @@
                 android:src="@drawable/ic_love_sign" />
 
             <TextView
+                android:id="@+id/empty_title"
                 style="@style/Widget.Cupid.Title"
                 android:layout_marginTop="16dp"
                 android:lineSpacingMultiplier="0.85"
@@ -146,13 +155,14 @@
                 android:textSize="24sp" />
 
             <TextView
+                android:id="@+id/empty_message"
                 style="@style/Widget.Cupid.Subtitle"
                 android:layout_marginTop="8dp"
                 android:text="@string/discover_empty_message"
                 android:textSize="15sp" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/empty_open_filter"
+                android:id="@+id/empty_action"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"

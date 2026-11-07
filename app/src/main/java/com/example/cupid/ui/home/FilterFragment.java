@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,21 +12,24 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.api.ApiCallback;
 import com.example.cupid.data.api.ApiClient;
+import com.example.cupid.data.api.ApiError;
 import com.example.cupid.data.model.PreferencesModel;
+import com.example.cupid.data.model.PreferencesRequest;
+import com.example.cupid.data.model.UserProfileResponse;
+import com.example.cupid.data.repo.InterestCatalog;
+import com.example.cupid.data.repo.ProfileRepository;
 import com.example.cupid.databinding.FragmentFilterBinding;
 import com.example.cupid.ui.common.AddInterestBottomSheet;
 import com.example.cupid.ui.common.InterestPicker;
 import com.example.cupid.ui.common.LandscapeLayout;
 import com.example.cupid.ui.common.SystemBars;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-
-import retrofit2.Call;
-import retrofit2.Callback;
-import retrofit2.Response;
 
 /** 5.1 Bộ lọc (+ 5.1a Xem thêm sở thích as a bottom sheet). Changes apply only on "Lưu bộ lọc". */
 public class FilterFragment extends Fragment {
@@ -42,12 +44,7 @@ public class FilterFragment extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (savedInstanceState != null) {
-            draft = FilterState.readFrom(savedInstanceState);
-        } else {
-            draft = FilterState.defaults(requireContext());
-            draft.copyFrom(FilterState.get(requireContext()));
-        }
+        draft = savedInstanceState != null ? FilterState.readFrom(savedInstanceState) : new FilterState();
     }
 
     @Nullable
@@ -93,70 +90,112 @@ public class FilterFragment extends Fragment {
                     }
                 });
 
-        fetchPreferences();
-
         binding.reset.setOnClickListener(v -> {
-            draft.copyFrom(FilterState.defaults(requireContext()));
+            UserProfileResponse me = ProfileRepository.cached();
+            draft.resetToDefaults(me == null ? null : me.getAge());
             bindDraft();
         });
+        binding.save.setOnClickListener(v -> save(nav));
 
-        binding.save.setOnClickListener(v -> {
-            FilterState.get(requireContext()).copyFrom(draft);
-
-            PreferencesModel model = new PreferencesModel();
-            model.setMinAge(draft.ageMin);
-            model.setMaxAge(draft.ageMax);
-            model.setMinHeightCm(draft.heightMin);
-            model.setMaxHeightCm(draft.heightMax);
-            model.setMaxDistanceKm(draft.distanceKm);
-
-            List<Integer> interestIds = new ArrayList<>();
-            for (int i = 0; i < draft.interests.size(); i++) {
-                interestIds.add(i + 1);
-            }
-            model.setInterestIds(interestIds);
-
-            ApiClient.getApiService(requireContext()).updatePreferences(model).enqueue(new Callback<PreferencesModel>() {
-                @Override
-                public void onResponse(@NonNull Call<PreferencesModel> call, @NonNull Response<PreferencesModel> response) {
-                    if (binding != null) {
-                        Toast.makeText(requireContext(), "Đã lưu bộ lọc", Toast.LENGTH_SHORT).show();
-                        nav.popBackStack();
-                    }
-                }
-
-                @Override
-                public void onFailure(@NonNull Call<PreferencesModel> call, @NonNull Throwable t) {
-                    if (binding != null) {
-                        Toast.makeText(requireContext(), "Đã lưu bộ lọc", Toast.LENGTH_SHORT).show();
-                        nav.popBackStack();
-                    }
-                }
-            });
-        });
         bindDraft();
+        if (!draft.loaded) {
+            fetchPreferences(false);
+        }
+        InterestCatalog.ensureLoaded(requireContext(), new InterestCatalog.Listener() {
+            @Override
+            public void onReady() {
+                if (binding != null) {
+                    picker.render();
+                }
+            }
+
+            @Override
+            public void onFailed(@NonNull ApiError error) {
+                // Vẫn hiện danh sách có sẵn; khi lưu sẽ tải lại để lấy id.
+            }
+        });
     }
 
-    private void fetchPreferences() {
-        ApiClient.getApiService(requireContext()).getPreferences().enqueue(new Callback<PreferencesModel>() {
+    private void fetchPreferences(boolean thenSave) {
+        ApiClient.getApiService(requireContext()).getPreferences().enqueue(new ApiCallback<PreferencesModel>(this) {
             @Override
-            public void onResponse(@NonNull Call<PreferencesModel> call, @NonNull Response<PreferencesModel> response) {
-                if (response.isSuccessful() && response.body() != null && binding != null) {
-                    PreferencesModel pref = response.body();
-                    draft.ageMin = pref.getMinAge() > 0 ? pref.getMinAge() : draft.ageMin;
-                    draft.ageMax = pref.getMaxAge() > 0 ? pref.getMaxAge() : draft.ageMax;
-                    draft.heightMin = pref.getMinHeightCm() > 0 ? pref.getMinHeightCm() : draft.heightMin;
-                    draft.heightMax = pref.getMaxHeightCm() > 0 ? pref.getMaxHeightCm() : draft.heightMax;
-                    draft.distanceKm = pref.getMaxDistanceKm() > 0 ? pref.getMaxDistanceKm() : draft.distanceKm;
+            protected void onSuccess(@Nullable PreferencesModel preferences) {
+                if (preferences == null || preferences.getInterestedIn() == null) {
+                    binding.save.setEnabled(true);
+                    return;
+                }
+                if (thenSave) {
+                    // Giữ những gì người dùng đã chỉnh, chỉ lấy phần màn hình không có.
+                    draft.interestedIn.clear();
+                    draft.interestedIn.addAll(preferences.getInterestedIn());
+                    draft.loaded = true;
+                    save(NavHostFragment.findNavController(FilterFragment.this));
+                } else {
+                    draft.applyServer(preferences);
                     bindDraft();
                 }
             }
 
             @Override
-            public void onFailure(@NonNull Call<PreferencesModel> call, @NonNull Throwable t) {
-                // Keep local draft
+            protected void onError(@NonNull ApiError error) {
+                binding.save.setEnabled(true);
+                Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
             }
         });
+    }
+
+    private void save(NavController nav) {
+        binding.save.setEnabled(false);
+        if (!draft.loaded) {
+            fetchPreferences(true);
+            return;
+        }
+        InterestCatalog.ensureLoaded(requireContext(), new InterestCatalog.Listener() {
+            @Override
+            public void onReady() {
+                if (binding != null) {
+                    sendPreferences(nav);
+                }
+            }
+
+            @Override
+            public void onFailed(@NonNull ApiError error) {
+                if (binding != null) {
+                    binding.save.setEnabled(true);
+                    Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
+                }
+            }
+        });
+    }
+
+    private void sendPreferences(NavController nav) {
+        List<Integer> interestIds = InterestCatalog.idsOf(draft.interests);
+        if (interestIds == null) {
+            draft.interests.clear();
+            picker.render();
+            binding.save.setEnabled(true);
+            Snackbar.make(binding.getRoot(), R.string.interests_reselect, Snackbar.LENGTH_LONG).show();
+            return;
+        }
+        PreferencesRequest request = new PreferencesRequest(draft.ageMin, draft.ageMax,
+                draft.minHeightForApi(), draft.maxHeightForApi(), draft.distanceKm,
+                draft.interestedIn, interestIds);
+        ApiClient.getApiService(requireContext()).updatePreferences(request)
+                .enqueue(new ApiCallback<PreferencesModel>(this) {
+                    @Override
+                    protected void onSuccess(@Nullable PreferencesModel saved) {
+                        FilterState.markChanged();
+                        Snackbar.make(requireActivity().findViewById(android.R.id.content),
+                                R.string.filter_saved, Snackbar.LENGTH_SHORT).show();
+                        nav.popBackStack();
+                    }
+
+                    @Override
+                    protected void onError(@NonNull ApiError error) {
+                        binding.save.setEnabled(true);
+                        Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
+                    }
+                });
     }
 
     private void bindDraft() {

@@ -13,7 +13,6 @@ import androidx.navigation.fragment.NavHostFragment;
 import com.example.cupid.R;
 import com.example.cupid.databinding.FragmentMatchesBinding;
 import com.example.cupid.ui.common.SystemBars;
-import com.google.android.material.snackbar.Snackbar;
 
 /** 8. Ghép đôi — Màn hình danh sách người muốn ghép đôi và các cuộc trò chuyện. */
 public class MatchesFragment extends Fragment {
@@ -44,8 +43,7 @@ public class MatchesFragment extends Fragment {
         binding.chatItem3.setOnClickListener(v -> navigateToChat());
 
         binding.notifications.setOnClickListener(v ->
-                Snackbar.make(binding.getRoot(), R.string.feature_coming_soon, Snackbar.LENGTH_SHORT).show()
-        );
+                NavHostFragment.findNavController(this).navigate(R.id.action_global_notifications));
     }
 
     private void navigateToChat() {

@@ -13,21 +13,31 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.local.TokenManager;
 import com.example.cupid.databinding.FragmentSplashBinding;
 import com.example.cupid.ui.common.SystemBars;
 
-/** 0. Start — shows the brand for a moment, then opens 1. Đăng nhập. */
+/** 0. Start — hiện logo một lúc, rồi vào thẳng app nếu còn phiên đăng nhập, không thì mở 1. Đăng nhập. */
 public class SplashFragment extends Fragment {
 
     private static final long SPLASH_DURATION_MS = 2000;
 
     private FragmentSplashBinding binding;
     private ObjectAnimator pulse;
-    private final Runnable openLogin = () -> {
+
+    private final Runnable openNext = () -> {
         if (isAdded()) {
-            NavHostFragment.findNavController(this).navigate(R.id.action_splash_to_login);
+            NavHostFragment.findNavController(this).navigate(nextAction());
         }
     };
+
+    private int nextAction() {
+        TokenManager tokens = TokenManager.getInstance(requireContext());
+        if (!tokens.isLoggedIn()) {
+            return R.id.action_splash_to_login;
+        }
+        return tokens.isOnboardingCompleted() ? R.id.action_splash_to_home : R.id.action_splash_to_birthday;
+    }
 
     @Nullable
     @Override
@@ -40,6 +50,7 @@ public class SplashFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         SystemBars.applyPadding(binding.content, true, true);
+
         binding.logo.setAlpha(0f);
         binding.logo.setScaleX(0.92f);
         binding.logo.setScaleY(0.92f);
@@ -51,13 +62,13 @@ public class SplashFragment extends Fragment {
         pulse.setRepeatCount(ValueAnimator.INFINITE);
         pulse.start();
 
-        view.postDelayed(openLogin, SPLASH_DURATION_MS);
+        view.postDelayed(openNext, SPLASH_DURATION_MS);
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        binding.getRoot().removeCallbacks(openLogin);
+        binding.getRoot().removeCallbacks(openNext);
         pulse.cancel();
         binding = null;
     }
