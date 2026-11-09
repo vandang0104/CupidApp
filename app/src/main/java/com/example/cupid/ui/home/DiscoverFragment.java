@@ -92,8 +92,14 @@ public class DiscoverFragment extends Fragment {
         }
     };
 
-    private final ActivityResultLauncher<String> locationPermission =
-            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+    /** Xin cả hai quyền cùng lúc để người dùng chọn "Chính xác" hay "Gần đúng" (Android 12+). */
+    private static final String UI_PREFS = "cupid_ui_prefs";
+    private static final String KEY_PRECISE_ASKED = "precise_location_asked";
+    private static final String[] LOCATION_PERMISSIONS = {
+            Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION};
+
+    private final ActivityResultLauncher<String[]> locationPermission =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), granted -> {
                 if (binding != null) {
                     updateLocationThenLoad();
                 }
@@ -145,14 +151,13 @@ public class DiscoverFragment extends Fragment {
         render();
         if (locationSent || !TokenManager.getInstance(requireContext()).isOnboardingCompleted()) {
             reload();
+        } else if (shouldAskLocationPermission()) {
+            locationAsked = true;
+            rememberPreciseAsked();
+            locationPermission.launch(LOCATION_PERMISSIONS);
         } else if (!hasLocationPermission()) {
-            if (locationAsked) {
-                locationBlocked = true;
-                reload();
-            } else {
-                locationAsked = true;
-                locationPermission.launch(Manifest.permission.ACCESS_COARSE_LOCATION);
-            }
+            locationBlocked = true;
+            reload();
         } else if (!isLocationOn()) {
             locationBlocked = true;
             showLocationOffHint();
@@ -421,8 +426,36 @@ public class DiscoverFragment extends Fragment {
                 activePreferences.getMaxDistanceKm())));
     }
 
+    /**
+     * Chưa có quyền nào thì hỏi. Đã có quyền gần đúng từ bản cũ thì hỏi thêm một lần để nâng lên
+     * chính xác; người dùng vẫn chọn gần đúng thì thôi, không hỏi lại.
+     */
+    private boolean shouldAskLocationPermission() {
+        if (locationAsked) {
+            return false;
+        }
+        return !hasLocationPermission() || (!hasPreciseLocationPermission() && !preciseAskedBefore());
+    }
+
+    private boolean hasPreciseLocationPermission() {
+        return ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private boolean preciseAskedBefore() {
+        return requireContext().getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_PRECISE_ASKED, false);
+    }
+
+    private void rememberPreciseAsked() {
+        requireContext().getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
+                .edit().putBoolean(KEY_PRECISE_ASKED, true).apply();
+    }
+
     private boolean hasLocationPermission() {
-        return ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION)
+        return ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED
+                || ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION)
                 == PackageManager.PERMISSION_GRANTED;
     }
 

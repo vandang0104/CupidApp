@@ -30,6 +30,7 @@ import com.example.cupid.data.repo.ProfileRepository;
 import com.example.cupid.databinding.FragmentEditProfileBinding;
 import com.example.cupid.databinding.ItemEditPhotoBinding;
 import com.example.cupid.ui.common.AddInterestBottomSheet;
+import com.example.cupid.ui.home.FilterState;
 import com.example.cupid.ui.common.Images;
 import com.example.cupid.ui.common.InterestPicker;
 import com.example.cupid.ui.common.LandscapeLayout;
@@ -314,6 +315,7 @@ public class EditProfileFragment extends Fragment {
                         @Override
                         protected void onSuccess(@Nullable UserProfileResponse updated) {
                             ProfileRepository.update(requireContext(), updated);
+                            FilterState.markChanged();
                             saveInterests(idsToSave, nav);
                         }
 
@@ -384,6 +386,7 @@ public class EditProfileFragment extends Fragment {
                     @Override
                     protected void onSuccess(@Nullable UserProfileResponse updated) {
                         ProfileRepository.update(requireContext(), updated);
+                        FilterState.markChanged();
                         finishSaving(nav);
                     }
 

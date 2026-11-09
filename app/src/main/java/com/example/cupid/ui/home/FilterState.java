@@ -48,7 +48,8 @@ public final class FilterState {
         return version;
     }
 
-    static void markChanged() {
+    /** Gọi khi bộ lọc hoặc hồ sơ đổi, vì cả hai đều quyết định ai hiện ra ở Khám phá và theo thứ tự nào. */
+    public static void markChanged() {
         version++;
     }
 
