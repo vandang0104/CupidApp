@@ -1,0 +1,26 @@
+{
+  "items": [
+    {
+      "id": "a28430b8-55cf-4df6-928b-e41c12c169e5",
+      "conversationId": "c18c9720-a517-492b-9a96-03d58c7504bc",
+      "senderId": "16ba5686-4c92-4aa0-96c7-3036ab508f1f",
+      "type": "IMAGE",
+      "content": null,
+      "mediaUrl": "https://res.cloudinary.com/hle4nucd/image/upload/v1794650290/cupid/chat/xeg6qqq8phzz0msozgye.jpg",
+      "createdAt": "2026-11-14T09:58:12.882Z",
+      "readAt": null
+    },
+    {
+      "id": "637733ce-5225-4d42-9b2b-963b6a690646",
+      "conversationId": "c18c9720-a517-492b-9a96-03d58c7504bc",
+      "senderId": "16ba5686-4c92-4aa0-96c7-3036ab508f1f",
+      "type": "TEXT",
+      "content": "Chào A, mình là B",
+      "mediaUrl": null,
+      "createdAt": "2026-11-14T09:58:03.925Z",
+      "readAt": null
+    }
+  ],
+  "hasMore": true,
+  "nextCursor": "637733ce-5225-4d42-9b2b-963b6a690646"
+}

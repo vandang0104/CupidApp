@@ -1,0 +1,21 @@
+{
+  "id": "ae32ebfe-ff9a-4473-bbcc-188eb984d5c1",
+  "status": "PENDING",
+  "requesterId": "3c6699a7-6849-48f0-bf72-677608a3f1ac",
+  "user": {
+    "id": "ff7550ba-bb88-479f-a797-908df5da3a51",
+    "displayName": "Test Android C",
+    "age": 25,
+    "gender": "MALE",
+    "bio": "Tài khoản test Android 3",
+    "heightCm": null,
+    "city": {
+      "id": 1,
+      "name": "TP. Hồ Chí Minh"
+    },
+    "photos": [],
+    "interests": []
+  },
+  "createdAt": "2026-11-14T09:58:16.108Z",
+  "acceptedAt": null
+}

@@ -1,0 +1,24 @@
+{
+  "id": "c18c9720-a517-492b-9a96-03d58c7504bc",
+  "user": {
+    "id": "16ba5686-4c92-4aa0-96c7-3036ab508f1f",
+    "displayName": "Test Android B",
+    "age": 24,
+    "gender": "MALE",
+    "bio": "Tài khoản test Android 2",
+    "heightCm": null,
+    "city": {
+      "id": 1,
+      "name": "TP. Hồ Chí Minh"
+    },
+    "photos": [],
+    "interests": []
+  },
+  "lastMessage": null,
+  "unreadCount": 0,
+  "isOnline": false,
+  "lastActiveAt": null,
+  "canChat": true,
+  "lastMessageAt": null,
+  "createdAt": "2026-11-14T09:58:03.768Z"
+}

@@ -1,0 +1,12 @@
+{
+  "reactions": {
+    "LIKE": 0,
+    "LOVE": 1,
+    "HAHA": 0,
+    "WOW": 0,
+    "SAD": 0,
+    "ANGRY": 0
+  },
+  "reactionCount": 1,
+  "myReaction": "LOVE"
+}
