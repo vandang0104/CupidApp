@@ -27,9 +27,11 @@
             app:icon="@drawable/ic_chevron_left" />
 
         <LinearLayout
+            android:id="@+id/header_info"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackground"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -38,15 +40,15 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/baloo2_bold"
-                android:text="Thảo Linh"
                 android:textColor="@color/cupid_rose"
                 android:textSize="22sp" />
 
             <TextView
+                android:id="@+id/chat_status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/inter_regular"
-                android:text="@string/chat_status_online"
+                android:visibility="gone"
                 android:textColor="@color/cupid_text_muted"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -78,228 +80,84 @@
             android:orientation="vertical"
             android:paddingHorizontal="20dp">
 
-            <!-- Matched Banner -->
             <TextView
+                android:id="@+id/empty_chat"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="24dp"
                 android:background="@drawable/bg_segment_track"
                 android:fontFamily="@font/inter_medium"
                 android:paddingHorizontal="16dp"
                 android:paddingVertical="6dp"
-                android:text="@string/chat_banner_matched"
+                android:text="@string/chat_empty"
                 android:textColor="@color/cupid_rose"
-                android:textSize="13sp" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="8dp"
-                android:fontFamily="@font/inter_regular"
-                android:text="Hôm nay, 09:30"
-                android:textColor="@color/cupid_text_hint"
-                android:textSize="12sp" />
-
-            <!-- Message 1 (Sent) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="end"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="60dp"
-                    android:background="@drawable/bg_chat_bubble_sent"
-                    android:fontFamily="@font/inter_regular"
-                    android:lineSpacingMultiplier="1.2"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="12dp"
-                    android:text="Chào Linh! Mình cũng mê cà phê và nhạc indie ☕"
-                    android:textColor="@color/white"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="@font/inter_regular"
-                    android:text="09:30"
-                    android:textColor="@color/cupid_text_hint"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <!-- Message 2 (Received) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="start"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="60dp"
-                    android:background="@drawable/bg_card"
-                    android:fontFamily="@font/inter_regular"
-                    android:lineSpacingMultiplier="1.2"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="12dp"
-                    android:text="Chào Minh Anh! Mình vừa thấy bình luận của bạn. Quán đó ở quận 3 nha."
-                    android:textColor="@color/cupid_text_dark"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="@font/inter_regular"
-                    android:text="09:32"
-                    android:textColor="@color/cupid_text_hint"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <!-- Message 3 (Sent) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="end"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="60dp"
-                    android:background="@drawable/bg_chat_bubble_sent"
-                    android:fontFamily="@font/inter_regular"
-                    android:lineSpacingMultiplier="1.2"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="12dp"
-                    android:text="Vậy là gần mình rồi. Cuối tuần bạn hay đọc sách ở đó à?"
-                    android:textColor="@color/white"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="@font/inter_regular"
-                    android:text="09:35"
-                    android:textColor="@color/cupid_text_hint"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <!-- Message 4 (Received) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="start"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="60dp"
-                    android:background="@drawable/bg_card"
-                    android:fontFamily="@font/inter_regular"
-                    android:lineSpacingMultiplier="1.2"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="12dp"
-                    android:text="Đúng rồi! Cà phê với sách là gu của mình đó ☕"
-                    android:textColor="@color/cupid_text_dark"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="@font/inter_regular"
-                    android:text="09:41"
-                    android:textColor="@color/cupid_text_hint"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <!-- Message 5 (Sent) -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:gravity="end"
-                android:orientation="vertical">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="60dp"
-                    android:background="@drawable/bg_chat_bubble_sent"
-                    android:fontFamily="@font/inter_regular"
-                    android:lineSpacingMultiplier="1.2"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="12dp"
-                    android:text="Nghe hợp gu quá! Bạn gợi ý mình một cuốn nhé?"
-                    android:textColor="@color/white"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="@font/inter_regular"
-                    android:text="09:41 · Đã xem"
-                    android:textColor="@color/cupid_text_hint"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <!-- Typing Indicator -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <com.google.android.material.imageview.ShapeableImageView
-                    android:layout_width="32dp"
-                    android:layout_height="32dp"
-                    android:scaleType="centerCrop"
-                    android:src="@drawable/img_profile_sample"
-                    app:shapeAppearance="@style/ShapeAppearance.Cupid.Avatar" />
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:background="@drawable/bg_card"
-                    android:paddingHorizontal="12dp"
-                    android:paddingVertical="6dp">
-
-                    <ImageView
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_more_horizontal"
-                        app:tint="@color/cupid_text_muted" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:fontFamily="@font/inter_regular"
-                    android:text="Linh đang nhập..."
-                    android:textColor="@color/cupid_text_hint"
-                    android:textSize="13sp" />
-            </LinearLayout>
+                android:textSize="13sp"
+                android:visibility="gone" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
+
+    <!-- Đang nhập -->
+    <LinearLayout
+        android:id="@+id/typing_indicator"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="8dp"
+        android:visibility="gone">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/typing_avatar"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            app:shapeAppearance="@style/ShapeAppearance.Cupid.Avatar" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_card"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="6dp">
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_more_horizontal"
+                app:tint="@color/cupid_text_muted" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/typing_text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:fontFamily="@font/inter_regular"
+            android:textColor="@color/cupid_text_hint"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- Không còn quyền nhắn tin -->
+    <TextView
+        android:id="@+id/chat_locked"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cupid_surface"
+        android:elevation="4dp"
+        android:fontFamily="@font/inter_regular"
+        android:gravity="center"
+        android:paddingHorizontal="24dp"
+        android:paddingVertical="16dp"
+        android:text="@string/chat_locked"
+        android:textColor="@color/cupid_text_muted"
+        android:textSize="14sp"
+        android:visibility="gone" />
 
     <!-- Bottom Input Field Bar -->
     <LinearLayout
@@ -342,9 +200,9 @@
                 android:layout_weight="1"
                 android:background="@null"
                 android:fontFamily="@font/inter_regular"
-                android:hint="Nhắn cho Linh..."
+                android:hint="@string/chat_input_hint_generic"
                 android:imeOptions="actionSend"
-                android:inputType="text"
+                android:inputType="textCapSentences"
                 android:paddingVertical="8dp"
                 android:textColor="@color/cupid_text_dark"
                 android:textColorHint="@color/cupid_text_hint"
