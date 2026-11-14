@@ -189,9 +189,8 @@ public class ChatFragment extends Fragment implements RealtimeClient.Listener {
                 });
         renderInputState();
         renderStatus();
-        if (!args.containsKey(ARG_USER_ID)) {
-            loadConversationInfo();
-        }
+        // Mở từ push chỉ có id; quay về từ hồ sơ thì quyền chat có thể đã đổi (hủy ghép đôi, chặn).
+        loadConversationInfo();
         RealtimeClient.addListener(this);
         RealtimeClient.connect(requireContext());
         if (ProfileRepository.cached() == null) {
@@ -239,7 +238,7 @@ public class ChatFragment extends Fragment implements RealtimeClient.Listener {
         if (online) {
             binding.chatStatus.setText(R.string.chat_status_online);
         } else if (lastActiveAt != null) {
-            binding.chatStatus.setText(getString(R.string.chat_status_last_active, TimeFormat.ago(lastActiveAt)));
+            binding.chatStatus.setText(getString(R.string.chat_status_last_active, TimeFormat.agoInSentence(lastActiveAt)));
         } else {
             binding.chatStatus.setText("");
         }
@@ -270,7 +269,10 @@ public class ChatFragment extends Fragment implements RealtimeClient.Listener {
 
     // ---------- Tải tin ----------
 
-    /** Mở từ push chỉ biết conversationId: tìm hội thoại trong danh sách để có tên, ảnh, quyền chat. */
+    /**
+     * Lấy lại tên, ảnh, online và quyền chat từ danh sách chat. Hội thoại không còn trong danh sách đầy đủ
+     * (đã chặn nhau) thì khóa ô nhập.
+     */
     private void loadConversationInfo() {
         ApiClient.getApiService(requireContext()).getConversations(50, 0)
                 .enqueue(new ApiCallback<Page<ConversationItem>>(this) {
@@ -290,6 +292,9 @@ public class ChatFragment extends Fragment implements RealtimeClient.Listener {
                                 renderStatus();
                                 return;
                             }
+                        }
+                        if (!page.isHasMore()) {
+                            lockInput();
                         }
                     }
 
