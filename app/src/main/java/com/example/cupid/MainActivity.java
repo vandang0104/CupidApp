@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.example.cupid.data.realtime.RealtimeClient;
 import com.example.cupid.push.CupidMessagingService;
 import com.example.cupid.push.PushRoute;
 import com.example.cupid.ui.common.RouteNavigator;
@@ -50,6 +51,21 @@ public class MainActivity extends AppCompatActivity {
         if (savedInstanceState == null) {
             // Mở app bằng cách bấm push: màn chờ chuyển vào Home rồi Home mở đúng màn.
             RouteNavigator.setPending(routeOf(getIntent()));
+        }
+    }
+
+    /** Chỉ giữ socket khi app đang hiện; ở nền thì server gửi push tin nhắn thay vì socket. */
+    @Override
+    protected void onStart() {
+        super.onStart();
+        RealtimeClient.connect(this);
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (!isChangingConfigurations()) {
+            RealtimeClient.pause();
         }
     }
 

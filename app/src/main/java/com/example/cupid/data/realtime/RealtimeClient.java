@@ -126,13 +126,26 @@ public final class RealtimeClient {
         created.connect();
     }
 
+    /** Đăng xuất / hết phiên: đóng hẳn, lần nối sau coi như mới. */
     public static synchronized void disconnect() {
+        close();
+        connectedBefore = false;
+    }
+
+    /**
+     * App vào nền: đóng socket để server coi là offline và gửi push tin nhắn mới. Mở lại app thì
+     * {@link #connect} nối lại và báo {@link Listener#onReconnected()} để các màn tải bù tin bị lỡ.
+     */
+    public static synchronized void pause() {
+        close();
+    }
+
+    private static void close() {
         if (socket != null) {
             socket.off();
             socket.disconnect();
             socket = null;
         }
-        connectedBefore = false;
     }
 
     /** Báo đang gõ / ngừng gõ. Server tự bỏ qua nếu hai người không còn quyền chat. */
@@ -199,9 +212,7 @@ public final class RealtimeClient {
     }
 
     private static synchronized void reconnect(Context context) {
-        boolean wasConnected = connectedBefore;
-        disconnect();
-        connectedBefore = wasConnected;
+        close();
         connect(context);
     }
 
