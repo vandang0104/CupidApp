@@ -228,10 +228,28 @@
     <string name="feed_prompt_hint">%1$s ơi, hôm nay có gì vui?</string>
     <string name="feed_tab_for_you">Dành cho bạn</string>
     <string name="feed_tab_friends">Bạn bè</string>
-    <string name="feed_like_count">%1$d lượt thích</string>
     <string name="feed_comment_count">%1$d bình luận</string>
-    <string name="feed_like_comment_summary">%1$d lượt thích · %2$d bình luận</string>
-    <string name="feed_reply">Trả lời</string>
+    <string name="feed_post_meta">%1$s · %2$s</string>
+    <string name="feed_react">Thả cảm xúc</string>
+    <string name="feed_reaction_summary">%1$s %2$d</string>
+    <string name="feed_react_desc">Thả cảm xúc. Giữ lâu để chọn loại khác</string>
+    <string name="feed_reacted_desc">Bạn đã thả %1$s. Bấm để bỏ, giữ lâu để đổi</string>
+    <string name="feed_reaction_selected">%1$s ✓</string>
+    <string name="feed_loading">Đang tải…</string>
+    <string name="feed_empty">Chưa có bài viết nào. Hãy kết bạn, ghép đôi hoặc đăng bài đầu tiên nhé!</string>
+    <string name="feed_empty_friends">Bạn bè của bạn chưa đăng bài nào.</string>
+    <string name="feed_end">Bạn đã xem hết bài viết.</string>
+    <string name="reaction_like">Thích</string>
+    <string name="reaction_love">Yêu thích</string>
+    <string name="reaction_haha">Haha</string>
+    <string name="reaction_wow">Wow</string>
+    <string name="reaction_sad">Buồn</string>
+    <string name="reaction_angry">Phẫn nộ</string>
+    <string name="post_more">Tùy chọn bài viết</string>
+    <string name="post_image">Ảnh trong bài viết</string>
+    <string name="post_delete">Xóa bài viết</string>
+    <string name="post_delete_title">Xóa bài viết này?</string>
+    <string name="post_delete_message">Bài viết cùng các bình luận và cảm xúc sẽ bị xóa vĩnh viễn.</string>
 
     <!-- 7.1 Đăng bài -->
     <string name="post_create_title">Đăng bài</string>
@@ -254,6 +272,11 @@
     <string name="comments_all_header">Tất cả bình luận · %1$d</string>
     <string name="comments_input_hint">Viết bình luận của bạn...</string>
     <string name="comments_send_desc">Gửi bình luận</string>
+    <string name="comments_load_more">Xem thêm bình luận</string>
+    <string name="comments_empty">Chưa có bình luận nào. Hãy là người đầu tiên!</string>
+    <string name="comments_delete_hint">Giữ lâu vào bình luận của bạn để xóa.</string>
+    <string name="comments_delete_title">Xóa bình luận này?</string>
+    <string name="comments_delete">Xóa</string>
 
     <!-- 8. Ghép đôi & Trò chuyện -->
     <string name="matches_tab_title">Ghép đôi</string>
