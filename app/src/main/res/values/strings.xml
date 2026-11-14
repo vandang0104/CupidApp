@@ -385,21 +385,23 @@
     <string name="notifications_tab_unread">Chưa đọc · %1$d</string>
     <string name="notifications_tab_unread_none">Chưa đọc</string>
     <string name="notifications_mark_all">Đánh dấu tất cả đã đọc</string>
-    <string name="notifications_today">Hôm nay</string>
     <string name="push_channel_name">Tin nhắn và thông báo</string>
     <string name="push_channel_description">Tin nhắn mới, ghép đôi, lời mời kết bạn và tương tác bài viết</string>
     <string name="notifications_end">Bạn đã xem hết thông báo gần đây.</string>
     <string name="notifications_empty">Bạn đã đọc hết thông báo.</string>
-    <string name="notification_1">Bạn và Thảo Linh đã ghép đôi! Gửi một lời chào nhé.</string>
-    <string name="notification_1_meta">Vừa xong · Ghép đôi</string>
-    <string name="notification_2">Ngọc Hạ đã gửi cho bạn lời mời kết bạn.</string>
-    <string name="notification_2_meta">10 phút trước · Bạn bè</string>
-    <string name="notification_3">Thảo Linh đã trả lời bình luận của bạn: “Ở quận 3 nha…”</string>
-    <string name="notification_3_meta">18 phút trước · Bảng tin</string>
-    <string name="notification_4">Hoàng Nam đã đăng một bài viết về playlist chiều tan làm.</string>
-    <string name="notification_4_meta">1 giờ trước · Bảng tin</string>
-    <string name="notification_5">Bạn và Quỳnh Mai đã ghép đôi. Cùng tìm điểm chung nào!</string>
-    <string name="notification_5_meta">Hôm qua · Ghép đôi</string>
+    <string name="notifications_none">Chưa có thông báo nào.</string>
+    <string name="notifications_load_more">Xem thông báo cũ hơn</string>
+    <string name="notification_someone">Một người dùng</string>
+    <string name="notification_new_match">Bạn và %1$s đã ghép đôi! Gửi một lời chào nhé.</string>
+    <string name="notification_friend_request">%1$s đã gửi cho bạn lời mời kết bạn.</string>
+    <string name="notification_friend_accepted">%1$s đã chấp nhận lời mời kết bạn của bạn.</string>
+    <string name="notification_post_comment">%1$s đã bình luận bài viết của bạn.</string>
+    <string name="notification_post_reaction">%1$s đã bày tỏ cảm xúc %2$s về bài viết của bạn.</string>
+    <string name="notification_other">%1$s có hoạt động mới.</string>
+    <string name="notification_meta">%1$s · %2$s</string>
+    <string name="notification_category_match">Ghép đôi</string>
+    <string name="notification_category_friend">Bạn bè</string>
+    <string name="notification_category_feed">Bảng tin</string>
 
     <!-- Vuốt, match, hồ sơ người khác, chặn -->
     <string name="action_cancel">Hủy</string>

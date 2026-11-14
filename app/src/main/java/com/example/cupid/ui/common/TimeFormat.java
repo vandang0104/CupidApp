@@ -34,6 +34,13 @@ public final class TimeFormat {
         }
     }
 
+    /** Thời điểm hiện tại theo cùng dạng của server, để đánh dấu đã đọc tại chỗ. */
+    public static String nowIso() {
+        SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.ROOT);
+        format.setTimeZone(TimeZone.getTimeZone("UTC"));
+        return format.format(new Date());
+    }
+
     /** "Vừa xong", "5 phút trước", "3 giờ trước", "Hôm qua", "4 ngày trước", rồi "12/11". */
     public static String ago(@Nullable String iso, long nowMillis, TimeZone zone) {
         Date date = parse(iso);
