@@ -23,7 +23,7 @@ import okhttp3.MediaType;
 import okhttp3.MultipartBody;
 import okhttp3.RequestBody;
 
-/** Chuẩn bị ảnh từ thư viện cho POST /me/photos: đúng định dạng và không quá 5 MB. */
+/** Chuẩn bị ảnh từ thư viện để tải lên (POST /me/photos, ảnh chat): đúng định dạng và không quá 5 MB. */
 public final class PhotoUploader {
 
     public interface Listener {
@@ -42,13 +42,14 @@ public final class PhotoUploader {
     private PhotoUploader() {
     }
 
-    public static void prepare(@NonNull Context context, @NonNull Uri uri, @NonNull Listener listener) {
+    public static void prepare(@NonNull Context context, @NonNull Uri uri, @NonNull String field,
+                               @NonNull Listener listener) {
         ContentResolver resolver = context.getApplicationContext().getContentResolver();
         Handler main = new Handler(Looper.getMainLooper());
         EXECUTOR.execute(() -> {
             MultipartBody.Part part = null;
             try {
-                part = buildPart(resolver, uri);
+                part = buildPart(resolver, uri, field);
             } catch (IOException | RuntimeException | OutOfMemoryError ignored) {
                 // Báo lỗi chung bên dưới: ảnh hỏng hoặc không đọc được.
             }
@@ -64,7 +65,7 @@ public final class PhotoUploader {
     }
 
     @Nullable
-    private static MultipartBody.Part buildPart(ContentResolver resolver, Uri uri) throws IOException {
+    private static MultipartBody.Part buildPart(ContentResolver resolver, Uri uri, String field) throws IOException {
         byte[] bytes = readAll(resolver, uri);
         String type = resolver.getType(uri);
         if (bytes.length > MAX_BYTES || type == null || !ACCEPTED_TYPES.contains(type)) {
@@ -75,7 +76,7 @@ public final class PhotoUploader {
             return null;
         }
         RequestBody body = RequestBody.create(bytes, MediaType.parse(type));
-        return MultipartBody.Part.createFormData("photo", "photo." + type.substring("image/".length()), body);
+        return MultipartBody.Part.createFormData(field, field + "." + type.substring("image/".length()), body);
     }
 
     private static byte[] readAll(ContentResolver resolver, Uri uri) throws IOException {

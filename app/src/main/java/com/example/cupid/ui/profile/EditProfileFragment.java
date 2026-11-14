@@ -424,7 +424,7 @@ public class EditProfileFragment extends Fragment {
             return;
         }
         setPhotoBusy(true);
-        PhotoUploader.prepare(requireContext(), uri, new PhotoUploader.Listener() {
+        PhotoUploader.prepare(requireContext(), uri, "photo", new PhotoUploader.Listener() {
             @Override
             public void onReady(@NonNull MultipartBody.Part part) {
                 if (binding != null) {
