@@ -8,6 +8,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.example.cupid.data.local.TokenManager;
 import com.example.cupid.data.model.LoginResponse;
+import com.example.cupid.data.realtime.RealtimeClient;
 import com.example.cupid.data.repo.ProfileRepository;
 import com.example.cupid.ui.home.FilterState;
 import com.example.cupid.ui.onboarding.OnboardingData;
@@ -55,6 +56,7 @@ public final class Session {
     }
 
     private static void clearLocalData() {
+        RealtimeClient.disconnect();
         ProfileRepository.clear();
         FilterState.clear();
         OnboardingData.clear();

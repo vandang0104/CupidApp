@@ -12,6 +12,7 @@ import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
 import com.example.cupid.R;
+import com.example.cupid.data.realtime.RealtimeClient;
 import com.example.cupid.data.repo.ProfileRepository;
 import com.example.cupid.databinding.FragmentHomeBinding;
 import com.example.cupid.ui.chat.MatchesFragment;
@@ -55,6 +56,7 @@ public class HomeFragment extends Fragment {
         if (ProfileRepository.cached() == null) {
             ProfileRepository.load(requireContext(), null); // Lời chào ở Bảng tin, tuổi ở Bộ lọc...
         }
+        RealtimeClient.connect(requireContext()); // Tin mới, đang gõ, online cho các màn chat.
         showTab(currentTab);
         binding.bottomNav.getMenu().findItem(currentTab).setChecked(true);
         binding.bottomNav.setOnItemSelectedListener(item -> {
