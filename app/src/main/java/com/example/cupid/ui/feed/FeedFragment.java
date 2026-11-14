@@ -168,7 +168,7 @@ public class FeedFragment extends Fragment implements PostBinder.Listener {
 
     /** Tab "Bạn bè" lọc theo danh sách bạn (feed không cho biết tác giả là bạn hay người ghép đôi). */
     private void loadFriends() {
-        ApiClient.getApiService(requireContext()).getFriends(100, 0)
+        ApiClient.getApiService(requireContext()).getFriends(50, 0) // Tối đa 50 mỗi trang.
                 .enqueue(new ApiCallback<Page<FriendItem>>(this) {
                     @Override
                     protected void onSuccess(@Nullable Page<FriendItem> page) {
