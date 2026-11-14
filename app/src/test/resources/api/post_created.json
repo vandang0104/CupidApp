@@ -1,0 +1,37 @@
+{
+  "id": "771191e4-1b4a-4621-a64c-9dc93dba6cc6",
+  "author": {
+    "id": "3c6699a7-6849-48f0-bf72-677608a3f1ac",
+    "displayName": "Test Android A",
+    "age": 23,
+    "gender": "FEMALE",
+    "bio": "Tài khoản test Android 1",
+    "heightCm": null,
+    "city": {
+      "id": 1,
+      "name": "TP. Hồ Chí Minh"
+    },
+    "photos": [],
+    "interests": []
+  },
+  "content": "Bài test của tài khoản Android A ☕",
+  "images": [
+    {
+      "id": "6d1cdc1e-02d7-47bf-8b62-56c7575b1934",
+      "url": "https://res.cloudinary.com/hle4nucd/image/upload/v1794650300/cupid/posts/3c6699a7-6849-48f0-bf72-677608a3f1ac/lhh6irsrmzlm1emtfahp.jpg",
+      "position": 0
+    }
+  ],
+  "reactions": {
+    "LIKE": 0,
+    "LOVE": 0,
+    "HAHA": 0,
+    "WOW": 0,
+    "SAD": 0,
+    "ANGRY": 0
+  },
+  "reactionCount": 0,
+  "myReaction": null,
+  "commentCount": 0,
+  "createdAt": "2026-11-14T09:58:20.805Z"
+}

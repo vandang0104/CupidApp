@@ -223,6 +223,28 @@
         app:popUpTo="@id/nav_graph"
         app:popUpToInclusive="true" />
 
+    <!-- Hồ sơ người khác: mở từ Khám phá, match, chat, bạn bè, tìm kiếm, thông báo -->
+    <action
+        android:id="@+id/action_global_userProfile"
+        app:destination="@id/userProfileFragment"
+        app:enterAnim="@anim/slide_in_right"
+        app:exitAnim="@anim/slide_out_left"
+        app:popEnterAnim="@anim/slide_in_left"
+        app:popExitAnim="@anim/slide_out_right" />
+
+    <fragment
+        android:id="@+id/userProfileFragment"
+        android:name="com.example.cupid.ui.user.UserProfileFragment" />
+
+    <!-- Màn chat của một hội thoại: mở từ match, bạn bè, hồ sơ, thông báo, push -->
+    <action
+        android:id="@+id/action_global_chat"
+        app:destination="@id/chatFragment"
+        app:enterAnim="@anim/slide_in_right"
+        app:exitAnim="@anim/slide_out_left"
+        app:popEnterAnim="@anim/slide_in_left"
+        app:popExitAnim="@anim/slide_out_right" />
+
     <!-- Chuông thông báo ở các tab, và mục Thông báo trong Cài đặt -->
     <action
         android:id="@+id/action_global_notifications"

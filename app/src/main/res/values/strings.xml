@@ -151,7 +151,6 @@
     <string name="profile_account">Tài khoản và cài đặt</string>
     <string name="profile_photo">Ảnh hồ sơ %1$d</string>
     <string name="sample_my_name">Minh Anh</string>
-    <string name="sample_my_city">TP. Hồ Chí Minh</string>
     <string name="sample_my_about">Thích cà phê sáng, những chuyến đi ngắn và một playlist hay. Tìm người cùng mình khám phá Sài Gòn.</string>
 
     <!-- 10.1 Chỉnh sửa hồ sơ -->
@@ -229,16 +228,33 @@
     <string name="feed_prompt_hint">%1$s ơi, hôm nay có gì vui?</string>
     <string name="feed_tab_for_you">Dành cho bạn</string>
     <string name="feed_tab_friends">Bạn bè</string>
-    <string name="feed_like_count">%1$d lượt thích</string>
     <string name="feed_comment_count">%1$d bình luận</string>
-    <string name="feed_like_comment_summary">%1$d lượt thích · %2$d bình luận</string>
-    <string name="feed_reply">Trả lời</string>
+    <string name="feed_post_meta">%1$s · %2$s</string>
+    <string name="feed_react">Thả cảm xúc</string>
+    <string name="feed_reaction_summary">%1$s %2$d</string>
+    <string name="feed_react_desc">Thả cảm xúc. Giữ lâu để chọn loại khác</string>
+    <string name="feed_reacted_desc">Bạn đã thả %1$s. Bấm để bỏ, giữ lâu để đổi</string>
+    <string name="feed_reaction_selected">%1$s ✓</string>
+    <string name="feed_loading">Đang tải…</string>
+    <string name="feed_empty">Chưa có bài viết nào. Hãy kết bạn, ghép đôi hoặc đăng bài đầu tiên nhé!</string>
+    <string name="feed_empty_friends">Bạn bè của bạn chưa đăng bài nào.</string>
+    <string name="feed_end">Bạn đã xem hết bài viết.</string>
+    <string name="reaction_like">Thích</string>
+    <string name="reaction_love">Yêu thích</string>
+    <string name="reaction_haha">Haha</string>
+    <string name="reaction_wow">Wow</string>
+    <string name="reaction_sad">Buồn</string>
+    <string name="reaction_angry">Phẫn nộ</string>
+    <string name="post_more">Tùy chọn bài viết</string>
+    <string name="post_image">Ảnh trong bài viết</string>
+    <string name="post_delete">Xóa bài viết</string>
+    <string name="post_delete_title">Xóa bài viết này?</string>
+    <string name="post_delete_message">Bài viết cùng các bình luận và cảm xúc sẽ bị xóa vĩnh viễn.</string>
 
     <!-- 7.1 Đăng bài -->
     <string name="post_create_title">Đăng bài</string>
     <string name="post_draft_button">Bản nháp</string>
     <string name="post_privacy_everyone">Mọi người</string>
-    <string name="post_input_default_text">Cuối tuần này mình định khám phá một quán cà phê mới ở quận 3. Ai có quán ruột với nhạc hay và góc ngồi thật chill không? ☕</string>
     <string name="post_input_hint">Viết suy nghĩ của bạn...</string>
     <string name="post_char_count">%1$d / 1.000 ký tự</string>
     <string name="post_add_photo_title">Thêm ảnh vào bài viết</string>
@@ -249,27 +265,47 @@
     <string name="post_footer_note">Chia sẻ với mọi người trên Cupid.</string>
     <string name="post_success_toast">Bài viết đã được đăng!</string>
     <string name="post_draft_toast">Đã lưu bản nháp</string>
+    <string name="post_submitting">Đang đăng…</string>
+    <string name="post_photos_full">Mỗi bài tối đa 4 ảnh</string>
+    <string name="post_photo_remove">Ảnh %1$d, bấm để bỏ</string>
 
     <!-- 7.2 Bình luận -->
     <string name="comments_title">Bình luận</string>
     <string name="comments_all_header">Tất cả bình luận · %1$d</string>
     <string name="comments_input_hint">Viết bình luận của bạn...</string>
     <string name="comments_send_desc">Gửi bình luận</string>
+    <string name="comments_load_more">Xem thêm bình luận</string>
+    <string name="comments_empty">Chưa có bình luận nào. Hãy là người đầu tiên!</string>
+    <string name="comments_delete_hint">Giữ lâu vào bình luận của bạn để xóa.</string>
+    <string name="comments_delete_title">Xóa bình luận này?</string>
+    <string name="comments_delete">Xóa</string>
 
     <!-- 8. Ghép đôi & Trò chuyện -->
     <string name="matches_tab_title">Ghép đôi</string>
     <string name="matches_subtitle">Những người cũng muốn biết bạn hơn</string>
-    <string name="matches_want_match_header">Muốn ghép đôi · %1$d</string>
-    <string name="matches_meta_info">Ghép đôi hôm nay · %1$d sở thích chung</string>
-    <string name="matches_tag_new">Mới</string>
-    <string name="matches_btn_accept">Đồng ý</string>
-    <string name="matches_btn_skip">Bỏ qua</string>
     <string name="chat_search_hint">Tìm cuộc trò chuyện</string>
     <string name="chat_section_title">Trò chuyện</string>
-    <string name="chat_banner_matched">💖 Hai bạn đã ghép đôi hôm nay</string>
     <string name="chat_status_online">Đang hoạt động</string>
     <string name="chat_input_hint">Nhắn cho %1$s...</string>
     <string name="chat_typing_indicator">%1$s đang nhập...</string>
+    <string name="chat_input_hint_generic">Nhắn tin...</string>
+    <string name="chat_typing_generic">Đang nhập...</string>
+    <string name="chat_status_last_active">Hoạt động %1$s</string>
+    <string name="chat_meta_seen">%1$s · Đã xem</string>
+    <string name="chat_image">Ảnh</string>
+    <string name="chat_locked">Hai bạn không còn ghép đôi hay là bạn bè nên không thể nhắn tin</string>
+    <string name="chat_empty">Hãy gửi lời chào đầu tiên 👋</string>
+    <string name="matches_new_title">Ghép đôi mới · %1$d</string>
+    <string name="matches_new_meta">Ghép đôi %1$s</string>
+    <string name="matches_new_meta_common">Ghép đôi %1$s · %2$d sở thích chung</string>
+    <string name="matches_new_empty">Chưa có ghép đôi mới. Hãy vuốt thêm ở Khám phá nhé!</string>
+    <string name="matches_chat_empty">Chưa có cuộc trò chuyện nào</string>
+    <string name="matches_chat_no_result">Không tìm thấy cuộc trò chuyện</string>
+    <string name="matches_chat_say_hi">Hãy gửi lời chào</string>
+    <string name="matches_chat_photo">📷 Ảnh</string>
+    <string name="matches_chat_mine">Bạn: %1$s</string>
+    <string name="matches_chat_locked_meta">%1$s · Đã khóa</string>
+    <string name="matches_chat_locked">Đã khóa</string>
     <string name="video_call_status">Đang gọi video · 02:34</string>
     <string name="video_call_security_note">Bạn đang kết nối với %1$s</string>
     <string name="video_call_mute_mic">Tắt mic</string>
@@ -317,31 +353,40 @@
     <string name="friends_tab_find">Tìm bạn</string>
     <string name="friends_tab_friends">Bạn bè · %1$d</string>
     <string name="friends_tab_requests">Lời mời · %1$d</string>
-    <string name="friends_action_respond">Phản hồi</string>
-    <string name="friends_action_add">Kết bạn</string>
-    <string name="friends_action_friend">Bạn bè</string>
 
     <!-- 6. Tìm và kết bạn -->
     <string name="friends_find_title">Tìm và kết bạn</string>
     <string name="friends_find_subtitle">Thêm bạn mới, thêm câu chuyện vui</string>
-    <string name="friends_search_by_name">Tìm theo tên</string>
-    <string name="friends_search_name_hint">Tìm tên hoặc tên hiển thị…</string>
-    <string name="friends_suggest_title">Có thể bạn muốn kết nối</string>
-    <string name="friends_suggest_count">%1$d người dùng tại %2$s</string>
+    <string name="friends_search_by_name">Tìm theo tên hoặc UID</string>
+    <string name="friends_search_name_hint">Tên, tên tài khoản hoặc UID…</string>
 
     <!-- 6.1 Bạn bè -->
     <string name="friends_title">Bạn bè</string>
     <string name="friends_subtitle">Những kết nối nhỏ, niềm vui lớn</string>
     <string name="friends_requests_title">Lời mời kết bạn</string>
-    <string name="friends_request_name">Ngọc Hạ, 24</string>
-    <string name="friends_request_meta">TP. Hồ Chí Minh · 10 phút trước</string>
-    <string name="friends_request_note">Cùng thích cà phê và đọc sách với bạn.</string>
     <string name="friends_accept">Chấp nhận</string>
     <string name="friends_decline">Từ chối</string>
     <string name="friends_list_title">Bạn bè của bạn</string>
     <string name="friends_search_list_hint">Tìm trong danh sách bạn bè</string>
     <string name="friends_find_more">Tìm thêm bạn mới</string>
     <string name="friends_open_chat">Nhắn tin với %1$s</string>
+    <string name="friends_meta">%1$s · %2$s</string>
+    <string name="friends_since">kết bạn %1$s</string>
+    <string name="friends_empty">Bạn chưa có bạn bè nào. Tìm thêm bạn mới nhé!</string>
+    <string name="friends_search_empty">Không có bạn bè nào trùng tên này</string>
+    <string name="friends_requests_empty">Chưa có lời mời kết bạn nào.</string>
+    <string name="friends_request_common">Cùng thích %1$s với bạn.</string>
+    <string name="friends_outgoing_title">Lời mời đã gửi</string>
+    <string name="friends_outgoing_meta">Đã gửi %1$s</string>
+    <string name="friends_cancel_request">Hủy lời mời</string>
+    <string name="friends_accepted">Bạn và %1$s đã là bạn bè</string>
+    <string name="friends_declined">Đã từ chối lời mời</string>
+    <string name="friends_cancelled">Đã hủy lời mời</string>
+    <string name="friends_find_results">Kết quả tìm kiếm</string>
+    <string name="friends_find_prompt">Gõ tên, tên tài khoản hoặc UID để tìm bạn. Không cần gõ dấu.</string>
+    <string name="friends_find_no_result">Không tìm thấy ai với “%1$s”.</string>
+    <string name="friends_find_count">%1$d người dùng</string>
+    <string name="friends_find_count_more">%1$d người dùng đầu tiên, gõ cụ thể hơn để thu hẹp</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
 
@@ -373,17 +418,47 @@
     <string name="notifications_tab_unread">Chưa đọc · %1$d</string>
     <string name="notifications_tab_unread_none">Chưa đọc</string>
     <string name="notifications_mark_all">Đánh dấu tất cả đã đọc</string>
-    <string name="notifications_today">Hôm nay</string>
+    <string name="push_channel_name">Tin nhắn và thông báo</string>
+    <string name="push_channel_description">Tin nhắn mới, ghép đôi, lời mời kết bạn và tương tác bài viết</string>
     <string name="notifications_end">Bạn đã xem hết thông báo gần đây.</string>
     <string name="notifications_empty">Bạn đã đọc hết thông báo.</string>
-    <string name="notification_1">Bạn và Thảo Linh đã ghép đôi! Gửi một lời chào nhé.</string>
-    <string name="notification_1_meta">Vừa xong · Ghép đôi</string>
-    <string name="notification_2">Ngọc Hạ đã gửi cho bạn lời mời kết bạn.</string>
-    <string name="notification_2_meta">10 phút trước · Bạn bè</string>
-    <string name="notification_3">Thảo Linh đã trả lời bình luận của bạn: “Ở quận 3 nha…”</string>
-    <string name="notification_3_meta">18 phút trước · Bảng tin</string>
-    <string name="notification_4">Hoàng Nam đã đăng một bài viết về playlist chiều tan làm.</string>
-    <string name="notification_4_meta">1 giờ trước · Bảng tin</string>
-    <string name="notification_5">Bạn và Quỳnh Mai đã ghép đôi. Cùng tìm điểm chung nào!</string>
-    <string name="notification_5_meta">Hôm qua · Ghép đôi</string>
+    <string name="notifications_none">Chưa có thông báo nào.</string>
+    <string name="notifications_load_more">Xem thông báo cũ hơn</string>
+    <string name="notification_someone">Một người dùng</string>
+    <string name="notification_new_match">Bạn và %1$s đã ghép đôi! Gửi một lời chào nhé.</string>
+    <string name="notification_friend_request">%1$s đã gửi cho bạn lời mời kết bạn.</string>
+    <string name="notification_friend_accepted">%1$s đã chấp nhận lời mời kết bạn của bạn.</string>
+    <string name="notification_post_comment">%1$s đã bình luận bài viết của bạn.</string>
+    <string name="notification_post_reaction">%1$s đã bày tỏ cảm xúc %2$s về bài viết của bạn.</string>
+    <string name="notification_other">%1$s có hoạt động mới.</string>
+    <string name="notification_meta">%1$s · %2$s</string>
+    <string name="notification_category_match">Ghép đôi</string>
+    <string name="notification_category_friend">Bạn bè</string>
+    <string name="notification_category_feed">Bảng tin</string>
+
+    <!-- Vuốt, match, hồ sơ người khác, chặn -->
+    <string name="action_cancel">Hủy</string>
+    <string name="discover_swipe_failed">Chưa lưu được lượt vuốt: %1$s</string>
+    <string name="user_profile_message">Nhắn tin</string>
+    <string name="user_profile_interests">Sở thích</string>
+    <string name="user_profile_username">@%1$s</string>
+    <string name="user_profile_no_bio">Người này chưa viết giới thiệu.</string>
+    <string name="user_profile_not_found">Không tìm thấy người này. Có thể họ đã xóa tài khoản.</string>
+    <string name="user_profile_unmatch">Hủy ghép đôi</string>
+    <string name="user_profile_unmatch_title">Hủy ghép đôi với %1$s?</string>
+    <string name="user_profile_unmatch_message">Hai bạn sẽ biến khỏi danh sách ghép đôi của nhau và không gặp lại nhau ở Khám phá. Tin nhắn cũ vẫn còn nhưng không nhắn tiếp được, trừ khi là bạn bè.</string>
+    <string name="user_profile_unmatched">Đã hủy ghép đôi với %1$s</string>
+    <string name="user_profile_block">Chặn người này</string>
+    <string name="user_profile_block_title">Chặn %1$s?</string>
+    <string name="user_profile_block_message">Hai bạn sẽ không thấy nhau ở Khám phá, tìm kiếm, bảng tin và không nhắn tin được. Ghép đôi và kết bạn giữa hai người cũng bị hủy.</string>
+    <string name="user_profile_block_confirm">Chặn</string>
+    <string name="user_profile_blocked">Đã chặn %1$s</string>
+    <string name="block_list_empty">Bạn chưa chặn ai.</string>
+    <string name="block_list_since">Đã chặn %1$s</string>
+    <string name="friend_action_send">Kết bạn</string>
+    <string name="friend_action_cancel">Đã gửi lời mời · Hủy</string>
+    <string name="friend_action_accept">Chấp nhận lời mời</string>
+    <string name="friend_action_remove">Xóa bạn</string>
+    <string name="friend_remove_title">Xóa %1$s khỏi bạn bè?</string>
+    <string name="friend_remove_message">Hai bạn sẽ không nhắn tin được nữa, trừ khi đang ghép đôi.</string>
 </resources>

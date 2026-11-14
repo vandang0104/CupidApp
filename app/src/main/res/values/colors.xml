@@ -4,6 +4,7 @@
     <color name="white">#FFFFFFFF</color>
 
     <!-- Cupid palette (Figma) -->
+    <color name="cupid_online">#2EC27E</color>
     <color name="cupid_primary">#FF5069</color>
     <color name="cupid_rose">#E94057</color>
     <color name="cupid_background">#FCEBEE</color>

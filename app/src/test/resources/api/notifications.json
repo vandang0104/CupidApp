@@ -1,0 +1,100 @@
+{
+  "items": [
+    {
+      "id": "cffa39b8-80ed-4ab6-b659-185680fcacbb",
+      "type": "POST_REACTION",
+      "data": {
+        "postId": "771191e4-1b4a-4621-a64c-9dc93dba6cc6",
+        "reaction": "LOVE"
+      },
+      "actor": {
+        "id": "ff7550ba-bb88-479f-a797-908df5da3a51",
+        "displayName": "Test Android C",
+        "age": 25,
+        "gender": "MALE",
+        "bio": "Tài khoản test Android 3",
+        "heightCm": null,
+        "city": {
+          "id": 1,
+          "name": "TP. Hồ Chí Minh"
+        },
+        "photos": [],
+        "interests": []
+      },
+      "readAt": null,
+      "createdAt": "2026-11-14T09:58:20.941Z"
+    },
+    {
+      "id": "53194765-e15c-4c02-a2a6-65da99c13029",
+      "type": "POST_COMMENT",
+      "data": {
+        "postId": "771191e4-1b4a-4621-a64c-9dc93dba6cc6",
+        "commentId": "290177a8-9f3b-492b-a898-f3fcd86a4da9"
+      },
+      "actor": {
+        "id": "16ba5686-4c92-4aa0-96c7-3036ab508f1f",
+        "displayName": "Test Android B",
+        "age": 24,
+        "gender": "MALE",
+        "bio": "Tài khoản test Android 2",
+        "heightCm": null,
+        "city": {
+          "id": 1,
+          "name": "TP. Hồ Chí Minh"
+        },
+        "photos": [],
+        "interests": []
+      },
+      "readAt": null,
+      "createdAt": "2026-11-14T09:58:20.878Z"
+    },
+    {
+      "id": "29a8c742-4ad2-494c-a5f9-d28bdde64b1b",
+      "type": "FRIEND_ACCEPTED",
+      "data": {
+        "friendshipId": "ae32ebfe-ff9a-4473-bbcc-188eb984d5c1"
+      },
+      "actor": {
+        "id": "ff7550ba-bb88-479f-a797-908df5da3a51",
+        "displayName": "Test Android C",
+        "age": 25,
+        "gender": "MALE",
+        "bio": "Tài khoản test Android 3",
+        "heightCm": null,
+        "city": {
+          "id": 1,
+          "name": "TP. Hồ Chí Minh"
+        },
+        "photos": [],
+        "interests": []
+      },
+      "readAt": null,
+      "createdAt": "2026-11-14T09:58:18.533Z"
+    },
+    {
+      "id": "bb6603b1-be14-43bb-984f-6c5dcfb4b547",
+      "type": "NEW_MATCH",
+      "data": {
+        "matchId": "229d99b5-c057-4478-b6e7-00fbe0c1615e"
+      },
+      "actor": {
+        "id": "16ba5686-4c92-4aa0-96c7-3036ab508f1f",
+        "displayName": "Test Android B",
+        "age": 24,
+        "gender": "MALE",
+        "bio": "Tài khoản test Android 2",
+        "heightCm": null,
+        "city": {
+          "id": 1,
+          "name": "TP. Hồ Chí Minh"
+        },
+        "photos": [],
+        "interests": []
+      },
+      "readAt": null,
+      "createdAt": "2026-11-14T09:58:03.234Z"
+    }
+  ],
+  "unreadCount": 4,
+  "hasMore": false
+}

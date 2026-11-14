@@ -105,10 +105,11 @@
                 android:layout_marginTop="16dp" />
 
             <TextView
+                android:id="@+id/results_title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="@string/friends_suggest_title"
+                android:text="@string/friends_find_results"
                 android:textAppearance="@style/TextAppearance.Cupid.CardTitle"
                 android:textSize="20sp" />
 

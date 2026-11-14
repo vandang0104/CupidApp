@@ -32,11 +32,15 @@ import com.example.cupid.data.api.ApiError;
 import com.example.cupid.data.local.TokenManager;
 import com.example.cupid.data.model.DiscoverResponse;
 import com.example.cupid.data.model.InterestModel;
+import com.example.cupid.data.model.SwipeRequest;
+import com.example.cupid.data.model.SwipeResponse;
 import com.example.cupid.data.model.UpdateLocationRequest;
 import com.example.cupid.databinding.FragmentDiscoverBinding;
 import com.example.cupid.ui.common.Images;
 import com.example.cupid.ui.common.Interests;
 import com.example.cupid.ui.common.SystemBars;
+import com.example.cupid.ui.match.MatchFragment;
+import com.example.cupid.ui.user.UserProfileFragment;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.snackbar.Snackbar;
@@ -233,8 +237,12 @@ public class DiscoverFragment extends Fragment {
     }
 
     /** Thích/Bỏ qua chưa có API, nên màn Ghép đôi vẫn là dữ liệu mẫu. */
+    /** Bấm vào thẻ: mở hồ sơ đầy đủ của người đó. */
     private void openMatch() {
-        NavHostFragment.findNavController(this).navigate(R.id.action_home_to_match);
+        if (current < cards.size()) {
+            NavHostFragment.findNavController(this).navigate(R.id.action_global_userProfile,
+                    UserProfileFragment.args(cards.get(current).getId()));
+        }
     }
 
     /** Thẻ bay sang trái (bỏ qua) hoặc phải (thích), rồi hiện người kế tiếp. */
@@ -242,6 +250,8 @@ public class DiscoverFragment extends Fragment {
         if (current >= cards.size() || !binding.skip.isEnabled()) {
             return;
         }
+        DiscoverResponse.UserProfile card = cards.get(current);
+        sendSwipe(card, liked);
         binding.skip.setEnabled(false);
         binding.like.setEnabled(false);
         binding.profileCard.animate()
@@ -255,12 +265,45 @@ public class DiscoverFragment extends Fragment {
                     }
                 })
                 .start();
-        if (liked) {
-            Snackbar.make(binding.getRoot(), getString(R.string.discover_liked, getString(R.string.sample_profile_first_name)),
-                            Snackbar.LENGTH_SHORT)
-                    .setAnchorView(requireActivity().findViewById(R.id.bottom_nav))
-                    .show();
-        }
+    }
+
+    /**
+     * Lưu lượt vuốt. Thẻ bay đi ngay, không chờ server. Đã vuốt rồi hoặc người đó không còn thì thôi;
+     * thích nhau thì mở "Hai bạn hợp gu rồi!".
+     */
+    private void sendSwipe(DiscoverResponse.UserProfile card, boolean liked) {
+        String action = liked ? SwipeResponse.LIKE : SwipeResponse.PASS;
+        ApiClient.getApiService(requireContext()).swipe(new SwipeRequest(card.getId(), action))
+                .enqueue(new ApiCallback<SwipeResponse>(this) {
+                    @Override
+                    protected void onSuccess(@Nullable SwipeResponse result) {
+                        if (result != null && result.isMatched() && result.getMatch() != null) {
+                            NavHostFragment.findNavController(DiscoverFragment.this).navigate(
+                                    R.id.action_home_to_match,
+                                    MatchFragment.args(result.getMatch().getUser(), card.getDistanceKm()));
+                        } else if (liked) {
+                            Snackbar.make(binding.getRoot(), getString(R.string.discover_liked, card.getDisplayName()),
+                                            Snackbar.LENGTH_SHORT)
+                                    .setAnchorView(requireActivity().findViewById(R.id.bottom_nav))
+                                    .show();
+                        }
+                    }
+
+                    @Override
+                    protected void onError(@NonNull ApiError error) {
+                        if (error.is("ALREADY_SWIPED") || error.is("USER_NOT_FOUND")) {
+                            return;
+                        }
+                        if (error.is(ApiError.PROFILE_INCOMPLETE)) {
+                            NavHostFragment.findNavController(DiscoverFragment.this).navigate(R.id.action_home_to_birthday);
+                            return;
+                        }
+                        Snackbar.make(binding.getRoot(), getString(R.string.discover_swipe_failed, error.getMessage()),
+                                        Snackbar.LENGTH_LONG)
+                                .setAnchorView(requireActivity().findViewById(R.id.bottom_nav))
+                                .show();
+                    }
+                });
     }
 
     private void showNextCard() {

@@ -1,0 +1,21 @@
+{
+  "id": "ae32ebfe-ff9a-4473-bbcc-188eb984d5c1",
+  "status": "ACCEPTED",
+  "requesterId": "3c6699a7-6849-48f0-bf72-677608a3f1ac",
+  "user": {
+    "id": "3c6699a7-6849-48f0-bf72-677608a3f1ac",
+    "displayName": "Test Android A",
+    "age": 23,
+    "gender": "FEMALE",
+    "bio": "Tài khoản test Android 1",
+    "heightCm": null,
+    "city": {
+      "id": 1,
+      "name": "TP. Hồ Chí Minh"
+    },
+    "photos": [],
+    "interests": []
+  },
+  "createdAt": "2026-11-14T09:58:16.108Z",
+  "acceptedAt": "2026-11-14T09:58:17.336Z"
+}

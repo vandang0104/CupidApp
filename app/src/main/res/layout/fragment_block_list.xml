@@ -70,7 +70,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:fontFamily="@font/baloo2_bold"
-                android:text="Đã chặn · 4"
                 android:textColor="@color/cupid_rose"
                 android:textSize="18sp" />
 
@@ -83,226 +82,18 @@
                 android:background="@drawable/bg_card"
                 android:orientation="vertical">
 
-                <!-- Row 1: Minh Khôi -->
-                <LinearLayout
-                    android:id="@+id/blocked_item_1"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
-
-                    <com.google.android.material.imageview.ShapeableImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/img_profile_sample"
-                        app:shapeAppearance="@style/ShapeAppearance.Cupid.Avatar" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/baloo2_bold"
-                            android:text="Minh Khôi, 27"
-                            android:textColor="@color/cupid_text_dark"
-                            android:textSize="16sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="@font/inter_regular"
-                            android:text="Đã chặn 02/10/2026"
-                            android:textColor="@color/cupid_text_muted"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/unblock_btn_1"
-                        style="@style/Widget.Cupid.Button.Outlined.Compact"
-                        android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:text="@string/block_list_unblock"
-                        android:textColor="@color/cupid_rose" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/cupid_outline" />
-
-                <!-- Row 2: Hoàng Nam -->
-                <LinearLayout
-                    android:id="@+id/blocked_item_2"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
-
-                    <com.google.android.material.imageview.ShapeableImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/img_my_profile"
-                        app:shapeAppearance="@style/ShapeAppearance.Cupid.Avatar" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/baloo2_bold"
-                            android:text="Hoàng Nam, 29"
-                            android:textColor="@color/cupid_text_dark"
-                            android:textSize="16sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="@font/inter_regular"
-                            android:text="Đã chặn 18/09/2026"
-                            android:textColor="@color/cupid_text_muted"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/unblock_btn_2"
-                        style="@style/Widget.Cupid.Button.Outlined.Compact"
-                        android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:text="@string/block_list_unblock"
-                        android:textColor="@color/cupid_rose" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/cupid_outline" />
-
-                <!-- Row 3: Bảo Trân -->
-                <LinearLayout
-                    android:id="@+id/blocked_item_3"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
-
-                    <com.google.android.material.imageview.ShapeableImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/img_profile_sample"
-                        app:shapeAppearance="@style/ShapeAppearance.Cupid.Avatar" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/baloo2_bold"
-                            android:text="Bảo Trân, 24"
-                            android:textColor="@color/cupid_text_dark"
-                            android:textSize="16sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="@font/inter_regular"
-                            android:text="Đã chặn 05/09/2026"
-                            android:textColor="@color/cupid_text_muted"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/unblock_btn_3"
-                        style="@style/Widget.Cupid.Button.Outlined.Compact"
-                        android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:text="@string/block_list_unblock"
-                        android:textColor="@color/cupid_rose" />
-                </LinearLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:background="@color/cupid_outline" />
-
-                <!-- Row 4: Gia Huy -->
-                <LinearLayout
-                    android:id="@+id/blocked_item_4"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
-
-                    <com.google.android.material.imageview.ShapeableImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/img_my_profile"
-                        app:shapeAppearance="@style/ShapeAppearance.Cupid.Avatar" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/baloo2_bold"
-                            android:text="Gia Huy, 31"
-                            android:textColor="@color/cupid_text_dark"
-                            android:textSize="16sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:fontFamily="@font/inter_regular"
-                            android:text="Đã chặn 21/08/2026"
-                            android:textColor="@color/cupid_text_muted"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/unblock_btn_4"
-                        style="@style/Widget.Cupid.Button.Outlined.Compact"
-                        android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:text="@string/block_list_unblock"
-                        android:textColor="@color/cupid_rose" />
-                </LinearLayout>
-
             </LinearLayout>
+
+            <TextView
+                android:id="@+id/empty_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:fontFamily="@font/inter_regular"
+                android:gravity="center"
+                android:textColor="@color/cupid_text_muted"
+                android:textSize="14sp"
+                android:visibility="gone" />
 
             <!-- Footer note -->
             <TextView

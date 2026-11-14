@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
+    // Đọc app/google-services.json để kết nối Firebase
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -44,6 +46,9 @@ dependencies {
     implementation(libs.navigation.fragment)
     implementation(libs.navigation.ui)
     implementation(libs.recyclerview)
+    // Firebase Cloud Messaging: nhận thông báo đẩy. BoM giữ các thư viện Firebase cùng một bộ phiên bản
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
@@ -52,6 +57,11 @@ dependencies {
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
     implementation("com.squareup.okhttp3:okhttp:4.11.0")
     implementation("com.squareup.okhttp3:logging-interceptor:4.11.0")
+
+    // Chat realtime. Android đã có sẵn org.json nên bỏ bản đi kèm để khỏi trùng lớp.
+    implementation("io.socket:socket.io-client:2.1.2") {
+        exclude(group = "org.json", module = "json")
+    }
     //Tải ảnh từ URL
     implementation("com.github.bumptech.glide:glide:4.16.0")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.11.0")

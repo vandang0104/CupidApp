@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "ALREADY_SWIPED",
+    "message": "Bạn đã vuốt người này rồi"
+  }
+}

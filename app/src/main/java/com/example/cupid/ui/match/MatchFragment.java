@@ -11,23 +11,49 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.model.UserCard;
+import com.example.cupid.data.model.UserProfileResponse;
+import com.example.cupid.data.repo.ProfileRepository;
 import com.example.cupid.databinding.FragmentMatchBinding;
+import com.example.cupid.ui.chat.ChatNavigator;
+import com.example.cupid.ui.common.Images;
 import com.example.cupid.ui.common.Interests;
 import com.example.cupid.ui.common.LandscapeLayout;
 import com.example.cupid.ui.common.SystemBars;
 import com.google.android.material.chip.Chip;
 
+import java.util.ArrayList;
 import java.util.List;
 
-/** 5.2 Cupid se duyên — "Hai bạn hợp gu rồi!". Dữ liệu demo hardcode. */
+/** 5.2 Cupid se duyên — "Hai bạn hợp gu rồi!", mở khi POST /swipes trả matched = true. */
 public class MatchFragment extends Fragment {
 
-    private static final int MY_AGE = 27;
-    private static final int PARTNER_AGE = 25;
-    private static final int DISTANCE_KM = 3;
-    private static final int COMMON_INTEREST_COUNT = 3;
+    private static final String ARG_USER_ID = "user_id";
+    private static final String ARG_NAME = "name";
+    private static final String ARG_AGE = "age";
+    private static final String ARG_PHOTO_URL = "photo_url";
+    private static final String ARG_CITY = "city";
+    private static final String ARG_DISTANCE = "distance_km";
+    private static final String ARG_COMMON = "common";
 
     private FragmentMatchBinding binding;
+
+    /** Từ match.user của POST /swipes; khoảng cách lấy từ thẻ Khám phá vừa vuốt (null nếu không có). */
+    public static Bundle args(@NonNull UserCard user, @Nullable Double distanceKm) {
+        Bundle args = new Bundle();
+        args.putString(ARG_USER_ID, user.getId());
+        args.putString(ARG_NAME, user.getDisplayName());
+        if (user.getAge() != null) {
+            args.putInt(ARG_AGE, user.getAge());
+        }
+        args.putString(ARG_PHOTO_URL, user.getMainPhotoUrl());
+        args.putString(ARG_CITY, user.getCityName());
+        if (distanceKm != null) {
+            args.putDouble(ARG_DISTANCE, distanceKm);
+        }
+        args.putStringArrayList(ARG_COMMON, new ArrayList<>(user.getCommonInterestNames()));
+        return args;
+    }
 
     @Nullable
     @Override
@@ -41,33 +67,49 @@ public class MatchFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         SystemBars.applyPadding(binding.root, true, true);
         LandscapeLayout.moveFooterIntoScroll(binding.footer, binding.scrollContent);
-
-        String myName = getString(R.string.sample_my_name);
-        String partnerName = getString(R.string.sample_profile_first_name);
-        String city = getString(R.string.sample_my_city);
-
         binding.back.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
 
-        binding.photoMe.setImageResource(R.drawable.img_my_profile);
-        binding.photoMe.setContentDescription(getString(R.string.match_photo_of, myName));
-        binding.photoPartner.setImageResource(R.drawable.img_profile_sample);
+        Bundle args = requireArguments();
+        String partnerName = args.getString(ARG_NAME, "");
         binding.photoPartner.setContentDescription(getString(R.string.match_photo_of, partnerName));
-
+        Images.load(binding.photoPartner, args.getString(ARG_PHOTO_URL));
         binding.message.setText(getString(R.string.match_message, partnerName));
-        binding.nameMe.setText(getString(R.string.profile_name_age, myName, MY_AGE));
-        binding.namePartner.setText(getString(R.string.profile_name_age, partnerName, PARTNER_AGE));
-        binding.commonTitle.setText(getString(R.string.match_common_title, COMMON_INTEREST_COUNT));
-        binding.locationInfo.setText(getString(R.string.match_location_info, city, DISTANCE_KM));
+        binding.namePartner.setText(args.containsKey(ARG_AGE)
+                ? getString(R.string.profile_name_age, partnerName, args.getInt(ARG_AGE)) : partnerName);
+        bindMe();
 
-        List<String> common = Interests.defaults(requireContext()).subList(0, COMMON_INTEREST_COUNT);
-        for (String interest : common) {
-            binding.commonInterests.addView(commonChip(interest));
+        String city = args.getString(ARG_CITY);
+        boolean hasDistance = args.containsKey(ARG_DISTANCE);
+        binding.locationInfo.setVisibility(city != null && hasDistance ? View.VISIBLE : View.GONE);
+        if (city != null && hasDistance) {
+            binding.locationInfo.setText(getString(R.string.match_location_info, city,
+                    (int) Math.round(args.getDouble(ARG_DISTANCE))));
         }
 
-        binding.startChat.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.action_match_to_chat));
+        List<String> common = args.getStringArrayList(ARG_COMMON);
+        int commonCount = common == null ? 0 : common.size();
+        binding.commonTitle.setVisibility(commonCount > 0 ? View.VISIBLE : View.GONE);
+        binding.commonTitle.setText(getString(R.string.match_common_title, commonCount));
+        binding.commonInterests.removeAllViews();
+        for (int i = 0; i < commonCount; i++) {
+            binding.commonInterests.addView(commonChip(common.get(i)));
+        }
 
+        String userId = args.getString(ARG_USER_ID, "");
+        binding.startChat.setOnClickListener(v -> ChatNavigator.openWith(this, userId));
         binding.keepExploring.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
+    }
+
+    private void bindMe() {
+        UserProfileResponse me = ProfileRepository.cached();
+        if (me == null) {
+            return;
+        }
+        binding.photoMe.setContentDescription(getString(R.string.match_photo_of, me.getDisplayName()));
+        List<UserProfileResponse.UserPhotoDto> photos = me.getPhotos();
+        Images.load(binding.photoMe, photos == null || photos.isEmpty() ? null : photos.get(0).getUrl());
+        binding.nameMe.setText(me.getAge() == null ? me.getDisplayName()
+                : getString(R.string.profile_name_age, me.getDisplayName(), me.getAge()));
     }
 
     private Chip commonChip(String label) {

@@ -62,6 +62,20 @@ public class UserProfileResponse {
     public List<InterestDto> getInterests() { return interests; }
     public Boolean getOnboardingCompleted() { return onboardingCompleted; }
 
+    /** Ảnh đại diện: ảnh chính, không có thì ảnh đầu tiên. */
+    @androidx.annotation.Nullable
+    public String getMainPhotoUrl() {
+        if (photos == null || photos.isEmpty()) {
+            return null;
+        }
+        for (UserPhotoDto photo : photos) {
+            if (photo.isMain()) {
+                return photo.getUrl();
+            }
+        }
+        return photos.get(0).getUrl();
+    }
+
     public static class CityDto {
         @SerializedName("id")
         private int id;

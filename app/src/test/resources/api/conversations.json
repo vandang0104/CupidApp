@@ -1,0 +1,38 @@
+{
+  "items": [
+    {
+      "id": "c18c9720-a517-492b-9a96-03d58c7504bc",
+      "user": {
+        "id": "16ba5686-4c92-4aa0-96c7-3036ab508f1f",
+        "displayName": "Test Android B",
+        "age": 24,
+        "gender": "MALE",
+        "bio": "Tài khoản test Android 2",
+        "heightCm": null,
+        "city": {
+          "id": 1,
+          "name": "TP. Hồ Chí Minh"
+        },
+        "photos": [],
+        "interests": []
+      },
+      "lastMessage": {
+        "id": "a28430b8-55cf-4df6-928b-e41c12c169e5",
+        "conversationId": "c18c9720-a517-492b-9a96-03d58c7504bc",
+        "senderId": "16ba5686-4c92-4aa0-96c7-3036ab508f1f",
+        "type": "IMAGE",
+        "content": null,
+        "mediaUrl": "https://res.cloudinary.com/hle4nucd/image/upload/v1794650290/cupid/chat/xeg6qqq8phzz0msozgye.jpg",
+        "createdAt": "2026-11-14T09:58:12.882Z",
+        "readAt": null
+      },
+      "unreadCount": 2,
+      "isOnline": false,
+      "lastActiveAt": null,
+      "canChat": true,
+      "lastMessageAt": "2026-11-14T09:58:12.882Z",
+      "createdAt": "2026-11-14T09:58:03.768Z"
+    }
+  ],
+  "hasMore": false
+}

@@ -73,7 +73,7 @@
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:scaleType="centerCrop"
-                    android:src="@drawable/img_my_profile"
+                    android:importantForAccessibility="no"
                     app:shapeAppearance="@style/ShapeAppearance.Cupid.Avatar" />
 
                 <LinearLayout
@@ -87,7 +87,6 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/baloo2_bold"
-                        android:text="Minh Anh, 27"
                         android:textColor="@color/cupid_rose"
                         android:textSize="17sp" />
 
@@ -96,7 +95,6 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:fontFamily="@font/inter_regular"
-                        android:text="TP. Hồ Chí Minh"
                         android:textColor="@color/cupid_text_muted"
                         android:textSize="13sp" />
                 </LinearLayout>
@@ -162,7 +160,6 @@
                     android:lineSpacingMultiplier="1.25"
                     android:maxLength="1000"
                     android:minLines="5"
-                    android:text="@string/post_input_default_text"
                     android:textColor="@color/cupid_text_dark"
                     android:textColorHint="@color/cupid_text_hint"
                     android:textSize="15sp" />
@@ -174,7 +171,6 @@
                     android:layout_gravity="end"
                     android:layout_marginTop="12dp"
                     android:fontFamily="@font/inter_regular"
-                    android:text="123 / 1.000 ký tự"
                     android:textColor="@color/cupid_text_hint"
                     android:textSize="13sp" />
             </LinearLayout>
@@ -217,6 +213,22 @@
                     android:textColor="@color/cupid_text_muted"
                     android:textSize="13sp" />
             </LinearLayout>
+
+            <!-- Ảnh đã chọn: bấm vào ảnh để bỏ -->
+            <HorizontalScrollView
+                android:id="@+id/selected_photos_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:scrollbars="none"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/selected_photos"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
 
             <!-- Guidelines Card -->
             <LinearLayout

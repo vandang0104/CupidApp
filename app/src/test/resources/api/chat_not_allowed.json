@@ -1,0 +1,6 @@
+{
+  "error": {
+    "code": "CHAT_NOT_ALLOWED",
+    "message": "Hai bạn chỉ nhắn tin được khi đang match hoặc là bạn bè, và không ai chặn ai"
+  }
+}
