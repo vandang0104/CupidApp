@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "330957057266",
+    "project_id": "cupid-app-c313c",
+    "storage_bucket": "cupid-app-c313c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:330957057266:android:c2a57e0fcb06b6bf47346b",
+        "android_client_info": {
+          "package_name": "com.example.cupid"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC2VTFnI_gYmhr2lQpVcaOeJvyA-CJSNb4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

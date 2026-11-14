@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
+    // Đọc app/google-services.json để kết nối Firebase
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -44,6 +46,9 @@ dependencies {
     implementation(libs.navigation.fragment)
     implementation(libs.navigation.ui)
     implementation(libs.recyclerview)
+    // Firebase Cloud Messaging: nhận thông báo đẩy. BoM giữ các thư viện Firebase cùng một bộ phiên bản
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
