@@ -17,6 +17,7 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.data.model.ConversationItem;
 import com.example.cupid.databinding.FragmentChatBinding;
 import com.example.cupid.ui.common.SystemBars;
 import com.google.android.material.snackbar.Snackbar;
@@ -24,7 +25,25 @@ import com.google.android.material.snackbar.Snackbar;
 /** 8.1 Trò chuyện chi tiết — Màn hình nhắn tin với Thảo Linh. */
 public class ChatFragment extends Fragment {
 
+    static final String ARG_CONVERSATION_ID = "conversation_id";
+    static final String ARG_USER_ID = "user_id";
+    static final String ARG_NAME = "name";
+    static final String ARG_PHOTO_URL = "photo_url";
+    static final String ARG_CAN_CHAT = "can_chat";
+    static final String ARG_ONLINE = "online";
+
     private FragmentChatBinding binding;
+
+    public static Bundle args(@NonNull ConversationItem conversation) {
+        Bundle args = new Bundle();
+        args.putString(ARG_CONVERSATION_ID, conversation.getId());
+        args.putString(ARG_USER_ID, conversation.getUser().getId());
+        args.putString(ARG_NAME, conversation.getUser().getDisplayName());
+        args.putString(ARG_PHOTO_URL, conversation.getUser().getMainPhotoUrl());
+        args.putBoolean(ARG_CAN_CHAT, conversation.isCanChat());
+        args.putBoolean(ARG_ONLINE, conversation.isOnline());
+        return args;
+    }
 
     @Nullable
     @Override

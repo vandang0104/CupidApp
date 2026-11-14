@@ -386,4 +386,30 @@
     <string name="notification_4_meta">1 giờ trước · Bảng tin</string>
     <string name="notification_5">Bạn và Quỳnh Mai đã ghép đôi. Cùng tìm điểm chung nào!</string>
     <string name="notification_5_meta">Hôm qua · Ghép đôi</string>
+
+    <!-- Vuốt, match, hồ sơ người khác, chặn -->
+    <string name="action_cancel">Hủy</string>
+    <string name="discover_swipe_failed">Chưa lưu được lượt vuốt: %1$s</string>
+    <string name="user_profile_message">Nhắn tin</string>
+    <string name="user_profile_interests">Sở thích</string>
+    <string name="user_profile_username">@%1$s</string>
+    <string name="user_profile_no_bio">Người này chưa viết giới thiệu.</string>
+    <string name="user_profile_not_found">Không tìm thấy người này. Có thể họ đã xóa tài khoản.</string>
+    <string name="user_profile_unmatch">Hủy ghép đôi</string>
+    <string name="user_profile_unmatch_title">Hủy ghép đôi với %1$s?</string>
+    <string name="user_profile_unmatch_message">Hai bạn sẽ biến khỏi danh sách ghép đôi của nhau và không gặp lại nhau ở Khám phá. Tin nhắn cũ vẫn còn nhưng không nhắn tiếp được, trừ khi là bạn bè.</string>
+    <string name="user_profile_unmatched">Đã hủy ghép đôi với %1$s</string>
+    <string name="user_profile_block">Chặn người này</string>
+    <string name="user_profile_block_title">Chặn %1$s?</string>
+    <string name="user_profile_block_message">Hai bạn sẽ không thấy nhau ở Khám phá, tìm kiếm, bảng tin và không nhắn tin được. Ghép đôi và kết bạn giữa hai người cũng bị hủy.</string>
+    <string name="user_profile_block_confirm">Chặn</string>
+    <string name="user_profile_blocked">Đã chặn %1$s</string>
+    <string name="block_list_empty">Bạn chưa chặn ai.</string>
+    <string name="block_list_since">Đã chặn %1$s</string>
+    <string name="friend_action_send">Kết bạn</string>
+    <string name="friend_action_cancel">Đã gửi lời mời · Hủy</string>
+    <string name="friend_action_accept">Chấp nhận lời mời</string>
+    <string name="friend_action_remove">Xóa bạn</string>
+    <string name="friend_remove_title">Xóa %1$s khỏi bạn bè?</string>
+    <string name="friend_remove_message">Hai bạn sẽ không nhắn tin được nữa, trừ khi đang ghép đôi.</string>
 </resources>
