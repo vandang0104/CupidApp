@@ -15,6 +15,7 @@ import com.example.cupid.R;
 import com.example.cupid.data.api.ApiClient;
 import com.example.cupid.data.local.TokenManager;
 import com.example.cupid.data.model.LogoutRequest;
+import com.example.cupid.push.PushTokens;
 import com.example.cupid.databinding.FragmentSettingsBinding;
 import com.example.cupid.ui.common.Session;
 import com.example.cupid.ui.common.SystemBars;
@@ -56,20 +57,25 @@ public class SettingsFragment extends Fragment {
 
     private void logout() {
         Context context = requireContext();
-        String refreshToken = TokenManager.getInstance(context).getRefreshToken();
-        // Rời máy ngay cả khi mất mạng; gọi API chỉ để thu hồi refresh token trên server.
+        TokenManager tokens = TokenManager.getInstance(context);
+        String accessToken = tokens.getAuthToken();
+        String refreshToken = tokens.getRefreshToken();
+        // Rời máy ngay cả khi mất mạng; gọi API chỉ để gỡ máy khỏi push rồi thu hồi refresh token.
         Session.clear(context);
-        if (refreshToken != null) {
-            ApiClient.getApiService(context).logout(new LogoutRequest(refreshToken)).enqueue(new Callback<Void>() {
-                @Override
-                public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
-                }
+        Context app = context.getApplicationContext();
+        PushTokens.unregister(app, accessToken, () -> {
+            if (refreshToken != null) {
+                ApiClient.getApiService(app).logout(new LogoutRequest(refreshToken)).enqueue(new Callback<Void>() {
+                    @Override
+                    public void onResponse(@NonNull Call<Void> call, @NonNull Response<Void> response) {
+                    }
 
-                @Override
-                public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
-                }
-            });
-        }
+                    @Override
+                    public void onFailure(@NonNull Call<Void> call, @NonNull Throwable t) {
+                    }
+                });
+            }
+        });
         NavHostFragment.findNavController(this).navigate(R.id.action_settings_to_login);
     }
 

@@ -25,8 +25,16 @@ import com.google.android.material.imageview.ShapeableImageView;
 /** 7.2 Bình luận — Màn hình chi tiết bài viết và danh sách bình luận. */
 public class CommentsFragment extends Fragment {
 
+    static final String ARG_POST_ID = "post_id";
+
     private FragmentCommentsBinding binding;
     private int commentCount = 3;
+
+    public static Bundle args(@NonNull String postId) {
+        Bundle args = new Bundle();
+        args.putString(ARG_POST_ID, postId);
+        return args;
+    }
 
     @Nullable
     @Override

@@ -1,5 +1,6 @@
 package com.example.cupid;
 
+import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -7,10 +8,21 @@ import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.example.cupid.push.CupidMessagingService;
+import com.example.cupid.push.PushRoute;
+import com.example.cupid.ui.common.RouteNavigator;
 import com.example.cupid.ui.common.Session;
+import com.example.cupid.ui.home.HomeFragment;
+
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -21,6 +33,7 @@ public class MainActivity extends AppCompatActivity {
         SystemBarStyle lightBars = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT);
         EdgeToEdge.enable(this, lightBars, lightBars);
         setContentView(R.layout.activity_main);
+        CupidMessagingService.createChannel(this);
 
         NavHostFragment host =
                 (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host);
@@ -34,6 +47,56 @@ public class MainActivity extends AppCompatActivity {
                 setRequestedOrientation(isPortraitOnly(destination.getId())
                         ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                         : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED));
+        if (savedInstanceState == null) {
+            // Mở app bằng cách bấm push: màn chờ chuyển vào Home rồi Home mở đúng màn.
+            RouteNavigator.setPending(routeOf(getIntent()));
+        }
+    }
+
+    /** Bấm push khi app đang chạy. */
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        PushRoute route = routeOf(intent);
+        if (route.getTarget() == PushRoute.Target.NONE) {
+            return;
+        }
+        RouteNavigator.setPending(route);
+        NavHostFragment host =
+                (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host);
+        if (host == null) {
+            return;
+        }
+        Fragment current = host.getChildFragmentManager().getPrimaryNavigationFragment();
+        if (current instanceof HomeFragment && current.isResumed()) {
+            PushRoute now = RouteNavigator.takePending();
+            if (now != null) {
+                RouteNavigator.open(current, now);
+            }
+            return;
+        }
+        NavController nav = host.getNavController();
+        try {
+            nav.getBackStackEntry(R.id.homeFragment);
+            nav.popBackStack(R.id.homeFragment, false); // Home resume lại và mở màn của push.
+        } catch (IllegalArgumentException notLoggedIn) {
+            // Chưa vào Home (đang đăng nhập): giữ lại, vào Home sẽ mở.
+        }
+    }
+
+    @NonNull
+    private static PushRoute routeOf(@Nullable Intent intent) {
+        if (intent == null || intent.getExtras() == null) {
+            return PushRoute.NONE;
+        }
+        Map<String, String> data = new HashMap<>();
+        for (String key : PushRoute.DATA_KEYS) {
+            String value = intent.getExtras().getString(key);
+            if (value != null) {
+                data.put(key, value);
+            }
+        }
+        return PushRoute.of(data);
     }
 
     /** The five home tabs and the video call stay upright; every other screen can rotate. */

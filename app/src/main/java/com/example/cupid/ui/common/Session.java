@@ -33,6 +33,7 @@ public final class Session {
     public static void clear(@NonNull Context context) {
         TokenManager.getInstance(context).clear();
         clearLocalData();
+        RouteNavigator.clearPending();
     }
 
     /** Refresh token không còn dùng được. Chạy trên thread của OkHttp. */

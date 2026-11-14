@@ -386,6 +386,8 @@
     <string name="notifications_tab_unread_none">Chưa đọc</string>
     <string name="notifications_mark_all">Đánh dấu tất cả đã đọc</string>
     <string name="notifications_today">Hôm nay</string>
+    <string name="push_channel_name">Tin nhắn và thông báo</string>
+    <string name="push_channel_description">Tin nhắn mới, ghép đôi, lời mời kết bạn và tương tác bài viết</string>
     <string name="notifications_end">Bạn đã xem hết thông báo gần đây.</string>
     <string name="notifications_empty">Bạn đã đọc hết thông báo.</string>
     <string name="notification_1">Bạn và Thảo Linh đã ghép đôi! Gửi một lời chào nhé.</string>
