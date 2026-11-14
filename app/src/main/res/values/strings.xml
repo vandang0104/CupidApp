@@ -151,7 +151,6 @@
     <string name="profile_account">Tài khoản và cài đặt</string>
     <string name="profile_photo">Ảnh hồ sơ %1$d</string>
     <string name="sample_my_name">Minh Anh</string>
-    <string name="sample_my_city">TP. Hồ Chí Minh</string>
     <string name="sample_my_about">Thích cà phê sáng, những chuyến đi ngắn và một playlist hay. Tìm người cùng mình khám phá Sài Gòn.</string>
 
     <!-- 10.1 Chỉnh sửa hồ sơ -->
@@ -329,31 +328,40 @@
     <string name="friends_tab_find">Tìm bạn</string>
     <string name="friends_tab_friends">Bạn bè · %1$d</string>
     <string name="friends_tab_requests">Lời mời · %1$d</string>
-    <string name="friends_action_respond">Phản hồi</string>
-    <string name="friends_action_add">Kết bạn</string>
-    <string name="friends_action_friend">Bạn bè</string>
 
     <!-- 6. Tìm và kết bạn -->
     <string name="friends_find_title">Tìm và kết bạn</string>
     <string name="friends_find_subtitle">Thêm bạn mới, thêm câu chuyện vui</string>
-    <string name="friends_search_by_name">Tìm theo tên</string>
-    <string name="friends_search_name_hint">Tìm tên hoặc tên hiển thị…</string>
-    <string name="friends_suggest_title">Có thể bạn muốn kết nối</string>
-    <string name="friends_suggest_count">%1$d người dùng tại %2$s</string>
+    <string name="friends_search_by_name">Tìm theo tên hoặc UID</string>
+    <string name="friends_search_name_hint">Tên, tên tài khoản hoặc UID…</string>
 
     <!-- 6.1 Bạn bè -->
     <string name="friends_title">Bạn bè</string>
     <string name="friends_subtitle">Những kết nối nhỏ, niềm vui lớn</string>
     <string name="friends_requests_title">Lời mời kết bạn</string>
-    <string name="friends_request_name">Ngọc Hạ, 24</string>
-    <string name="friends_request_meta">TP. Hồ Chí Minh · 10 phút trước</string>
-    <string name="friends_request_note">Cùng thích cà phê và đọc sách với bạn.</string>
     <string name="friends_accept">Chấp nhận</string>
     <string name="friends_decline">Từ chối</string>
     <string name="friends_list_title">Bạn bè của bạn</string>
     <string name="friends_search_list_hint">Tìm trong danh sách bạn bè</string>
     <string name="friends_find_more">Tìm thêm bạn mới</string>
     <string name="friends_open_chat">Nhắn tin với %1$s</string>
+    <string name="friends_meta">%1$s · %2$s</string>
+    <string name="friends_since">bạn bè từ %1$s</string>
+    <string name="friends_empty">Bạn chưa có bạn bè nào. Tìm thêm bạn mới nhé!</string>
+    <string name="friends_search_empty">Không có bạn bè nào trùng tên này</string>
+    <string name="friends_requests_empty">Chưa có lời mời kết bạn nào.</string>
+    <string name="friends_request_common">Cùng thích %1$s với bạn.</string>
+    <string name="friends_outgoing_title">Lời mời đã gửi</string>
+    <string name="friends_outgoing_meta">Đã gửi %1$s</string>
+    <string name="friends_cancel_request">Hủy lời mời</string>
+    <string name="friends_accepted">Bạn và %1$s đã là bạn bè</string>
+    <string name="friends_declined">Đã từ chối lời mời</string>
+    <string name="friends_cancelled">Đã hủy lời mời</string>
+    <string name="friends_find_results">Kết quả tìm kiếm</string>
+    <string name="friends_find_prompt">Gõ tên, tên tài khoản hoặc UID để tìm bạn. Không cần gõ dấu.</string>
+    <string name="friends_find_no_result">Không tìm thấy ai với “%1$s”.</string>
+    <string name="friends_find_count">%1$d người dùng</string>
+    <string name="friends_find_count_more">%1$d người dùng đầu tiên, gõ cụ thể hơn để thu hẹp</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
 

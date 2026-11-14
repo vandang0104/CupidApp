@@ -64,163 +64,133 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
 
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="@string/friends_requests_title"
-                android:textAppearance="@style/TextAppearance.Cupid.CardTitle"
-                android:textSize="20sp" />
-
-            <!-- Thẻ lời mời kết bạn -->
+            <!-- Tab Lời mời: lời mời gửi đến tôi và lời mời tôi đã gửi -->
             <LinearLayout
-                android:id="@+id/request_card"
+                android:id="@+id/requests_panel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="16dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.imageview.ShapeableImageView
-                        android:id="@+id/request_avatar"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/img_profile_sample"
-                        app:shapeAppearance="@style/ShapeAppearance.Cupid.Avatar" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="14dp"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/inter_semibold"
-                            android:text="@string/friends_request_name"
-                            android:textColor="@color/cupid_text_dark"
-                            android:textSize="17sp" />
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/friends_request_meta"
-                            android:textAppearance="@style/TextAppearance.Cupid.Body" />
-                    </LinearLayout>
-                </LinearLayout>
+                android:visibility="gone">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:text="@string/friends_request_note"
+                    android:layout_marginTop="20dp"
+                    android:text="@string/friends_requests_title"
+                    android:textAppearance="@style/TextAppearance.Cupid.CardTitle"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:id="@+id/requests_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/friends_requests_empty"
                     android:textAppearance="@style/TextAppearance.Cupid.Body"
-                    android:textSize="14sp" />
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/requests_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <TextView
+                    android:id="@+id/outgoing_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="@string/friends_outgoing_title"
+                    android:textAppearance="@style/TextAppearance.Cupid.CardTitle"
+                    android:textSize="20sp"
+                    android:visibility="gone" />
+
+                <LinearLayout
+                    android:id="@+id/outgoing_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
+            <!-- Tab Bạn bè -->
+            <LinearLayout
+                android:id="@+id/friends_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="@string/friends_list_title"
+                    android:textAppearance="@style/TextAppearance.Cupid.CardTitle"
+                    android:textSize="20sp" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_search_field"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp">
+
+                    <EditText
+                        android:id="@+id/search"
+                        android:layout_width="0dp"
+                        android:layout_height="match_parent"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:fontFamily="@font/inter_regular"
+                        android:hint="@string/friends_search_list_hint"
+                        android:imeOptions="actionSearch"
+                        android:inputType="text"
+                        android:maxLines="1"
+                        android:textColor="@color/cupid_text_dark"
+                        android:textColorHint="@color/cupid_text_muted"
+                        android:textSize="15sp" />
+
+                    <ImageView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_search" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/friends_empty"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
-                    android:orientation="horizontal">
+                    android:text="@string/friends_empty"
+                    android:textAppearance="@style/TextAppearance.Cupid.Body"
+                    android:visibility="gone" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/accept"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:maxLines="1"
-                        android:minHeight="48dp"
-                        android:paddingHorizontal="8dp"
-                        android:text="@string/friends_accept"
-                        android:textSize="16sp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/decline"
-                        style="@style/Widget.Cupid.Button.Outlined"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_weight="1"
-                        android:maxLines="1"
-                        android:minHeight="48dp"
-                        android:paddingHorizontal="8dp"
-                        android:text="@string/friends_decline" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/friends_list_title"
-                android:textAppearance="@style/TextAppearance.Cupid.CardTitle"
-                android:textSize="20sp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="52dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/bg_search_field"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="16dp"
-                android:paddingEnd="16dp">
-
-                <EditText
-                    android:id="@+id/search"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:background="@null"
-                    android:fontFamily="@font/inter_regular"
-                    android:hint="@string/friends_search_list_hint"
-                    android:imeOptions="actionSearch"
-                    android:inputType="text"
-                    android:maxLines="1"
-                    android:textColor="@color/cupid_text_dark"
-                    android:textColorHint="@color/cupid_text_muted"
-                    android:textSize="15sp" />
-
-                <ImageView
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:id="@+id/friend_list"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_search" />
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="8dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/find_more"
+                    style="@style/Widget.Cupid.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="@string/friends_find_more"
+                    app:icon="@drawable/ic_user_plus"
+                    app:iconGravity="textEnd"
+                    app:iconPadding="10dp"
+                    app:iconSize="20dp"
+                    app:iconTint="@null" />
             </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/friend_list"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:background="@drawable/bg_card"
-                android:orientation="vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="8dp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/find_more"
-                style="@style/Widget.Cupid.Button.Outlined"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:text="@string/friends_find_more"
-                app:icon="@drawable/ic_user_plus"
-                app:iconGravity="textEnd"
-                app:iconPadding="10dp"
-                app:iconSize="20dp"
-                app:iconTint="@null" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

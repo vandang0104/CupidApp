@@ -30,6 +30,12 @@ public class OtherUserProfile extends UserCard {
     public String getFriendStatus() { return friendStatus == null ? FRIEND_NONE : friendStatus; }
     public String getFriendshipId() { return friendshipId; }
 
+    /** Cập nhật tại chỗ sau khi bấm nút kết bạn. */
+    public void setFriendship(String friendStatus, String friendshipId) {
+        this.friendStatus = friendStatus;
+        this.friendshipId = friendshipId;
+    }
+
     /** Luật chat: đang match hoặc là bạn bè. */
     public boolean canChat() {
         return matchId != null || FRIEND_FRIENDS.equals(getFriendStatus());
