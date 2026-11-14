@@ -23,6 +23,15 @@ public class TimeFormatTest {
         assertEquals("", TimeFormat.ago(null, NOW, VN));
     }
 
+    /** Ghép giữa câu: "Hoạt động vừa xong", "kết bạn hôm qua". */
+    @Test
+    public void agoInSentence() {
+        assertEquals("vừa xong", TimeFormat.agoInSentence("2026-11-16T02:59:30.000Z", NOW, VN));
+        assertEquals("hôm qua", TimeFormat.agoInSentence("2026-11-15T01:00:00.000Z", NOW, VN));
+        assertEquals("5 phút trước", TimeFormat.agoInSentence("2026-11-16T02:55:00.000Z", NOW, VN));
+        assertEquals("", TimeFormat.agoInSentence(null, NOW, VN));
+    }
+
     @Test
     public void clock() {
         assertEquals("09:41", TimeFormat.clock("2026-11-16T02:41:00.000Z", NOW, VN));

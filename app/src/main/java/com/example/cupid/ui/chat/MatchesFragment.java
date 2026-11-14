@@ -166,7 +166,7 @@ public class MatchesFragment extends Fragment implements RealtimeClient.Listener
             row.name.setText(user.getAge() == null ? user.getDisplayName()
                     : getString(R.string.profile_name_age, user.getDisplayName(), user.getAge()));
             int common = user.getCommonInterestNames().size();
-            String when = TimeFormat.ago(match.getCreatedAt());
+            String when = TimeFormat.agoInSentence(match.getCreatedAt());
             row.subtitle.setText(common > 0 ? getString(R.string.matches_new_meta_common, when, common)
                     : getString(R.string.matches_new_meta, when));
             row.action.setText(R.string.user_profile_message);

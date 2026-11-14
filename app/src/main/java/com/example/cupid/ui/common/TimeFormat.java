@@ -60,6 +60,16 @@ public final class TimeFormat {
         return ago(iso, System.currentTimeMillis(), TimeZone.getDefault());
     }
 
+    /** Như {@link #ago} nhưng viết thường chữ đầu để đặt giữa câu: "Hoạt động vừa xong". */
+    public static String agoInSentence(@Nullable String iso, long nowMillis, TimeZone zone) {
+        String text = ago(iso, nowMillis, zone);
+        return text.isEmpty() ? text : text.substring(0, 1).toLowerCase(new Locale("vi")) + text.substring(1);
+    }
+
+    public static String agoInSentence(@Nullable String iso) {
+        return agoInSentence(iso, System.currentTimeMillis(), TimeZone.getDefault());
+    }
+
     /** Giờ trong ngày cho tin nhắn ("09:41"); khác ngày thì kèm ngày ("12/11 09:41"). */
     public static String clock(@Nullable String iso, long nowMillis, TimeZone zone) {
         Date date = parse(iso);

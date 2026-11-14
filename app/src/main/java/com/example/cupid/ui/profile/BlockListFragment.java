@@ -80,7 +80,7 @@ public class BlockListFragment extends Fragment {
             Images.load(row.avatar, user.getMainPhotoUrl());
             row.name.setText(user.getAge() == null ? user.getDisplayName()
                     : getString(R.string.profile_name_age, user.getDisplayName(), user.getAge()));
-            row.subtitle.setText(getString(R.string.block_list_since, TimeFormat.ago(item.getCreatedAt())));
+            row.subtitle.setText(getString(R.string.block_list_since, TimeFormat.agoInSentence(item.getCreatedAt())));
             row.action.setText(R.string.block_list_unblock);
             row.action.setOnClickListener(v -> unblock(item, row));
             binding.blockedListContainer.addView(row.getRoot());

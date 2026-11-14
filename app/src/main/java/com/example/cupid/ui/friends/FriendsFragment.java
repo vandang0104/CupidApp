@@ -204,7 +204,7 @@ public class FriendsFragment extends Fragment {
             Images.load(row.avatar, user.getMainPhotoUrl());
             row.name.setText(nameAge(user));
             String city = user.getCityName();
-            String since = getString(R.string.friends_since, TimeFormat.ago(friend.getSince()));
+            String since = getString(R.string.friends_since, TimeFormat.agoInSentence(friend.getSince()));
             row.status.setText(city == null ? since : getString(R.string.friends_meta, city, since));
             row.chat.setContentDescription(getString(R.string.friends_open_chat, user.getDisplayName()));
             row.chat.setOnClickListener(v -> ChatNavigator.openWith(this, user.getId()));
@@ -246,7 +246,7 @@ public class FriendsFragment extends Fragment {
                     binding.outgoingList, false);
             Images.load(row.avatar, user.getMainPhotoUrl());
             row.name.setText(nameAge(user));
-            row.subtitle.setText(getString(R.string.friends_outgoing_meta, TimeFormat.ago(request.getCreatedAt())));
+            row.subtitle.setText(getString(R.string.friends_outgoing_meta, TimeFormat.agoInSentence(request.getCreatedAt())));
             row.action.setText(R.string.friends_cancel_request);
             row.action.setOnClickListener(v -> {
                 row.action.setEnabled(false);

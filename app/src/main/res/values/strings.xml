@@ -371,7 +371,7 @@
     <string name="friends_find_more">Tìm thêm bạn mới</string>
     <string name="friends_open_chat">Nhắn tin với %1$s</string>
     <string name="friends_meta">%1$s · %2$s</string>
-    <string name="friends_since">bạn bè từ %1$s</string>
+    <string name="friends_since">kết bạn %1$s</string>
     <string name="friends_empty">Bạn chưa có bạn bè nào. Tìm thêm bạn mới nhé!</string>
     <string name="friends_search_empty">Không có bạn bè nào trùng tên này</string>
     <string name="friends_requests_empty">Chưa có lời mời kết bạn nào.</string>
