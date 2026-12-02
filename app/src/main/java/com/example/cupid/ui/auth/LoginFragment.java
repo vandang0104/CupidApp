@@ -18,6 +18,7 @@ import com.example.cupid.data.api.ApiError;
 import com.example.cupid.data.model.LoginRequest;
 import com.example.cupid.data.model.LoginResponse;
 import com.example.cupid.databinding.FragmentLoginBinding;
+import com.example.cupid.ui.common.AccountLockedDialog;
 import com.example.cupid.ui.common.Session;
 import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.TextLinks;
@@ -83,6 +84,8 @@ public class LoginFragment extends Fragment {
                 binding.submit.setEnabled(true);
                 if (error.is("INVALID_CREDENTIALS")) {
                     binding.passwordLayout.setError(error.getMessage());
+                } else if (error.is(ApiError.ACCOUNT_LOCKED)) {
+                    AccountLockedDialog.show(requireContext(), error.detailString("reason"));
                 } else {
                     Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
                 }
