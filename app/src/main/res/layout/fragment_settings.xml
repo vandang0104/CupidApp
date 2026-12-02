@@ -205,67 +205,7 @@
                 android:textColor="@color/cupid_rose"
                 android:textSize="18sp" />
 
-            <!-- Card 1: Báo cáo -->
-            <LinearLayout
-                android:id="@+id/opt_report"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_add_photo"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="16dp">
-
-                <RelativeLayout
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:background="@drawable/bg_segment_selected">
-
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_centerInParent="true"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_flag"
-                        app:tint="@color/cupid_rose" />
-                </RelativeLayout>
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/baloo2_bold"
-                        android:text="@string/settings_report"
-                        android:textColor="@color/cupid_rose"
-                        android:textSize="17sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:fontFamily="@font/inter_regular"
-                        android:text="@string/settings_report_desc"
-                        android:textColor="@color/cupid_text_muted"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_right"
-                    app:tint="@color/cupid_rose" />
-            </LinearLayout>
-
-            <!-- Card 2: Danh sách chặn -->
+            <!-- Danh sách chặn -->
             <LinearLayout
                 android:id="@+id/opt_block_list"
                 android:layout_width="match_parent"

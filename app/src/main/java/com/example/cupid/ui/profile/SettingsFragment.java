@@ -48,8 +48,6 @@ public class SettingsFragment extends Fragment {
                 NavHostFragment.findNavController(this).navigate(R.id.action_settings_to_changePassword));
         binding.optNotifications.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_global_notifications));
-        binding.optReport.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.action_settings_to_report));
         binding.optBlockList.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_settings_to_blockList));
         binding.btnLogout.setOnClickListener(v -> logout());

@@ -393,13 +393,6 @@
             app:popEnterAnim="@anim/slide_in_left"
             app:popExitAnim="@anim/slide_out_right" />
         <action
-            android:id="@+id/action_settings_to_report"
-            app:destination="@id/reportFragment"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right" />
-        <action
             android:id="@+id/action_settings_to_blockList"
             app:destination="@id/blockListFragment"
             app:enterAnim="@anim/slide_in_right"
@@ -414,11 +407,6 @@
             app:popUpTo="@id/nav_graph"
             app:popUpToInclusive="true" />
     </fragment>
-
-    <!-- 10.2b Báo cáo -->
-    <fragment
-        android:id="@+id/reportFragment"
-        android:name="com.example.cupid.ui.profile.ReportFragment" />
 
     <!-- 10.2c Danh sách chặn -->
     <fragment
