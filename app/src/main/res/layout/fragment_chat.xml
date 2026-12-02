@@ -199,14 +199,6 @@
                 android:textColor="@color/cupid_text_dark"
                 android:textColorHint="@color/cupid_text_hint"
                 android:textSize="14sp" />
-
-            <ImageView
-                android:id="@+id/emoji_btn"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
-                android:contentDescription="Biểu tượng cảm xúc"
-                android:src="@drawable/ic_smile"
-                app:tint="@color/cupid_rose" />
         </LinearLayout>
 
         <ImageView
