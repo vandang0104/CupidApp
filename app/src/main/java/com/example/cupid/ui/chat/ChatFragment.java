@@ -152,8 +152,6 @@ public class ChatFragment extends Fragment implements RealtimeClient.Listener {
 
         binding.back.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         binding.headerInfo.setOnClickListener(v -> openProfile());
-        binding.videoCallBtn.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.action_chat_to_videoCall));
         binding.sendMsgBtn.setOnClickListener(v -> sendText());
         binding.chatInput.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEND) {

@@ -115,8 +115,8 @@ public class MainActivity extends AppCompatActivity {
         return PushRoute.of(data);
     }
 
-    /** The five home tabs and the video call stay upright; every other screen can rotate. */
+    /** The five home tabs stay upright; every other screen can rotate. */
     private static boolean isPortraitOnly(int destinationId) {
-        return destinationId == R.id.homeFragment || destinationId == R.id.videoCallFragment;
+        return destinationId == R.id.homeFragment;
     }
 }

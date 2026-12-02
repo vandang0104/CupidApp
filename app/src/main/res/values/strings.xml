@@ -303,11 +303,6 @@
     <string name="matches_chat_mine">Bạn: %1$s</string>
     <string name="matches_chat_locked_meta">%1$s · Đã khóa</string>
     <string name="matches_chat_locked">Đã khóa</string>
-    <string name="video_call_status">Đang gọi video · 02:34</string>
-    <string name="video_call_security_note">Bạn đang kết nối với %1$s</string>
-    <string name="video_call_mute_mic">Tắt mic</string>
-    <string name="video_call_mute_cam">Tắt camera</string>
-    <string name="video_call_end">Kết thúc</string>
 
     <!-- 10.2 Cài đặt & An toàn -->
     <string name="settings_title">Cài đặt</string>

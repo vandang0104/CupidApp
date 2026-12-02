@@ -372,20 +372,7 @@
     <!-- 8.1 Trò chuyện chi tiết -->
     <fragment
         android:id="@+id/chatFragment"
-        android:name="com.example.cupid.ui.chat.ChatFragment">
-        <action
-            android:id="@+id/action_chat_to_videoCall"
-            app:destination="@id/videoCallFragment"
-            app:enterAnim="@anim/fade_in"
-            app:exitAnim="@anim/fade_out"
-            app:popEnterAnim="@anim/fade_in"
-            app:popExitAnim="@anim/fade_out" />
-    </fragment>
-
-    <!-- 8.2 Cuộc gọi Video -->
-    <fragment
-        android:id="@+id/videoCallFragment"
-        android:name="com.example.cupid.ui.chat.VideoCallFragment" />
+        android:name="com.example.cupid.ui.chat.ChatFragment" />
 
     <!-- 10.2 Cài đặt -->
     <fragment
