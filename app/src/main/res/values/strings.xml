@@ -18,7 +18,6 @@
     <string name="error_password_case_digit">Mật khẩu cần có chữ hoa và chữ số</string>
     <string name="error_password_mismatch">Mật khẩu xác nhận không khớp</string>
     <string name="error_name_required">Vui lòng nhập họ và tên</string>
-    <string name="feature_coming_soon">Tính năng đang được hoàn thiện</string>
 
     <!-- 0. Start -->
     <string name="splash_tagline">Không bỏ lại ai cô đơn</string>
