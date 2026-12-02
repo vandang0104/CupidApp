@@ -72,6 +72,20 @@ public final class PushTokens {
                 });
     }
 
+    /**
+     * Tài khoản bị khóa: không gọi được DELETE /me/devices nữa, nên hủy luôn FCM token trong máy để server
+     * không đẩy push của tài khoản đó tới máy này. Lần đăng nhập sau {@link #register} lấy token mới.
+     */
+    public static void forget(@NonNull Context context) {
+        Context app = context.getApplicationContext();
+        prefs(app).edit().remove(KEY_TOKEN).apply();
+        try {
+            FirebaseMessaging.getInstance().deleteToken();
+        } catch (IllegalStateException noFirebase) {
+            // Không có Google Play services thì cũng không có token để hủy.
+        }
+    }
+
     private static void send(Context app, String token) {
         save(app, token);
         ApiClient.getApiService(app).registerDevice(new DeviceRequest(token)).enqueue(new Callback<Void>() {

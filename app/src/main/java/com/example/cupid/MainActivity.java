@@ -13,11 +13,13 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.NavController;
+import androidx.navigation.NavDestination;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.data.realtime.RealtimeClient;
 import com.example.cupid.push.CupidMessagingService;
 import com.example.cupid.push.PushRoute;
+import com.example.cupid.ui.common.AccountLockedDialog;
 import com.example.cupid.ui.common.RouteNavigator;
 import com.example.cupid.ui.common.Session;
 import com.example.cupid.ui.home.HomeFragment;
@@ -38,10 +40,20 @@ public class MainActivity extends AppCompatActivity {
 
         NavHostFragment host =
                 (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host);
-        Session.expiredEvents().observe(this, event -> {
-            if (Session.consumeExpired()) {
+        Session.endedEvents().observe(this, event -> {
+            Session.End end = Session.consumeEnd();
+            if (end == null) {
+                return;
+            }
+            if (end.locked) {
+                AccountLockedDialog.show(this, end.reason);
+            } else {
                 Toast.makeText(this, R.string.session_expired, Toast.LENGTH_LONG).show();
-                host.getNavController().navigate(R.id.action_global_login);
+            }
+            NavController nav = host.getNavController();
+            NavDestination current = nav.getCurrentDestination();
+            if (current == null || current.getId() != R.id.loginFragment) {
+                nav.navigate(R.id.action_global_login);
             }
         });
         host.getNavController().addOnDestinationChangedListener((controller, destination, arguments) ->

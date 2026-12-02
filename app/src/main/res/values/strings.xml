@@ -358,6 +358,9 @@
     <!-- Kết nối API -->
     <string name="action_retry">Thử lại</string>
     <string name="session_expired">Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại</string>
+    <string name="account_locked_title">Tài khoản của bạn đã bị khóa</string>
+    <string name="account_locked_message">Bạn không thể tiếp tục sử dụng Cupid bằng tài khoản này.</string>
+    <string name="account_locked_reason">Lý do: %1$s</string>
     <string name="interests_reselect">Có sở thích không còn trong danh sách, vui lòng chọn lại</string>
     <string name="filter_saved">Đã lưu bộ lọc</string>
     <string name="discover_location">%1$s · Cách bạn %2$s km</string>

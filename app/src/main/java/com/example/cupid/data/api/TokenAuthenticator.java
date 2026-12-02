@@ -11,25 +11,29 @@ import java.io.IOException;
 
 import okhttp3.Authenticator;
 import okhttp3.Request;
+import okhttp3.ResponseBody;
 import okhttp3.Route;
 
 /**
  * Khi API trả 401 vì access token hết hạn: gọi POST /auth/refresh, lưu cặp token mới rồi gửi lại
  * request. Refresh token cũ bị thu hồi sau mỗi lần đổi, nên luôn phải lưu cái mới. Nếu refresh token
- * cũng không còn dùng được thì kết thúc phiên đăng nhập.
+ * cũng không còn dùng được thì kết thúc phiên đăng nhập; nếu tài khoản bị khóa thì báo {@link AccountLock}.
+ * Mỗi request chỉ refresh tối đa một lần, nên không bao giờ gọi /auth/refresh lặp.
  */
 public final class TokenAuthenticator implements Authenticator {
 
     private final TokenStore tokens;
     private final ApiService refreshService;
     private final Runnable onSessionExpired;
+    private final AccountLock.Handler onAccountLocked;
 
     /** @param refreshService client riêng, không gắn authenticator này để tránh gọi lặp vô hạn. */
     public TokenAuthenticator(@NonNull TokenStore tokens, @NonNull ApiService refreshService,
-                              @NonNull Runnable onSessionExpired) {
+                              @NonNull Runnable onSessionExpired, @NonNull AccountLock.Handler onAccountLocked) {
         this.tokens = tokens;
         this.refreshService = refreshService;
         this.onSessionExpired = onSessionExpired;
+        this.onAccountLocked = onAccountLocked;
     }
 
     @Nullable
@@ -61,10 +65,24 @@ public final class TokenAuthenticator implements Authenticator {
                 tokens.saveTokens(pair.getAccessToken(), pair.getRefreshToken());
                 return withToken(request, pair.getAccessToken());
             }
+            ApiError locked = AccountLock.parse(refreshed.code(), errorBody(refreshed));
+            if (locked != null) {
+                AccountLock.report(tokens, locked.detailString("reason"), onAccountLocked);
+                return null;
+            }
             // Chỉ kết thúc phiên khi server từ chối hẳn; lỗi 5xx thì giữ nguyên để lần sau thử lại.
             if (refreshed.code() == 400 || refreshed.code() == 401) {
                 onSessionExpired.run();
             }
+            return null;
+        }
+    }
+
+    @Nullable
+    private static String errorBody(retrofit2.Response<?> response) {
+        try (ResponseBody body = response.errorBody()) {
+            return body == null ? null : body.string();
+        } catch (IOException unreadable) {
             return null;
         }
     }

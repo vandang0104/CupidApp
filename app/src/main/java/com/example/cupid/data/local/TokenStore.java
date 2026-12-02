@@ -12,4 +12,7 @@ public interface TokenStore {
     String getRefreshToken();
 
     void saveTokens(String accessToken, @Nullable String refreshToken);
+
+    /** Xóa phiên trong máy. */
+    void clear();
 }

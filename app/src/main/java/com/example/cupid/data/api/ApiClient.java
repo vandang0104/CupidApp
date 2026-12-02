@@ -2,6 +2,8 @@ package com.example.cupid.data.api;
 
 import android.content.Context;
 
+import androidx.annotation.NonNull;
+
 import com.example.cupid.BuildConfig;
 import com.example.cupid.data.local.TokenManager;
 import com.example.cupid.ui.common.Session;
@@ -26,15 +28,25 @@ public class ApiClient {
             Context appContext = context.getApplicationContext();
             OkHttpClient baseClient = baseClient();
             ApiService refreshService = createService(baseClient);
+            TokenManager tokens = TokenManager.getInstance(appContext);
+            AccountLock.Handler onLocked = lockHandler(appContext);
             OkHttpClient authClient = baseClient.newBuilder()
                     .addInterceptor(new AuthInterceptor(appContext))
-                    .authenticator(new TokenAuthenticator(TokenManager.getInstance(appContext),
-                            refreshService, () -> Session.expire(appContext)))
+                    .addInterceptor(new AccountLockedInterceptor(tokens, onLocked))
+                    .authenticator(new TokenAuthenticator(tokens, refreshService,
+                            () -> Session.expire(appContext), onLocked))
                     .addInterceptor(loggingInterceptor())
                     .build();
             apiService = createService(authClient);
         }
         return apiService;
+    }
+
+    /** Dùng chung cho REST và socket: tài khoản bị khóa thì kết thúc phiên và về màn đăng nhập. */
+    @NonNull
+    public static AccountLock.Handler lockHandler(@NonNull Context context) {
+        Context appContext = context.getApplicationContext();
+        return reason -> Session.lock(appContext, reason);
     }
 
     private static OkHttpClient baseClient() {

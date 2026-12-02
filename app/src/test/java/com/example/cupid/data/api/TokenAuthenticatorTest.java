@@ -16,6 +16,9 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import okhttp3.OkHttpClient;
@@ -39,6 +42,7 @@ public class TokenAuthenticatorTest {
     private MockWebServer server;
     private FakeTokens tokens;
     private AtomicInteger expiredCount;
+    private List<String> lockedReasons;
     private ApiService api;
 
     @Before
@@ -47,11 +51,14 @@ public class TokenAuthenticatorTest {
         server.start();
         tokens = new FakeTokens("old-access", "old-refresh");
         expiredCount = new AtomicInteger();
+        lockedReasons = new ArrayList<>();
+        AccountLock.reset();
         ApiService refreshService = service(new OkHttpClient());
         OkHttpClient client = new OkHttpClient.Builder()
                 .addInterceptor(chain -> chain.proceed(chain.request().newBuilder()
                         .header("Authorization", "Bearer " + tokens.getAuthToken()).build()))
-                .authenticator(new TokenAuthenticator(tokens, refreshService, expiredCount::incrementAndGet))
+                .authenticator(new TokenAuthenticator(tokens, refreshService, expiredCount::incrementAndGet,
+                        lockedReasons::add))
                 .build();
         api = service(client);
     }
@@ -68,6 +75,23 @@ public class TokenAuthenticatorTest {
     @After
     public void tearDown() throws IOException {
         server.shutdown();
+        AccountLock.reset();
+    }
+
+    @Test
+    public void refreshRejectedAsAccountLocked_endsSessionAsLockedWithoutRetrying() throws Exception {
+        server.enqueue(new MockResponse().setResponseCode(401).setBody(EXPIRED));
+        server.enqueue(new MockResponse().setResponseCode(403).setBody("{\"error\":{\"code\":\"ACCOUNT_LOCKED\","
+                + "\"message\":\"Tài khoản đã bị khóa\",\"details\":{\"reason\":\"Spam\"}}}"));
+
+        Response<PreferencesModel> response = api.getPreferences().execute();
+
+        assertEquals(401, response.code());
+        assertEquals(2, server.getRequestCount()); // gọi /auth/refresh đúng một lần, không gửi lại request
+        assertEquals(Collections.singletonList("Spam"), lockedReasons);
+        assertEquals(0, expiredCount.get());
+        assertNull(tokens.getAuthToken());
+        assertNull(tokens.getRefreshToken());
     }
 
     @Test
@@ -129,7 +153,8 @@ public class TokenAuthenticatorTest {
     @Test
     public void requestWithoutToken_isNotRefreshed() throws Exception {
         OkHttpClient client = new OkHttpClient.Builder()
-                .authenticator(new TokenAuthenticator(tokens, service(new OkHttpClient()), expiredCount::incrementAndGet))
+                .authenticator(new TokenAuthenticator(tokens, service(new OkHttpClient()), expiredCount::incrementAndGet,
+                        lockedReasons::add))
                 .build();
         server.enqueue(new MockResponse().setResponseCode(401)
                 .setBody("{\"error\":{\"code\":\"INVALID_CREDENTIALS\",\"message\":\"Sai\"}}"));
@@ -179,6 +204,12 @@ public class TokenAuthenticatorTest {
                 refresh = refreshToken;
             }
         }
+
+        @Override
+        public void clear() {
+            access = null;
+            refresh = null;
+        }
     }
 
     @Test
@@ -187,7 +218,8 @@ public class TokenAuthenticatorTest {
         OkHttpClient client = new OkHttpClient.Builder()
                 .addInterceptor(chain -> chain.proceed(chain.request().newBuilder()
                         .header("Authorization", "Bearer " + tokens.getAuthToken()).build()))
-                .authenticator(new TokenAuthenticator(tokens, service(new OkHttpClient()), expiredCount::incrementAndGet))
+                .authenticator(new TokenAuthenticator(tokens, service(new OkHttpClient()), expiredCount::incrementAndGet,
+                        lockedReasons::add))
                 .build();
         server.enqueue(new MockResponse().setResponseCode(401).setBody(EXPIRED));
 
