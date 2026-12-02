@@ -11,10 +11,15 @@ public enum ConnectErrorPolicy {
     REFRESH_THEN_RECONNECT,
     /** INVALID_TOKEN / UNAUTHORIZED: phiên hỏng, không thử lại (REST sẽ đưa về màn đăng nhập). */
     STOP,
+    /** ACCOUNT_LOCKED: không thử lại, không refresh; kết thúc phiên và về màn đăng nhập. */
+    LOCKED,
     /** Lỗi mạng: để thư viện tự nối lại. */
     RETRY;
 
     public static ConnectErrorPolicy of(@Nullable String message, boolean alreadyRefreshed) {
+        if ("ACCOUNT_LOCKED".equals(message)) {
+            return LOCKED;
+        }
         if ("TOKEN_EXPIRED".equals(message)) {
             return alreadyRefreshed ? STOP : REFRESH_THEN_RECONNECT;
         }
