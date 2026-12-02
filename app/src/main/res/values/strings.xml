@@ -129,7 +129,6 @@
     <string name="discover_liked">Đã gửi lượt thích tới %1$s</string>
     <string name="discover_empty_title">Bạn đã xem hết hồ sơ quanh đây</string>
     <string name="discover_empty_message">Thử mở rộng bộ lọc để gặp thêm những người mới nhé.</string>
-    <string name="sample_profile_first_name">Thảo Linh</string>
 
     <string name="nav_discover">Khám phá</string>
     <string name="nav_friends">Bạn bè</string>
@@ -146,8 +145,6 @@
     <string name="profile_likes">Những điều mình thích</string>
     <string name="profile_account">Tài khoản và cài đặt</string>
     <string name="profile_photo">Ảnh hồ sơ %1$d</string>
-    <string name="sample_my_name">Minh Anh</string>
-    <string name="sample_my_about">Thích cà phê sáng, những chuyến đi ngắn và một playlist hay. Tìm người cùng mình khám phá Sài Gòn.</string>
 
     <!-- 10.1 Chỉnh sửa hồ sơ -->
     <string name="edit_photos">Ảnh của bạn</string>
@@ -357,8 +354,6 @@
     <string name="friends_find_no_result">Không tìm thấy ai với “%1$s”.</string>
     <string name="friends_find_count">%1$d người dùng</string>
     <string name="friends_find_count_more">%1$d người dùng đầu tiên, gõ cụ thể hơn để thu hẹp</string>
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
 
     <!-- Kết nối API -->
     <string name="action_retry">Thử lại</string>
