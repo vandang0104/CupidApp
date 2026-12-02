@@ -51,8 +51,6 @@ public class LoginFragment extends Fragment {
         binding.submit.setOnClickListener(v -> submit());
         binding.forgotPassword.setOnClickListener(v -> NavHostFragment.findNavController(this)
                 .navigate(R.id.action_login_to_forgotPassword));
-        binding.facebook.setOnClickListener(v ->
-                Snackbar.make(v, R.string.login_facebook_soon, Snackbar.LENGTH_SHORT).show());
         TextLinks.bind(binding.registerLink, R.string.login_no_account, R.string.login_register_now,
                 () -> NavHostFragment.findNavController(this).navigate(R.id.action_login_to_registerEmail));
     }

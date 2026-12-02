@@ -31,9 +31,6 @@
     <string name="label_password">Mật khẩu</string>
     <string name="login_forgot">Quên mật khẩu?</string>
     <string name="login_submit">Đăng nhập</string>
-    <string name="login_or">Hoặc</string>
-    <string name="login_facebook">Đăng nhập với Facebook</string>
-    <string name="login_facebook_soon">Đăng nhập với Facebook sẽ sớm ra mắt</string>
     <string name="login_no_account">"Chưa có tài khoản? "</string>
     <string name="login_register_now">Đăng ký ngay!</string>
 
