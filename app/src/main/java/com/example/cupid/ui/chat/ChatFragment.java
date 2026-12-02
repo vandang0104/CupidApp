@@ -152,8 +152,6 @@ public class ChatFragment extends Fragment implements RealtimeClient.Listener {
 
         binding.back.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         binding.headerInfo.setOnClickListener(v -> openProfile());
-        binding.videoCallBtn.setOnClickListener(v ->
-                NavHostFragment.findNavController(this).navigate(R.id.action_chat_to_videoCall));
         binding.sendMsgBtn.setOnClickListener(v -> sendText());
         binding.chatInput.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEND) {
@@ -179,8 +177,6 @@ public class ChatFragment extends Fragment implements RealtimeClient.Listener {
         binding.attachPhotoBtn.setOnClickListener(v -> pickPhoto.launch(new PickVisualMediaRequest.Builder()
                 .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                 .build()));
-        binding.emojiBtn.setOnClickListener(v ->
-                Snackbar.make(binding.getRoot(), R.string.feature_coming_soon, Snackbar.LENGTH_SHORT).show());
         binding.chatScroll.setOnScrollChangeListener((androidx.core.widget.NestedScrollView.OnScrollChangeListener)
                 (v, x, y, oldX, oldY) -> {
                     if (y == 0 && hasMore && !loadingOlder) {

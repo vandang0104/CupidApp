@@ -100,14 +100,6 @@ public class CreatePostFragment extends Fragment {
             }
         });
 
-        // Không có API bản nháp và quyền xem bài: giữ như thiết kế.
-        binding.draftBtn.setOnClickListener(v -> {
-            Toast.makeText(requireContext(), R.string.post_draft_toast, Toast.LENGTH_SHORT).show();
-            NavHostFragment.findNavController(this).popBackStack();
-        });
-        binding.privacySelector.setOnClickListener(v ->
-                Snackbar.make(binding.getRoot(), R.string.feature_coming_soon, Snackbar.LENGTH_SHORT).show());
-
         binding.addPhotoCard.setOnClickListener(v -> {
             if (photos.size() >= MAX_PHOTOS) {
                 Snackbar.make(binding.getRoot(), R.string.post_photos_full, Snackbar.LENGTH_SHORT).show();

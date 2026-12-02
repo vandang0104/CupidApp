@@ -236,7 +236,6 @@ public class DiscoverFragment extends Fragment {
         NavHostFragment.findNavController(this).navigate(R.id.action_home_to_filter);
     }
 
-    /** Thích/Bỏ qua chưa có API, nên màn Ghép đôi vẫn là dữ liệu mẫu. */
     /** Bấm vào thẻ: mở hồ sơ đầy đủ của người đó. */
     private void openMatch() {
         if (current < cards.size()) {

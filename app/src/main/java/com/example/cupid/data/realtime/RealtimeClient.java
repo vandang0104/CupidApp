@@ -7,6 +7,7 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.example.cupid.data.api.AccountLock;
 import com.example.cupid.data.api.ApiClient;
 import com.example.cupid.data.local.TokenManager;
 import com.example.cupid.data.model.Message;
@@ -56,6 +57,8 @@ public final class RealtimeClient {
     private static final Set<Listener> listeners = new CopyOnWriteArraySet<>();
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static final Gson gson = new Gson();
+    /** Lý do thư viện báo khi chính server ngắt (ví dụ admin vừa khóa tài khoản). */
+    private static final String SERVER_DISCONNECT = "io server disconnect";
 
     @Nullable
     private static Socket socket;
@@ -98,6 +101,11 @@ public final class RealtimeClient {
             connectedBefore = true;
         });
         created.on(Socket.EVENT_CONNECT_ERROR, args -> onConnectError(args.length > 0 ? args[0] : null));
+        created.on(Socket.EVENT_DISCONNECT, args -> {
+            if (args.length > 0 && SERVER_DISCONNECT.equals(args[0])) {
+                onServerDisconnect();
+            }
+        });
         created.on("message:new", args -> {
             Message message = parse(args, Message.class);
             if (message != null) {
@@ -176,9 +184,50 @@ public final class RealtimeClient {
             case STOP:
                 disconnect();
                 break;
+            case LOCKED:
+                disconnect();
+                Context context = appContext;
+                if (context != null) {
+                    AccountLock.report(TokenManager.getInstance(context), lockReason(error),
+                            ApiClient.lockHandler(context));
+                }
+                break;
             case RETRY:
                 break;
         }
+    }
+
+    /** connect_error của server: {@code {message, data: {code, message, details: {reason}}}}. */
+    @Nullable
+    private static String lockReason(@Nullable Object error) {
+        if (!(error instanceof JSONObject)) {
+            return null;
+        }
+        JSONObject data = ((JSONObject) error).optJSONObject("data");
+        JSONObject details = data == null ? null : data.optJSONObject("details");
+        String reason = details == null ? null : details.optString("reason", "").trim();
+        return reason == null || reason.isEmpty() ? null : reason;
+    }
+
+    /**
+     * Server tự ngắt socket thì thư viện không nối lại. Gọi thử một API: nếu tài khoản vừa bị khóa,
+     * {@link com.example.cupid.data.api.AccountLockedInterceptor} nhận 403 và kết thúc phiên.
+     */
+    private static void onServerDisconnect() {
+        Context context = appContext;
+        if (context == null || TokenManager.getInstance(context).getAuthToken() == null) {
+            return;
+        }
+        ApiClient.getApiService(context).getMyProfile().enqueue(new Callback<UserProfileResponse>() {
+            @Override
+            public void onResponse(@NonNull Call<UserProfileResponse> call,
+                                   @NonNull Response<UserProfileResponse> response) {
+            }
+
+            @Override
+            public void onFailure(@NonNull Call<UserProfileResponse> call, @NonNull Throwable t) {
+            }
+        });
     }
 
     /**

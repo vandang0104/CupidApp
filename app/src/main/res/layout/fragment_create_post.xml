@@ -34,14 +34,6 @@
             android:text="@string/post_create_title"
             android:textAppearance="@style/TextAppearance.Cupid.Headline"
             android:textSize="26sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/draft_btn"
-            style="@style/Widget.Cupid.Button.Outlined.Compact"
-            android:layout_width="wrap_content"
-            android:layout_height="38dp"
-            android:text="@string/post_draft_button"
-            android:textColor="@color/cupid_rose" />
     </LinearLayout>
 
     <!-- Scrollable Body -->
@@ -98,45 +90,6 @@
                         android:textColor="@color/cupid_text_muted"
                         android:textSize="13sp" />
                 </LinearLayout>
-            </LinearLayout>
-
-            <!-- Privacy Selector Dropdown Pill -->
-            <LinearLayout
-                android:id="@+id/privacy_selector"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_segment_track"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="6dp">
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_globe"
-                    app:tint="@color/cupid_rose" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:fontFamily="@font/inter_medium"
-                    android:text="@string/post_privacy_everyone"
-                    android:textColor="@color/cupid_rose"
-                    android:textSize="14sp" />
-
-                <ImageView
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:layout_marginStart="6dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_down"
-                    app:tint="@color/cupid_rose" />
             </LinearLayout>
 
             <!-- Post Content Input Box -->

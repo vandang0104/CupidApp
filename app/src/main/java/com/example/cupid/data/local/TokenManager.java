@@ -63,6 +63,7 @@ public class TokenManager implements TokenStore {
         return prefs.getBoolean(KEY_IS_LOGGED_IN, false) && getAuthToken() != null;
     }
 
+    @Override
     public void clear() {
         prefs.edit().clear().apply();
     }

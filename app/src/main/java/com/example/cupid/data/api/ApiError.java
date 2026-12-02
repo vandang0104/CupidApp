@@ -23,6 +23,8 @@ public final class ApiError {
     public static final String UNKNOWN = "UNKNOWN";
     public static final String VALIDATION_ERROR = "VALIDATION_ERROR";
     public static final String PROFILE_INCOMPLETE = "PROFILE_INCOMPLETE";
+    /** Admin đã khóa tài khoản (403). Xử lý chung ở {@link AccountLock}. */
+    public static final String ACCOUNT_LOCKED = "ACCOUNT_LOCKED";
 
     private static final String NETWORK_MESSAGE =
             "Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.";
@@ -118,6 +120,19 @@ public final class ApiError {
             JsonElement value = details.getAsJsonObject().get(key);
             if (value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()) {
                 return value.getAsInt();
+            }
+        }
+        return null;
+    }
+
+    /** Một chuỗi trong details, ví dụ {@code reason} của ACCOUNT_LOCKED. Rỗng coi như không có. */
+    @Nullable
+    public String detailString(@NonNull String key) {
+        if (details != null && details.isJsonObject()) {
+            JsonElement value = details.getAsJsonObject().get(key);
+            if (value != null && value.isJsonPrimitive()) {
+                String text = value.getAsString().trim();
+                return text.isEmpty() ? null : text;
             }
         }
         return null;

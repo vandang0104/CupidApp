@@ -257,29 +257,7 @@
     <!-- 9. Thông báo -->
     <fragment
         android:id="@+id/notificationsFragment"
-        android:name="com.example.cupid.ui.notifications.NotificationsFragment">
-        <action
-            android:id="@+id/action_notifications_to_chat"
-            app:destination="@id/chatFragment"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right" />
-        <action
-            android:id="@+id/action_notifications_to_findFriends"
-            app:destination="@id/findFriendsFragment"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right" />
-        <action
-            android:id="@+id/action_notifications_to_comments"
-            app:destination="@id/commentsFragment"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right" />
-    </fragment>
+        android:name="com.example.cupid.ui.notifications.NotificationsFragment" />
 
     <!-- Bỏ qua / Hoàn tất ở bất kỳ bước nào đều vào Khám phá -->
     <action
@@ -330,13 +308,6 @@
             app:popEnterAnim="@anim/slide_in_left"
             app:popExitAnim="@anim/slide_out_right" />
         <action
-            android:id="@+id/action_home_to_chat"
-            app:destination="@id/chatFragment"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right" />
-        <action
             android:id="@+id/action_home_to_settings"
             app:destination="@id/settingsFragment"
             app:enterAnim="@anim/slide_in_right"
@@ -372,20 +343,7 @@
     <!-- 8.1 Trò chuyện chi tiết -->
     <fragment
         android:id="@+id/chatFragment"
-        android:name="com.example.cupid.ui.chat.ChatFragment">
-        <action
-            android:id="@+id/action_chat_to_videoCall"
-            app:destination="@id/videoCallFragment"
-            app:enterAnim="@anim/fade_in"
-            app:exitAnim="@anim/fade_out"
-            app:popEnterAnim="@anim/fade_in"
-            app:popExitAnim="@anim/fade_out" />
-    </fragment>
-
-    <!-- 8.2 Cuộc gọi Video -->
-    <fragment
-        android:id="@+id/videoCallFragment"
-        android:name="com.example.cupid.ui.chat.VideoCallFragment" />
+        android:name="com.example.cupid.ui.chat.ChatFragment" />
 
     <!-- 10.2 Cài đặt -->
     <fragment
@@ -406,13 +364,6 @@
             app:popEnterAnim="@anim/slide_in_left"
             app:popExitAnim="@anim/slide_out_right" />
         <action
-            android:id="@+id/action_settings_to_report"
-            app:destination="@id/reportFragment"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right" />
-        <action
             android:id="@+id/action_settings_to_blockList"
             app:destination="@id/blockListFragment"
             app:enterAnim="@anim/slide_in_right"
@@ -427,11 +378,6 @@
             app:popUpTo="@id/nav_graph"
             app:popUpToInclusive="true" />
     </fragment>
-
-    <!-- 10.2b Báo cáo -->
-    <fragment
-        android:id="@+id/reportFragment"
-        android:name="com.example.cupid.ui.profile.ReportFragment" />
 
     <!-- 10.2c Danh sách chặn -->
     <fragment
@@ -455,19 +401,7 @@
     <!-- 5.2 Ghép đôi -->
     <fragment
         android:id="@+id/matchFragment"
-        android:name="com.example.cupid.ui.match.MatchFragment">
-        <action
-            android:id="@+id/action_match_to_chat"
-            app:destination="@id/chatFragment"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right" />
-    </fragment>
-    <!-- 6.1 Bạn bè -->
-    <fragment
-        android:id="@+id/friendsFragment"
-        android:name="com.example.cupid.ui.friends.FriendsFragment" />
+        android:name="com.example.cupid.ui.match.MatchFragment" />
     <!-- 6. Tìm và kết bạn -->
     <fragment
         android:id="@+id/findFriendsFragment"

@@ -11,6 +11,7 @@ import retrofit2.Response;
 /**
  * Callback Retrofit cho Fragment: tách kết quả thành công / lỗi đã đọc sẵn thành {@link ApiError},
  * và bỏ qua kết quả khi màn hình đã đóng, tránh crash do truy cập view hoặc context đã mất.
+ * Tài khoản bị khóa thì {@link AccountLock} xử lý chung, màn hình không nhận lỗi đó.
  */
 public abstract class ApiCallback<T> implements Callback<T> {
 
@@ -27,7 +28,7 @@ public abstract class ApiCallback<T> implements Callback<T> {
 
     @Override
     public final void onResponse(@NonNull Call<T> call, @NonNull Response<T> response) {
-        if (!isScreenAlive()) {
+        if (!isScreenAlive() || AccountLock.ignoresResultOf(call.request().url().encodedPath())) {
             return;
         }
         if (response.isSuccessful()) {
@@ -39,7 +40,8 @@ public abstract class ApiCallback<T> implements Callback<T> {
 
     @Override
     public final void onFailure(@NonNull Call<T> call, @NonNull Throwable t) {
-        if (!call.isCanceled() && isScreenAlive()) {
+        if (!call.isCanceled() && isScreenAlive()
+                && !AccountLock.ignoresResultOf(call.request().url().encodedPath())) {
             onError(ApiError.network());
         }
     }

@@ -20,10 +20,27 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Khóa ký bản release nằm ngoài repo: đường dẫn và mật khẩu đặt trong ~/.gradle/gradle.properties.
+    // Máy không có các khóa này vẫn build được, chỉ là APK release chưa ký.
+    val releaseStoreFile = providers.gradleProperty("CUPID_RELEASE_STORE_FILE").orNull
+    signingConfigs {
+        if (releaseStoreFile != null) {
+            create("release") {
+                storeFile = file(releaseStoreFile)
+                storePassword = providers.gradleProperty("CUPID_RELEASE_STORE_PASSWORD").get()
+                keyAlias = providers.gradleProperty("CUPID_RELEASE_KEY_ALIAS").get()
+                keyPassword = providers.gradleProperty("CUPID_RELEASE_KEY_PASSWORD").get()
+            }
+        }
+    }
+
     buildTypes {
         release {
             optimization {
                 enable = false
+            }
+            if (releaseStoreFile != null) {
+                signingConfig = signingConfigs.getByName("release")
             }
         }
     }
