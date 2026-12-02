@@ -250,8 +250,6 @@
 
     <!-- 7.1 Đăng bài -->
     <string name="post_create_title">Đăng bài</string>
-    <string name="post_draft_button">Bản nháp</string>
-    <string name="post_privacy_everyone">Mọi người</string>
     <string name="post_input_hint">Viết suy nghĩ của bạn...</string>
     <string name="post_char_count">%1$d / 1.000 ký tự</string>
     <string name="post_add_photo_title">Thêm ảnh vào bài viết</string>
@@ -261,7 +259,6 @@
     <string name="post_submit">Đăng bài</string>
     <string name="post_footer_note">Chia sẻ với mọi người trên Cupid.</string>
     <string name="post_success_toast">Bài viết đã được đăng!</string>
-    <string name="post_draft_toast">Đã lưu bản nháp</string>
     <string name="post_submitting">Đang đăng…</string>
     <string name="post_photos_full">Mỗi bài tối đa 4 ảnh</string>
     <string name="post_photo_remove">Ảnh %1$d, bấm để bỏ</string>
