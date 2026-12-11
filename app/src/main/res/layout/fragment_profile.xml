@@ -106,6 +106,64 @@
                 android:textSize="14sp"
                 app:drawableStartCompat="@drawable/ic_map_pin_selected" />
 
+            <!-- Tên tài khoản và UID: bạn bè gõ / dán vào màn Tìm bạn để tìm mình -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/username"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_regular"
+                        android:textColor="@color/cupid_rose"
+                        android:textIsSelectable="true"
+                        android:textSize="14sp" />
+
+                    <ImageButton
+                        android:id="@+id/copy_username"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/profile_copy_username"
+                        android:src="@drawable/ic_copy" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/uid"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_regular"
+                        android:textColor="@color/cupid_text_muted"
+                        android:textIsSelectable="true"
+                        android:textSize="13sp" />
+
+                    <ImageButton
+                        android:id="@+id/copy_uid"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/profile_copy_uid"
+                        android:src="@drawable/ic_copy" />
+                </LinearLayout>
+            </LinearLayout>
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/edit"
                 style="@style/Widget.Cupid.Button.Outlined"

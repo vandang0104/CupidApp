@@ -339,8 +339,8 @@
     <!-- 6. Tìm và kết bạn -->
     <string name="friends_find_title">Tìm và kết bạn</string>
     <string name="friends_find_subtitle">Thêm bạn mới, thêm câu chuyện vui</string>
-    <string name="friends_search_by_name">Tìm theo tên hoặc UID</string>
-    <string name="friends_search_name_hint">Tên, tên tài khoản hoặc UID…</string>
+    <string name="friends_search_by_name">Tìm theo tên hoặc @tên tài khoản</string>
+    <string name="friends_search_name_hint">Tên hoặc @tên tài khoản…</string>
 
     <!-- 6.1 Bạn bè -->
     <string name="friends_title">Bạn bè</string>
@@ -365,7 +365,7 @@
     <string name="friends_declined">Đã từ chối lời mời</string>
     <string name="friends_cancelled">Đã hủy lời mời</string>
     <string name="friends_find_results">Kết quả tìm kiếm</string>
-    <string name="friends_find_prompt">Gõ tên, tên tài khoản hoặc UID để tìm bạn. Không cần gõ dấu.</string>
+    <string name="friends_find_prompt">Gõ tên hoặc @tên tài khoản để tìm bạn, không cần gõ dấu. Có UID của bạn bè thì dán vào cũng được.</string>
     <string name="friends_find_no_result">Không tìm thấy ai với “%1$s”.</string>
     <string name="friends_find_count">%1$d người dùng</string>
     <string name="friends_find_count_more">%1$d người dùng đầu tiên, gõ cụ thể hơn để thu hẹp</string>
@@ -425,6 +425,11 @@
     <string name="user_profile_message">Nhắn tin</string>
     <string name="user_profile_interests">Sở thích</string>
     <string name="user_profile_username">@%1$s</string>
+    <string name="profile_uid">UID: %1$s</string>
+    <string name="profile_copy_username">Sao chép tên tài khoản</string>
+    <string name="profile_copy_uid">Sao chép UID</string>
+    <string name="profile_copied_username">Đã sao chép tên tài khoản</string>
+    <string name="profile_copied_uid">Đã sao chép UID</string>
     <string name="user_profile_no_bio">Người này chưa viết giới thiệu.</string>
     <string name="user_profile_not_found">Không tìm thấy người này. Có thể họ đã xóa tài khoản.</string>
     <string name="user_profile_unmatch">Hủy ghép đôi</string>

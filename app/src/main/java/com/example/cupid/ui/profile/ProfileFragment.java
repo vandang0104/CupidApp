@@ -1,13 +1,19 @@
 package com.example.cupid.ui.profile;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
@@ -86,10 +92,38 @@ public class ProfileFragment extends Fragment {
         });
     }
 
+    /** @tên tài khoản và UID kèm nút sao chép, để gửi cho bạn bè tìm mình ở màn Tìm bạn. */
+    private void renderAccountIds(UserProfileResponse me) {
+        String handle = AccountIds.handle(me.getUsername());
+        binding.username.setText(handle);
+        ((View) binding.username.getParent()).setVisibility(handle == null ? View.GONE : View.VISIBLE);
+        binding.copyUsername.setOnClickListener(v -> copy(handle, R.string.profile_copied_username));
+        String id = me.getId();
+        binding.uid.setText(id == null ? null : getString(R.string.profile_uid, AccountIds.shortUid(id)));
+        ((View) binding.uid.getParent()).setVisibility(id == null ? View.GONE : View.VISIBLE);
+        binding.copyUid.setOnClickListener(v -> copy(id, R.string.profile_copied_uid));
+    }
+
+    private void copy(@Nullable String text, @StringRes int copied) {
+        if (text == null) {
+            return;
+        }
+        ClipboardManager clipboard = (ClipboardManager) requireContext().getSystemService(Context.CLIPBOARD_SERVICE);
+        if (clipboard == null) {
+            return;
+        }
+        clipboard.setPrimaryClip(ClipData.newPlainText(getString(copied), text));
+        // Android 13+ tự hiện ô "Đã sao chép", báo thêm sẽ bị trùng.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            Toast.makeText(requireContext(), copied, Toast.LENGTH_SHORT).show();
+        }
+    }
+
     private void render(UserProfileResponse me) {
         binding.nameAge.setText(me.getAge() == null ? me.getDisplayName()
                 : getString(R.string.profile_name_age, me.getDisplayName(), me.getAge()));
         binding.city.setText(me.getCity() == null ? getString(R.string.profile_no_city) : me.getCity().getName());
+        renderAccountIds(me);
         boolean hasBio = me.getBio() != null && !me.getBio().trim().isEmpty();
         binding.about.setText(hasBio ? me.getBio() : getString(R.string.profile_no_bio));
         renderPhotos(me.getPhotos());
