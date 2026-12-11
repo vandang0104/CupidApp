@@ -1,14 +1,17 @@
 package com.example.cupid.ui.chat;
 
+import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
@@ -17,6 +20,7 @@ import com.example.cupid.data.api.ApiCallback;
 import com.example.cupid.data.api.ApiClient;
 import com.example.cupid.data.api.ApiError;
 import com.example.cupid.data.model.ConversationItem;
+import com.example.cupid.data.model.LikeItem;
 import com.example.cupid.data.model.MatchItem;
 import com.example.cupid.data.model.Message;
 import com.example.cupid.data.model.Page;
@@ -34,19 +38,28 @@ import com.example.cupid.ui.common.Interests;
 import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.TimeFormat;
 import com.example.cupid.ui.user.UserProfileFragment;
+import com.google.android.material.imageview.ShapeableImageView;
+import com.google.android.material.shape.ShapeAppearanceModel;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** 8. Ghép đôi — người vừa ghép đôi chưa nhắn tin (GET /matches) và danh sách chat (GET /conversations). */
+/**
+ * 8. Ghép đôi — người đã thích mình (GET /likes/received), người vừa ghép đôi chưa nhắn tin (GET /matches)
+ * và danh sách chat (GET /conversations).
+ */
 public class MatchesFragment extends Fragment implements RealtimeClient.Listener {
 
     private static final int PAGE_SIZE = 50;
+    /** Mục "Đã thích bạn" chỉ hiện vài ảnh, bấm vào mới xem hết. */
+    private static final int LIKES_PREVIEW = 3;
 
     private FragmentMatchesBinding binding;
     private final List<MatchItem> newMatches = new ArrayList<>();
     private final List<ConversationItem> conversations = new ArrayList<>();
+    private final List<LikeItem> likesPreview = new ArrayList<>();
+    private int likesTotal;
 
     @Nullable
     @Override
@@ -61,6 +74,8 @@ public class MatchesFragment extends Fragment implements RealtimeClient.Listener
         SystemBars.applyPadding(binding.root, true, false);
         binding.notifications.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.action_global_notifications));
+        binding.likesOpen.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.action_global_likesReceived));
         binding.chatSearch.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -119,6 +134,29 @@ public class MatchesFragment extends Fragment implements RealtimeClient.Listener
                     }
                 });
         loadConversations();
+        loadLikes();
+    }
+
+    private void loadLikes() {
+        ApiClient.getApiService(requireContext()).getReceivedLikes(LIKES_PREVIEW, 0)
+                .enqueue(new ApiCallback<Page<LikeItem>>(this) {
+                    @Override
+                    protected void onSuccess(@Nullable Page<LikeItem> page) {
+                        likesPreview.clear();
+                        likesTotal = 0;
+                        if (page != null) {
+                            likesPreview.addAll(page.getItems());
+                            Integer total = page.getTotal();
+                            likesTotal = Math.max(total == null ? 0 : total, likesPreview.size());
+                        }
+                        renderLikes();
+                    }
+
+                    @Override
+                    protected void onError(@NonNull ApiError error) {
+                        // Mục phụ: lỗi thì giữ như cũ, Snackbar của danh sách match/chat đã báo mất mạng.
+                    }
+                });
     }
 
     private void loadConversations() {
@@ -150,8 +188,40 @@ public class MatchesFragment extends Fragment implements RealtimeClient.Listener
     }
 
     private void render() {
+        renderLikes();
         renderMatches();
         renderConversations();
+    }
+
+    private void renderLikes() {
+        binding.likesSection.setVisibility(likesTotal > 0 ? View.VISIBLE : View.GONE);
+        if (likesTotal == 0) {
+            return;
+        }
+        binding.likesTitle.setText(getString(R.string.likes_section_title, likesTotal));
+        binding.likesSummary.setText(getResources().getQuantityString(R.plurals.likes_summary, likesTotal,
+                likesTotal));
+        binding.likesAvatars.removeAllViews();
+        float density = getResources().getDisplayMetrics().density;
+        int size = (int) (40 * density);
+        int stroke = (int) (2 * density);
+        for (int i = 0; i < likesPreview.size() && i < LIKES_PREVIEW; i++) {
+            ShapeableImageView avatar = new ShapeableImageView(requireContext());
+            avatar.setShapeAppearanceModel(ShapeAppearanceModel.builder(requireContext(),
+                    R.style.ShapeAppearance_Cupid_Avatar, 0).build());
+            avatar.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+            avatar.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(requireContext(),
+                    R.color.cupid_surface)));
+            avatar.setStrokeWidth(stroke);
+            avatar.setPadding(stroke / 2, stroke / 2, stroke / 2, stroke / 2);
+            avatar.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
+            if (i > 0) {
+                params.setMarginStart((int) (-12 * density)); // Xếp chồng lên nhau.
+            }
+            binding.likesAvatars.addView(avatar, params);
+            Images.load(avatar, likesPreview.get(i).getUser().getMainPhotoUrl());
+        }
     }
 
     private void renderMatches() {

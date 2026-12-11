@@ -54,6 +54,9 @@ public final class RouteNavigator {
             case MATCHES:
                 openTab(from, nav, R.id.tab_matches);
                 break;
+            case LIKES:
+                nav.navigate(R.id.action_global_likesReceived);
+                break;
             case FRIENDS:
                 openTab(from, nav, R.id.tab_friends);
                 break;

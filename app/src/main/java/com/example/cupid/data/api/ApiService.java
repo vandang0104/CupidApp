@@ -1,6 +1,7 @@
 package com.example.cupid.data.api;
 
 import com.example.cupid.data.model.ChangePasswordRequest;
+import com.example.cupid.data.model.LikeItem;
 import com.example.cupid.data.model.LoginRequest;
 import com.example.cupid.data.model.LoginResponse;
 import com.example.cupid.data.model.LogoutRequest;
@@ -163,6 +164,10 @@ public interface ApiService {
     // ===== Giai đoạn 1: vuốt, match, chặn, hồ sơ người khác =====
     @POST("api/v1/swipes")
     Call<SwipeResponse> swipe(@Body SwipeRequest request);
+
+    /** Người đã Thích mình mà mình chưa vuốt, mới nhất trước; có total. Thích lại / Bỏ qua = POST /swipes. */
+    @GET("api/v1/likes/received")
+    Call<Page<LikeItem>> getReceivedLikes(@Query("limit") int limit, @Query("offset") int offset);
 
     @GET("api/v1/matches")
     Call<Page<MatchItem>> getMatches(@Query("limit") int limit, @Query("offset") int offset);
