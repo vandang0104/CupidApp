@@ -18,8 +18,13 @@ public class UnreadBadgesTest {
     private static final Gson GSON = new Gson();
 
     private static ConversationItem conversation(String userId, int unread) {
+        return conversation(userId, unread, true);
+    }
+
+    static ConversationItem conversation(String userId, int unread, boolean canChat) {
         return GSON.fromJson("{\"id\":\"c-" + userId + "\",\"user\":{\"id\":\"" + userId
-                + "\",\"displayName\":\"x\"},\"unreadCount\":" + unread + "}", ConversationItem.class);
+                + "\",\"displayName\":\"x\"},\"unreadCount\":" + unread + ",\"canChat\":" + canChat + "}",
+                ConversationItem.class);
     }
 
     @Test
@@ -43,5 +48,12 @@ public class UnreadBadgesTest {
         assertEquals(3, UnreadBadges.matches(Arrays.asList(conversation("thu", 1), conversation("huong", 2),
                 conversation("long", 0))));
         assertEquals(0, UnreadBadges.matches(Collections.emptyList()));
+    }
+
+    @Test
+    public void matchesBadgeSkipsConversationsThatCannotChat() {
+        // Đã hủy ghép đôi / bỏ chặn: hội thoại bị ẩn khỏi tab nên tin chưa đọc cũ không được tính.
+        assertEquals(2, UnreadBadges.matches(Arrays.asList(conversation("huong", 2, true),
+                conversation("thu", 4, false))));
     }
 }
