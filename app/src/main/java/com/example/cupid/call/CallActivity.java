@@ -6,6 +6,9 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.View;
@@ -42,6 +45,7 @@ import com.google.gson.Gson;
 import com.zegocloud.uikit.prebuilt.call.ZegoUIKitPrebuiltCallConfig;
 import com.zegocloud.uikit.prebuilt.call.ZegoUIKitPrebuiltCallFragment;
 
+import java.lang.ref.WeakReference;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -77,11 +81,18 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
 
     /** Mở màn gọi xong, trong khoảng này coi như màn đã mở để không mở trùng. */
     private static final long LAUNCH_GRACE_MS = 3000;
+    /** Mở từ push lúc màn hình tắt: giữ màn sáng chừng này để người dùng kịp thấy cuộc gọi. */
+    private static final long WAKE_SCREEN_MS = 10_000;
 
     private enum Stage { PREPARING, OUTGOING, INCOMING, ROOM, DONE }
 
     private static volatile boolean open;
     private static volatile long launchedAt;
+    /** Cuộc gọi màn gọi đang hiện (kể cả lúc mở từ push, chưa hỏi xong server). */
+    @Nullable
+    private static volatile String shownCallId;
+    @Nullable
+    private static WeakReference<CallActivity> current;
 
     private final Gson gson = new Gson();
     private ActivityCallBinding binding;
@@ -164,6 +175,26 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
                 .putExtra(EXTRA_CALL_ID, callId);
     }
 
+    /** Màn gọi đang hiện đúng cuộc gọi này: push cuộc gọi đến của nó không cần hiện nữa. */
+    static boolean isShowing(@NonNull String callId) {
+        return open && callId.equals(shownCallId);
+    }
+
+    /**
+     * Push báo cuộc gọi nhỡ / bị hủy (có thể đến trước sự kiện socket, hoặc khi socket chưa nối): màn gọi
+     * còn đổ chuông cho cuộc gọi đó thì đóng. Đã vào phòng thì không đụng tới.
+     */
+    static void dismissIfRinging(@NonNull String callId) {
+        new Handler(Looper.getMainLooper()).post(() -> {
+            CallActivity screen = current == null ? null : current.get();
+            if (screen != null && !screen.isGone() && callId.equals(shownCallId)
+                    && (screen.stage == Stage.INCOMING || screen.stage == Stage.PREPARING)) {
+                screen.settled = true;
+                screen.closeWith(R.string.call_finished);
+            }
+        });
+    }
+
     /** Đang có màn gọi (hoặc vừa mở một màn gọi): mỗi lúc chỉ một cuộc gọi. */
     static boolean isOpen() {
         return open || SystemClock.elapsedRealtime() - launchedAt < LAUNCH_GRACE_MS;
@@ -204,6 +235,7 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
             return;
         }
         open = true;
+        current = new WeakReference<>(this);
         ringer = new Ringer(this);
         api = ApiClient.getApiService(this);
         RealtimeClient.addListener(this);
@@ -236,6 +268,7 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
                 }
                 break;
             case MODE_FROM_PUSH:
+                wakeScreen();
                 fetchFromPush(intent.getStringExtra(EXTRA_CALL_ID));
                 break;
             default:
@@ -251,6 +284,9 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
         }
         if (open) {
             open = false;
+            IncomingCallNotifier.cancelIncoming(this, shownCallId);
+            shownCallId = null;
+            current = null;
             RealtimeClient.removeListener(this);
             RealtimeClient.releaseCall();
         }
@@ -276,6 +312,21 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
                     | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
+    /**
+     * Một số máy (Samsung Android 10) mở màn gọi từ thông báo toàn màn hình nhưng không tự bật màn hình dù
+     * đã đặt turnScreenOn: đánh thức màn hình một lúc ngắn.
+     */
+    @SuppressWarnings("deprecation") // FULL_WAKE_LOCK / ACQUIRE_CAUSES_WAKEUP: cách duy nhất để bật màn hình.
+    private void wakeScreen() {
+        PowerManager power = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        if (power == null || power.isInteractive()) {
+            return;
+        }
+        power.newWakeLock(PowerManager.FULL_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP
+                        | PowerManager.ON_AFTER_RELEASE, "cupid:incoming_call")
+                .acquire(WAKE_SCREEN_MS);
     }
 
     /** Phiên đăng nhập kết thúc giữa chừng (bị khóa, hết hạn): đóng màn gọi, MainActivity lo phần còn lại. */
@@ -343,6 +394,9 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
 
     private void showCall(@NonNull CallInfo current) {
         call = current;
+        shownCallId = current.getId();
+        // Màn gọi đã hiện: tắt thông báo cuộc gọi đến (và chuông của nó), chuông của màn này thay thế.
+        IncomingCallNotifier.cancelIncoming(this, current.getId());
         video = current.isVideo();
         bindPeer(current.getPeerName(), current.getPeerPhotoUrl());
         if (current.isAccepted()) {
@@ -572,6 +626,7 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
     }
 
     private void fetchFromPush(@Nullable String callId) {
+        shownCallId = callId;
         setStage(Stage.PREPARING);
         binding.acceptGroup.setVisibility(View.GONE);
         if (TokenManager.getInstance(this).getAuthToken() == null) {
