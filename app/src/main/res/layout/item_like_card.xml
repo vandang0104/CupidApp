@@ -28,7 +28,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:orientation="vertical"
-        android:padding="12dp">
+        android:padding="10dp">
 
         <TextView
             android:id="@+id/name_age"
@@ -38,7 +38,7 @@
             android:fontFamily="@font/baloo2_bold"
             android:maxLines="1"
             android:textColor="@android:color/white"
-            android:textSize="17sp" />
+            android:textSize="15sp" />
 
         <TextView
             android:id="@+id/meta"
@@ -46,9 +46,9 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:fontFamily="@font/inter_regular"
-            android:maxLines="1"
+            android:maxLines="2"
             android:textColor="@android:color/white"
-            android:textSize="12sp" />
+            android:textSize="11sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
