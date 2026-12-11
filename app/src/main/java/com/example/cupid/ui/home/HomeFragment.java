@@ -30,6 +30,7 @@ import com.example.cupid.ui.common.RouteNavigator;
 import com.example.cupid.ui.feed.FeedFragment;
 import com.example.cupid.ui.friends.FriendsFragment;
 import com.example.cupid.ui.profile.ProfileFragment;
+import com.google.android.material.badge.BadgeDrawable;
 
 /** Main shell with the bottom navigation: "Khám phá" and "Hồ sơ" are built, the rest are placeholders. */
 public class HomeFragment extends Fragment {
@@ -145,6 +146,23 @@ public class HomeFragment extends Fragment {
             transaction.show(target);
         }
         transaction.commit();
+    }
+
+    public void updateFriendsBadge(int count) {
+        if (binding == null) {
+            return;
+        }
+        if (count > 0) {
+            BadgeDrawable badge = binding.bottomNav.getOrCreateBadge(R.id.tab_friends);
+            badge.setVisible(true);
+            badge.setNumber(count);
+        } else {
+            BadgeDrawable badge = binding.bottomNav.getBadge(R.id.tab_friends);
+            if (badge != null) {
+                badge.setVisible(false);
+                badge.clearNumber();
+            }
+        }
     }
 
     private static Fragment createTab(int tabId) {

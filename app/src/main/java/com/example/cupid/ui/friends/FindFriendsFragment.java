@@ -117,18 +117,23 @@ public class FindFriendsFragment extends Fragment {
         String q = query();
         if (q.isEmpty()) {
             // Server trả 400 với q rỗng: không gọi, chỉ xóa kết quả.
+            binding.loading.setVisibility(View.GONE);
             results.clear();
             searched = false;
             hasMore = false;
             render();
             return;
         }
+        binding.loading.setVisibility(View.VISIBLE);
         Call<Page<OtherUserProfile>> call = ApiClient.getApiService(requireContext()).searchUsers(q, PAGE_SIZE, 0);
         inFlight = call;
         call.enqueue(new ApiCallback<Page<OtherUserProfile>>(this) {
             @Override
             protected void onSuccess(@Nullable Page<OtherUserProfile> page) {
                 inFlight = null;
+                if (binding != null) {
+                    binding.loading.setVisibility(View.GONE);
+                }
                 if (!q.equals(query())) {
                     return; // Kết quả của từ khóa cũ.
                 }
@@ -144,6 +149,9 @@ public class FindFriendsFragment extends Fragment {
             @Override
             protected void onError(@NonNull ApiError error) {
                 inFlight = null;
+                if (binding != null) {
+                    binding.loading.setVisibility(View.GONE);
+                }
                 if (!call.isCanceled()) {
                     Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
                 }

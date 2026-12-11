@@ -129,6 +129,10 @@
     <string name="discover_liked">Đã gửi lượt thích tới %1$s</string>
     <string name="discover_empty_title">Bạn đã xem hết hồ sơ quanh đây</string>
     <string name="discover_empty_message">Thử mở rộng bộ lọc để gặp thêm những người mới nhé.</string>
+    <string name="discover_empty_swiped_title">Bạn đã xem hết hồ sơ quanh đây</string>
+    <string name="discover_empty_swiped_message">Thử mở rộng bộ lọc để gặp thêm những người mới nhé.</string>
+    <string name="discover_empty_filtered_title">Chưa có ai phù hợp với mong muốn của bạn</string>
+    <string name="discover_empty_filtered_message">Thử mở rộng bộ lọc để tìm thêm người khác nhé.</string>
 
     <string name="nav_discover">Khám phá</string>
     <string name="nav_friends">Bạn bè</string>

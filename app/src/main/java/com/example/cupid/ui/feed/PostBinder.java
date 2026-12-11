@@ -107,13 +107,11 @@ public final class PostBinder {
         row.likeIcon.setImageResource(mine != null ? R.drawable.ic_heart : R.drawable.ic_heart_outline);
         int count = post.getReactionCount();
         if (count == 0) {
-            row.likeCount.setText(R.string.feed_react);
+            row.likeCount.setText("");
+            row.likeCount.setVisibility(View.GONE);
         } else {
-            StringBuilder emojis = new StringBuilder();
-            for (String type : PostLogic.topReactions(post.getReactions(), 3)) {
-                emojis.append(Reactions.emoji(type));
-            }
-            row.likeCount.setText(context.getString(R.string.feed_reaction_summary, emojis, count));
+            row.likeCount.setText(String.valueOf(count));
+            row.likeCount.setVisibility(View.VISIBLE);
         }
         row.likeBtn.setContentDescription(mine != null
                 ? context.getString(R.string.feed_reacted_desc, Reactions.emoji(mine))

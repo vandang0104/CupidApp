@@ -1,6 +1,8 @@
 package com.example.cupid.ui.feed;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -42,6 +44,7 @@ public class FeedFragment extends Fragment implements PostBinder.Listener {
     private static final int PAGE_SIZE = 10;
     /** Còn cách cuối danh sách chừng này thì tải trang sau. */
     private static final int LOAD_MORE_THRESHOLD_DP = 600;
+    private static final long POLL_INTERVAL_MS = 4000;
 
     private FragmentFeedBinding binding;
     private boolean isForYouSelected = true;
@@ -53,6 +56,16 @@ public class FeedFragment extends Fragment implements PostBinder.Listener {
     private boolean hasMore;
     private boolean loading;
     private boolean loaded;
+    private final Handler pollHandler = new Handler(Looper.getMainLooper());
+    private final Runnable pollRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (binding != null && !loading && isResumed()) {
+                loadSilent();
+            }
+            pollHandler.postDelayed(this, POLL_INTERVAL_MS);
+        }
+    };
 
     @Nullable
     @Override
@@ -117,6 +130,35 @@ public class FeedFragment extends Fragment implements PostBinder.Listener {
     public void onResume() {
         super.onResume();
         renderPrompt();
+        loadFirst();
+        pollHandler.postDelayed(pollRunnable, POLL_INTERVAL_MS);
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        pollHandler.removeCallbacks(pollRunnable);
+    }
+
+    private void loadSilent() {
+        ApiClient.getApiService(requireContext()).getFeed(PAGE_SIZE, null)
+                .enqueue(new ApiCallback<Page<Post>>(this) {
+                    @Override
+                    protected void onSuccess(@Nullable Page<Post> page) {
+                        if (page != null && binding != null) {
+                            posts.clear();
+                            PostLogic.appendPage(posts, page.getItems());
+                            nextCursor = page.getNextCursor();
+                            hasMore = page.isHasMore() && nextCursor != null;
+                            render();
+                        }
+                    }
+
+                    @Override
+                    protected void onError(@NonNull ApiError error) {
+                        // Bỏ qua lỗi ngầm
+                    }
+                });
     }
 
     /** Các tab chỉ ẩn/hiện chứ không chạy lại onResume: mở lại tab thì làm mới từ đầu. */

@@ -19,11 +19,15 @@ import com.example.cupid.R;
 import com.example.cupid.data.api.ApiCallback;
 import com.example.cupid.data.api.ApiClient;
 import com.example.cupid.data.api.ApiError;
+import com.example.cupid.data.model.ConversationItem;
 import com.example.cupid.data.model.FriendItem;
 import com.example.cupid.data.model.FriendRequestItem;
 import com.example.cupid.data.model.FriendshipItem;
+import com.example.cupid.data.model.Message;
 import com.example.cupid.data.model.Page;
 import com.example.cupid.data.model.UserCard;
+import com.example.cupid.data.realtime.RealtimeClient;
+import com.example.cupid.ui.home.HomeFragment;
 import com.example.cupid.databinding.FragmentFriendsBinding;
 import com.example.cupid.databinding.ItemFriendBinding;
 import com.example.cupid.databinding.ItemFriendRequestBinding;
@@ -37,10 +41,12 @@ import com.example.cupid.ui.user.UserProfileFragment;
 import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** 6.1 Bạn bè — GET /friends, lời mời đến và đã gửi (GET /friends/requests), chấp nhận / từ chối / hủy. */
-public class FriendsFragment extends Fragment {
+public class FriendsFragment extends Fragment implements RealtimeClient.Listener {
 
     private static final String STATE_REQUESTS_TAB = "requests_tab";
     private static final int PAGE_SIZE = 50;
@@ -49,6 +55,7 @@ public class FriendsFragment extends Fragment {
     private final List<FriendItem> friends = new ArrayList<>();
     private final List<FriendRequestItem> incoming = new ArrayList<>();
     private final List<FriendRequestItem> outgoing = new ArrayList<>();
+    private final Map<String, Integer> unreadMap = new HashMap<>();
     private boolean requestsTab;
 
     @Override
@@ -90,6 +97,7 @@ public class FriendsFragment extends Fragment {
             public void afterTextChanged(Editable s) {
             }
         });
+        RealtimeClient.addListener(this);
         render();
     }
 
@@ -115,6 +123,8 @@ public class FriendsFragment extends Fragment {
         render();
     }
 
+    private int unreadMessagesCount = 0;
+
     private void load() {
         ApiClient.getApiService(requireContext()).getFriends(PAGE_SIZE, 0)
                 .enqueue(new ApiCallback<Page<FriendItem>>(this) {
@@ -134,6 +144,29 @@ public class FriendsFragment extends Fragment {
                 });
         loadRequests("incoming", incoming);
         loadRequests("outgoing", outgoing);
+
+        ApiClient.getApiService(requireContext()).getConversations(50, 0)
+                .enqueue(new ApiCallback<Page<ConversationItem>>(this) {
+                    @Override
+                    protected void onSuccess(@Nullable Page<ConversationItem> page) {
+                        unreadMessagesCount = 0;
+                        unreadMap.clear();
+                        if (page != null) {
+                            for (ConversationItem conv : page.getItems()) {
+                                unreadMessagesCount += conv.getUnreadCount();
+                                if (conv.getUser() != null) {
+                                    unreadMap.put(conv.getUser().getId(), conv.getUnreadCount());
+                                }
+                            }
+                        }
+                        updateBadge();
+                        renderFriends();
+                    }
+
+                    @Override
+                    protected void onError(@NonNull ApiError error) {
+                    }
+                });
     }
 
     private void loadRequests(String direction, List<FriendRequestItem> target) {
@@ -146,6 +179,9 @@ public class FriendsFragment extends Fragment {
                             target.addAll(page.getItems());
                         }
                         render();
+                        if ("incoming".equals(direction)) {
+                            updateBadge();
+                        }
                     }
 
                     @Override
@@ -153,6 +189,14 @@ public class FriendsFragment extends Fragment {
                         // Lỗi đã báo ở danh sách bạn bè (cùng lúc, cùng nguyên nhân).
                     }
                 });
+    }
+
+    private void updateBadge() {
+        int total = incoming.size() + unreadMessagesCount;
+        Fragment parent = getParentFragment();
+        if (parent instanceof HomeFragment) {
+            ((HomeFragment) parent).updateFriendsBadge(total);
+        }
     }
 
     private void showError(ApiError error) {
@@ -206,6 +250,12 @@ public class FriendsFragment extends Fragment {
             String city = user.getCityName();
             String since = getString(R.string.friends_since, TimeFormat.agoInSentence(friend.getSince()));
             row.status.setText(city == null ? since : getString(R.string.friends_meta, city, since));
+            
+            Integer unreadObj = unreadMap.get(user.getId());
+            int unread = unreadObj != null ? unreadObj : 0;
+            row.unreadBadge.setVisibility(unread > 0 ? View.VISIBLE : View.GONE);
+            row.unreadBadge.setText(unread > 99 ? "99+" : String.valueOf(unread));
+
             row.chat.setContentDescription(getString(R.string.friends_open_chat, user.getDisplayName()));
             row.chat.setOnClickListener(v -> ChatNavigator.openWith(this, user.getId()));
             row.getRoot().setOnClickListener(v -> openProfile(user.getId()));
@@ -334,8 +384,19 @@ public class FriendsFragment extends Fragment {
     }
 
     @Override
+    public void onMessage(@NonNull Message message) {
+        if (binding != null) {
+            load();
+            Snackbar.make(binding.getRoot(), "Có tin nhắn mới!", Snackbar.LENGTH_SHORT)
+                    .setAnchorView(requireActivity().findViewById(R.id.bottom_nav))
+                    .show();
+        }
+    }
+
+    @Override
     public void onDestroyView() {
         super.onDestroyView();
+        RealtimeClient.removeListener(this);
         binding = null;
     }
 }

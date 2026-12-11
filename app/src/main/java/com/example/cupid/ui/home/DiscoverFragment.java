@@ -342,9 +342,13 @@ public class DiscoverFragment extends Fragment {
             binding.emptyTitle.setText(R.string.discover_incomplete_title);
             binding.emptyMessage.setText(errorMessage);
             binding.emptyAction.setText(R.string.discover_incomplete_action);
+        } else if (cards.isEmpty()) {
+            binding.emptyTitle.setText(R.string.discover_empty_filtered_title);
+            binding.emptyMessage.setText(R.string.discover_empty_filtered_message);
+            binding.emptyAction.setText(R.string.discover_open_filter);
         } else {
-            binding.emptyTitle.setText(R.string.discover_empty_title);
-            binding.emptyMessage.setText(R.string.discover_empty_message);
+            binding.emptyTitle.setText(R.string.discover_empty_swiped_title);
+            binding.emptyMessage.setText(R.string.discover_empty_swiped_message);
             binding.emptyAction.setText(R.string.discover_open_filter);
         }
         binding.emptyState.setAlpha(0f);
