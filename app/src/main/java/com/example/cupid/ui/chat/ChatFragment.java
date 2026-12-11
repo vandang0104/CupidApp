@@ -23,9 +23,11 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.cupid.R;
+import com.example.cupid.call.CallActivity;
 import com.example.cupid.data.api.ApiCallback;
 import com.example.cupid.data.api.ApiClient;
 import com.example.cupid.data.api.ApiError;
+import com.example.cupid.data.model.CallInfo;
 import com.example.cupid.data.model.ChatImage;
 import com.example.cupid.data.model.ConversationItem;
 import com.example.cupid.data.model.Message;
@@ -152,6 +154,8 @@ public class ChatFragment extends Fragment implements RealtimeClient.Listener {
 
         binding.back.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         binding.headerInfo.setOnClickListener(v -> openProfile());
+        binding.voiceCall.setOnClickListener(v -> startCall(CallInfo.TYPE_AUDIO));
+        binding.videoCall.setOnClickListener(v -> startCall(CallInfo.TYPE_VIDEO));
         binding.sendMsgBtn.setOnClickListener(v -> sendText());
         binding.chatInput.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEND) {
@@ -248,6 +252,19 @@ public class ChatFragment extends Fragment implements RealtimeClient.Listener {
         binding.sendMsgBtn.setAlpha(canChat ? 1f : 0.4f);
         binding.attachPhotoBtn.setAlpha(canChat ? 1f : 0.4f);
         binding.chatLocked.setVisibility(canChat ? View.GONE : View.VISIBLE);
+        // Luật được gọi giống luật chat; server vẫn kiểm tra lại (CHAT_NOT_ALLOWED).
+        boolean canCall = canChat && requireArguments().getString(ARG_USER_ID) != null;
+        binding.voiceCall.setVisibility(canCall ? View.VISIBLE : View.GONE);
+        binding.videoCall.setVisibility(canCall ? View.VISIBLE : View.GONE);
+    }
+
+    private void startCall(@NonNull String type) {
+        Bundle args = requireArguments();
+        String userId = args.getString(ARG_USER_ID);
+        if (userId != null) {
+            CallActivity.startCall(requireContext(), userId, args.getString(ARG_NAME),
+                    args.getString(ARG_PHOTO_URL), type);
+        }
     }
 
     private void lockInput() {
