@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Màn gọi: lúc đổ chuông hiện ringing_panel; khi hai bên đã vào phòng thì room chứa giao diện gọi của ZEGOCLOUD. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/call_background">
+
+    <FrameLayout
+        android:id="@+id/room"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:id="@+id/ringing_panel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fitsSystemWindows="true"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="32dp"
+        android:paddingTop="72dp"
+        android:paddingBottom="56dp">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/avatar"
+            android:layout_width="128dp"
+            android:layout_height="128dp"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:src="@drawable/ic_user_round"
+            app:shapeAppearance="@style/ShapeAppearance.Cupid.Avatar"
+            app:strokeColor="@color/cupid_pink"
+            app:strokeWidth="2dp" />
+
+        <TextView
+            android:id="@+id/name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:fontFamily="@font/baloo2_bold"
+            android:gravity="center"
+            android:textColor="@color/white"
+            android:textSize="28sp"
+            tools:text="Thảo Linh" />
+
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:fontFamily="@font/inter_regular"
+            android:gravity="center"
+            android:text="@string/call_connecting"
+            android:textColor="@color/cupid_pink"
+            android:textSize="15sp" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/decline_group"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/decline"
+                    style="@style/Widget.Cupid.CallButton"
+                    android:contentDescription="@string/call_decline"
+                    app:backgroundTint="@color/call_decline"
+                    app:icon="@drawable/ic_phone_off" />
+
+                <TextView
+                    android:id="@+id/decline_label"
+                    style="@style/TextAppearance.Cupid.CallLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/call_decline" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/accept_group"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/accept"
+                    style="@style/Widget.Cupid.CallButton"
+                    android:contentDescription="@string/call_accept"
+                    app:backgroundTint="@color/cupid_online"
+                    app:icon="@drawable/ic_phone" />
+
+                <TextView
+                    style="@style/TextAppearance.Cupid.CallLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/call_accept" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

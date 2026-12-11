@@ -22,6 +22,8 @@ import com.example.cupid.data.model.CityModel;
 import com.example.cupid.data.model.InterestModel;
 import com.example.cupid.data.model.DiscoverResponse;
 import com.example.cupid.data.model.BlockItem;
+import com.example.cupid.data.model.CallResponse;
+import com.example.cupid.data.model.CreateCallRequest;
 import com.example.cupid.data.model.ChatImage;
 import com.example.cupid.data.model.Comment;
 import com.example.cupid.data.model.CommentRequest;
@@ -268,4 +270,24 @@ public interface ApiService {
 
     @DELETE("api/v1/posts/{postId}/reaction")
     Call<ReactionSummary> removeReaction(@Path("postId") String postId);
+
+    // Cuộc gọi (android-video-call.md): mời, nghe, từ chối, hủy, kết thúc đi qua REST; bên kia nhận qua socket.
+    @POST("api/v1/calls")
+    Call<CallResponse> createCall(@Body CreateCallRequest request);
+
+    @POST("api/v1/calls/{callId}/accept")
+    Call<CallResponse> acceptCall(@Path("callId") String callId);
+
+    @POST("api/v1/calls/{callId}/reject")
+    Call<CallResponse> rejectCall(@Path("callId") String callId);
+
+    @POST("api/v1/calls/{callId}/cancel")
+    Call<CallResponse> cancelCall(@Path("callId") String callId);
+
+    @POST("api/v1/calls/{callId}/end")
+    Call<CallResponse> endCall(@Path("callId") String callId);
+
+    /** Cuộc gọi chưa kết thúc của mình; {@code call} null nếu không có. */
+    @GET("api/v1/calls/current")
+    Call<CallResponse> getCurrentCall();
 }

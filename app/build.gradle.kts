@@ -12,7 +12,8 @@ android {
 
     defaultConfig {
         applicationId = "com.example.cupid"
-        minSdk = 24
+        // 26: thư viện gọi video ZEGOCLOUD UIKit (từ 3.8.2) yêu cầu Android 8.0 trở lên.
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -42,6 +43,16 @@ android {
             if (releaseStoreFile != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
+            // Thư viện native của ZEGO rất nặng: bỏ x86 32-bit (giữ x86_64 cho máy ảo).
+            ndk {
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            }
+        }
+    }
+    // Nén thư viện native trong APK cho file nhẹ hơn (khi cài máy sẽ giải nén ra).
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
         }
     }
     compileOptions {
@@ -81,5 +92,15 @@ dependencies {
     }
     //Tải ảnh từ URL
     implementation("com.github.bumptech.glide:glide:4.16.0")
+    // Gọi video: giao diện gọi dựng sẵn của ZEGOCLOUD, vào phòng bằng token do backend cấp.
+    // Chỉ dùng phần phòng gọi; báo cuộc gọi đi qua REST + Socket.IO của backend, không dùng ZIM/Call Invitation.
+    implementation("com.github.ZEGOCLOUD:zego_uikit_prebuilt_call_android:3.9.11")
+    // Thư viện trên khai báo phụ thuộc kiểu "từ bản X trở lên"; ghim cứng để lần build nào cũng ra cùng một bộ.
+    constraints {
+        implementation("com.github.ZEGOCLOUD:zego_uikit_android") { version { strictly("3.6.5") } }
+        implementation("com.github.ZEGOCLOUD:zego_uikit_signaling_plugin_android") { version { strictly("3.0.2") } }
+        implementation("com.github.ZEGOCLOUD:zego_uikit_plugin_adapter_android") { version { strictly("3.0.6") } }
+        implementation("im.zego:express-video") { version { strictly("3.21.0") } }
+    }
     testImplementation("com.squareup.okhttp3:mockwebserver:4.11.0")
 }

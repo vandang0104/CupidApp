@@ -22,6 +22,10 @@ public final class PushRoute {
     public static final String TYPE_FRIEND_ACCEPTED = "FRIEND_ACCEPTED";
     public static final String TYPE_POST_COMMENT = "POST_COMMENT";
     public static final String TYPE_POST_REACTION = "POST_REACTION";
+    /** Có người gọi khi app không mở: chạm vào thì mở màn Cuộc gọi đến (không đi qua {@link #of}). */
+    public static final String TYPE_INCOMING_CALL = "INCOMING_CALL";
+    /** Cuộc gọi nhỡ: chỉ là thông báo, chạm vào mở app. */
+    public static final String TYPE_MISSED_CALL = "MISSED_CALL";
 
     /** Các khóa của {@code data} mà server gửi; khi bấm push ở nền chúng nằm trong extras của Intent. */
     public static final List<String> DATA_KEYS = Collections.unmodifiableList(Arrays.asList(

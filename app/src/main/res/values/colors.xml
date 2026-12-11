@@ -22,4 +22,7 @@
     <color name="cupid_title_shadow">#299B626E</color>
     <color name="cupid_photo_scrim">#DE251B20</color>
     <color name="cupid_photo_scrim_clear">#00251B20</color>
+    <!-- Màn gọi -->
+    <color name="call_background">#251B20</color>
+    <color name="call_decline">#E5484D</color>
 </resources>
