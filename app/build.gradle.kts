@@ -43,6 +43,16 @@ android {
             if (releaseStoreFile != null) {
                 signingConfig = signingConfigs.getByName("release")
             }
+            // Thư viện native của ZEGO rất nặng: bỏ x86 32-bit (giữ x86_64 cho máy ảo).
+            ndk {
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            }
+        }
+    }
+    // Nén thư viện native trong APK cho file nhẹ hơn (khi cài máy sẽ giải nén ra).
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
         }
     }
     compileOptions {
