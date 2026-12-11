@@ -368,6 +368,7 @@
     <string name="friends_accepted">Bạn và %1$s đã là bạn bè</string>
     <string name="friends_declined">Đã từ chối lời mời</string>
     <string name="friends_cancelled">Đã hủy lời mời</string>
+    <string name="friends_new_message">Bạn bè vừa nhắn tin cho bạn</string>
     <string name="friends_find_results">Kết quả tìm kiếm</string>
     <string name="friends_find_prompt">Gõ tên hoặc @tên tài khoản để tìm bạn, không cần gõ dấu. Có UID của bạn bè thì dán vào cũng được.</string>
     <string name="friends_find_no_result">Không tìm thấy ai với “%1$s”.</string>
@@ -437,6 +438,8 @@
     <string name="user_profile_no_bio">Người này chưa viết giới thiệu.</string>
     <string name="user_profile_not_found">Không tìm thấy người này. Có thể họ đã xóa tài khoản.</string>
     <string name="user_profile_unmatch">Hủy ghép đôi</string>
+    <string name="user_profile_match">Ghép đôi</string>
+    <string name="user_profile_match_sent">Đã gửi ghép đôi</string>
     <string name="user_profile_unmatch_title">Hủy ghép đôi với %1$s?</string>
     <string name="user_profile_unmatch_message">Hai bạn sẽ biến khỏi danh sách ghép đôi của nhau và không gặp lại nhau ở Khám phá. Tin nhắn cũ vẫn còn nhưng không nhắn tiếp được, trừ khi là bạn bè.</string>
     <string name="user_profile_unmatched">Đã hủy ghép đôi với %1$s</string>
