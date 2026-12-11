@@ -8,6 +8,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.View;
@@ -80,6 +81,8 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
 
     /** Mở màn gọi xong, trong khoảng này coi như màn đã mở để không mở trùng. */
     private static final long LAUNCH_GRACE_MS = 3000;
+    /** Mở từ push lúc màn hình tắt: giữ màn sáng chừng này để người dùng kịp thấy cuộc gọi. */
+    private static final long WAKE_SCREEN_MS = 10_000;
 
     private enum Stage { PREPARING, OUTGOING, INCOMING, ROOM, DONE }
 
@@ -265,6 +268,7 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
                 }
                 break;
             case MODE_FROM_PUSH:
+                wakeScreen();
                 fetchFromPush(intent.getStringExtra(EXTRA_CALL_ID));
                 break;
             default:
@@ -308,6 +312,21 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
                     | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
+    /**
+     * Một số máy (Samsung Android 10) mở màn gọi từ thông báo toàn màn hình nhưng không tự bật màn hình dù
+     * đã đặt turnScreenOn: đánh thức màn hình một lúc ngắn.
+     */
+    @SuppressWarnings("deprecation") // FULL_WAKE_LOCK / ACQUIRE_CAUSES_WAKEUP: cách duy nhất để bật màn hình.
+    private void wakeScreen() {
+        PowerManager power = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        if (power == null || power.isInteractive()) {
+            return;
+        }
+        power.newWakeLock(PowerManager.FULL_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP
+                        | PowerManager.ON_AFTER_RELEASE, "cupid:incoming_call")
+                .acquire(WAKE_SCREEN_MS);
     }
 
     /** Phiên đăng nhập kết thúc giữa chừng (bị khóa, hết hạn): đóng màn gọi, MainActivity lo phần còn lại. */
