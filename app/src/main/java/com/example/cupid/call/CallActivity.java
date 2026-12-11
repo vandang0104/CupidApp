@@ -515,8 +515,12 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
         }
         switch (event) {
             case RealtimeClient.CALL_ACCEPTED:
-                if (stage == Stage.OUTGOING) {
+                if (stage == Stage.OUTGOING && zego != null) {
                     enterRoom();
+                } else if (stage == Stage.OUTGOING) {
+                    // Mở lại app lúc đang đổ chuông thì chưa có vé vào phòng: cuộc gọi đã ACCEPTED nên
+                    // GET /calls/current trả kèm zego.
+                    onConnected();
                 }
                 break;
             case RealtimeClient.CALL_REJECTED:
