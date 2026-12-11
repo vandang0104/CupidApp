@@ -429,4 +429,30 @@
     <string name="friend_action_remove">Xóa bạn</string>
     <string name="friend_remove_title">Xóa %1$s khỏi bạn bè?</string>
     <string name="friend_remove_message">Hai bạn sẽ không nhắn tin được nữa, trừ khi đang ghép đôi.</string>
+
+    <!-- Cuộc gọi -->
+    <string name="call_video">Gọi video</string>
+    <string name="call_voice">Gọi thoại</string>
+    <string name="call_unknown_user">Người dùng CupidApp</string>
+    <string name="call_connecting">Đang kết nối…</string>
+    <string name="call_outgoing_video">Đang gọi video…</string>
+    <string name="call_outgoing_voice">Đang gọi…</string>
+    <string name="call_incoming_video">Cuộc gọi video đến</string>
+    <string name="call_incoming_voice">Cuộc gọi thoại đến</string>
+    <string name="call_accept">Nghe</string>
+    <string name="call_decline">Từ chối</string>
+    <string name="call_cancel">Hủy</string>
+    <string name="call_rejected">Người kia đang bận</string>
+    <string name="call_no_answer">Không ai trả lời</string>
+    <string name="call_finished">Cuộc gọi đã kết thúc</string>
+    <string name="call_peer_hung_up">Người kia đã cúp máy</string>
+    <string name="call_peer_disconnected">Mất kết nối với người kia</string>
+    <string name="call_error_not_allowed">Bạn chỉ gọi được cho người đã match hoặc bạn bè</string>
+    <string name="call_error_busy">Người này đang bận</string>
+    <string name="call_error_not_configured">Chức năng gọi tạm thời chưa dùng được</string>
+    <string name="call_error_user_not_found">Không tìm thấy người dùng</string>
+    <string name="call_permission_video">Cần quyền camera và micro để gọi video. Bạn có thể bật trong Cài đặt.</string>
+    <string name="call_permission_voice">Cần quyền micro để gọi. Bạn có thể bật trong Cài đặt.</string>
+    <string name="call_channel_name">Cuộc gọi đến</string>
+    <string name="call_channel_description">Báo khi có người gọi video hoặc gọi thoại cho bạn</string>
 </resources>
