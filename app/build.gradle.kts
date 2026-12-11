@@ -12,7 +12,8 @@ android {
 
     defaultConfig {
         applicationId = "com.example.cupid"
-        minSdk = 24
+        // 26: thư viện gọi video ZEGOCLOUD UIKit (từ 3.8.2) yêu cầu Android 8.0 trở lên.
+        minSdk = 26
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -81,9 +82,9 @@ dependencies {
     }
     //Tải ảnh từ URL
     implementation("com.github.bumptech.glide:glide:4.16.0")
-    // Gọi video: giao diện gọi dựng sẵn của ZEGOCLOUD. Ghim 3.5.1: từ 3.8.2 thư viện đòi minSdk 26 (app là 24), các bản 3.5.2–3.8.1 không còn trên JitPack.
+    // Gọi video: giao diện gọi dựng sẵn của ZEGOCLOUD, vào phòng bằng token do backend cấp.
     // Chỉ dùng phần phòng gọi; báo cuộc gọi đi qua REST + Socket.IO của backend, không dùng ZIM/Call Invitation.
-    implementation("com.github.ZEGOCLOUD:zego_uikit_prebuilt_call_android:3.5.1")
+    implementation("com.github.ZEGOCLOUD:zego_uikit_prebuilt_call_android:3.9.11")
     // Thư viện trên khai báo phụ thuộc kiểu "từ bản X trở lên"; ghim cứng để lần build nào cũng ra cùng một bộ.
     constraints {
         implementation("com.github.ZEGOCLOUD:zego_uikit_android") { version { strictly("3.6.5") } }

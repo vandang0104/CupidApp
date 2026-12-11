@@ -38,6 +38,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Thư viện ZEGOCLOUD kéo theo dịch vụ nhận FCM của ZPNs (push mời gọi của ZEGO, app không dùng).
+             Gỡ đi để push của CupidApp chỉ đi vào CupidMessagingService. -->
+        <service
+            android:name="im.zego.zpns_android_plugin_fcm.FCMMessageService"
+            tools:node="remove" />
+
         <service
             android:name=".push.CupidMessagingService"
             android:exported="false">
