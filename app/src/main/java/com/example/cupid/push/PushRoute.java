@@ -14,9 +14,11 @@ import java.util.Map;
  */
 public final class PushRoute {
 
-    public enum Target { CHAT, MATCHES, FRIENDS, USER_PROFILE, POST, NONE }
+    public enum Target { CHAT, MATCHES, LIKES, FRIENDS, USER_PROFILE, POST, NONE }
 
     public static final String TYPE_NEW_MATCH = "NEW_MATCH";
+    /** Có người Thích mình: mở màn "Đã thích bạn". */
+    public static final String TYPE_NEW_LIKE = "NEW_LIKE";
     public static final String TYPE_NEW_MESSAGE = "NEW_MESSAGE";
     public static final String TYPE_FRIEND_REQUEST = "FRIEND_REQUEST";
     public static final String TYPE_FRIEND_ACCEPTED = "FRIEND_ACCEPTED";
@@ -58,6 +60,8 @@ public final class PushRoute {
                         : new PushRoute(Target.MATCHES, null);
             case TYPE_NEW_MATCH:
                 return new PushRoute(Target.MATCHES, data.get("matchId"));
+            case TYPE_NEW_LIKE:
+                return new PushRoute(Target.LIKES, data.get("userId"));
             case TYPE_FRIEND_REQUEST:
                 return new PushRoute(Target.FRIENDS, data.get("friendshipId"));
             case TYPE_FRIEND_ACCEPTED:

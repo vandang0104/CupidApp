@@ -43,6 +43,11 @@ public class PushRouteTest {
     }
 
     @Test
+    public void newLikeOpensReceivedLikes() {
+        assertRoute(PushRoute.of(data("type", "NEW_LIKE", "userId", "u2")), PushRoute.Target.LIKES, "u2");
+    }
+
+    @Test
     public void matchAndFriendTypes() {
         assertRoute(PushRoute.of(data("type", "NEW_MATCH", "matchId", "m1", "userId", "u2")),
                 PushRoute.Target.MATCHES, "m1");
