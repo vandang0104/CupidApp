@@ -368,6 +368,7 @@
     <string name="friends_accepted">Bạn và %1$s đã là bạn bè</string>
     <string name="friends_declined">Đã từ chối lời mời</string>
     <string name="friends_cancelled">Đã hủy lời mời</string>
+    <string name="friends_new_message">Bạn bè vừa nhắn tin cho bạn</string>
     <string name="friends_find_results">Kết quả tìm kiếm</string>
     <string name="friends_find_prompt">Gõ tên hoặc @tên tài khoản để tìm bạn, không cần gõ dấu. Có UID của bạn bè thì dán vào cũng được.</string>
     <string name="friends_find_no_result">Không tìm thấy ai với “%1$s”.</string>

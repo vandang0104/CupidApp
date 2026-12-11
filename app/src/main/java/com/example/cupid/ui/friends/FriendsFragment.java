@@ -123,8 +123,6 @@ public class FriendsFragment extends Fragment implements RealtimeClient.Listener
         render();
     }
 
-    private int unreadMessagesCount = 0;
-
     private void load() {
         ApiClient.getApiService(requireContext()).getFriends(PAGE_SIZE, 0)
                 .enqueue(new ApiCallback<Page<FriendItem>>(this) {
@@ -144,22 +142,23 @@ public class FriendsFragment extends Fragment implements RealtimeClient.Listener
                 });
         loadRequests("incoming", incoming);
         loadRequests("outgoing", outgoing);
+        loadUnread();
+    }
 
-        ApiClient.getApiService(requireContext()).getConversations(50, 0)
+    /** Số tin chưa đọc trên từng dòng bạn bè. Badge ở thanh điều hướng do HomeFragment tính. */
+    private void loadUnread() {
+        ApiClient.getApiService(requireContext()).getConversations(PAGE_SIZE, 0)
                 .enqueue(new ApiCallback<Page<ConversationItem>>(this) {
                     @Override
                     protected void onSuccess(@Nullable Page<ConversationItem> page) {
-                        unreadMessagesCount = 0;
                         unreadMap.clear();
                         if (page != null) {
                             for (ConversationItem conv : page.getItems()) {
-                                unreadMessagesCount += conv.getUnreadCount();
                                 if (conv.getUser() != null) {
                                     unreadMap.put(conv.getUser().getId(), conv.getUnreadCount());
                                 }
                             }
                         }
-                        updateBadge();
                         renderFriends();
                     }
 
@@ -179,8 +178,8 @@ public class FriendsFragment extends Fragment implements RealtimeClient.Listener
                             target.addAll(page.getItems());
                         }
                         render();
-                        if ("incoming".equals(direction)) {
-                            updateBadge();
+                        if ("incoming".equals(direction) && getParentFragment() instanceof HomeFragment) {
+                            ((HomeFragment) getParentFragment()).onIncomingRequests(target.size());
                         }
                     }
 
@@ -191,11 +190,11 @@ public class FriendsFragment extends Fragment implements RealtimeClient.Listener
                 });
     }
 
-    private void updateBadge() {
-        int total = incoming.size() + unreadMessagesCount;
+    /** Lời mời vừa đổi (chấp nhận, từ chối, hủy): badge tab Bạn bè tính lại. */
+    private void refreshHomeBadges() {
         Fragment parent = getParentFragment();
         if (parent instanceof HomeFragment) {
-            ((HomeFragment) parent).updateFriendsBadge(total);
+            ((HomeFragment) parent).refreshBadges();
         }
     }
 
@@ -316,6 +315,7 @@ public class FriendsFragment extends Fragment implements RealtimeClient.Listener
                     protected void onSuccess(@Nullable FriendshipItem item) {
                         snack(getString(R.string.friends_accepted, request.getUser().getDisplayName()));
                         load();
+                        refreshHomeBadges();
                     }
 
                     @Override
@@ -338,6 +338,7 @@ public class FriendsFragment extends Fragment implements RealtimeClient.Listener
             protected void onSuccess(@Nullable Void nothing) {
                 snack(getString(doneMessage));
                 load();
+                refreshHomeBadges();
             }
 
             @Override
@@ -353,6 +354,7 @@ public class FriendsFragment extends Fragment implements RealtimeClient.Listener
         snack(error.getMessage());
         if (error.getStatus() == 404 || error.getStatus() == 409) {
             load();
+            refreshHomeBadges();
         }
     }
 
@@ -385,12 +387,26 @@ public class FriendsFragment extends Fragment implements RealtimeClient.Listener
 
     @Override
     public void onMessage(@NonNull Message message) {
-        if (binding != null) {
-            load();
-            Snackbar.make(binding.getRoot(), "Có tin nhắn mới!", Snackbar.LENGTH_SHORT)
-                    .setAnchorView(requireActivity().findViewById(R.id.bottom_nav))
-                    .show();
+        if (binding == null) {
+            return;
         }
+        loadUnread();
+        // Chỉ báo khi tin đến từ bạn bè và đang nhìn tab Bạn bè; tin của người chỉ match nằm ở tab Ghép đôi.
+        if (!isHidden() && isResumed() && isFriend(message.getSenderId())) {
+            snack(getString(R.string.friends_new_message));
+        }
+    }
+
+    private boolean isFriend(@Nullable String userId) {
+        if (userId == null) {
+            return false;
+        }
+        for (FriendItem friend : friends) {
+            if (friend.getUser() != null && userId.equals(friend.getUser().getId())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
