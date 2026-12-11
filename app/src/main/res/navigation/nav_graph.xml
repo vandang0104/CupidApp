@@ -234,7 +234,16 @@
 
     <fragment
         android:id="@+id/userProfileFragment"
-        android:name="com.example.cupid.ui.user.UserProfileFragment" />
+        android:name="com.example.cupid.ui.user.UserProfileFragment">
+        <!-- Bấm Ghép đôi trên hồ sơ mà người kia đã thích mình từ trước -->
+        <action
+            android:id="@+id/action_userProfile_to_match"
+            app:destination="@id/matchFragment"
+            app:enterAnim="@anim/fade_in"
+            app:exitAnim="@anim/fade_out"
+            app:popEnterAnim="@anim/fade_in"
+            app:popExitAnim="@anim/fade_out" />
+    </fragment>
 
     <!-- Màn chat của một hội thoại: mở từ match, bạn bè, hồ sơ, thông báo, push -->
     <action

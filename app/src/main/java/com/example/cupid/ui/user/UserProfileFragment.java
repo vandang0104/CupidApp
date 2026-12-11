@@ -17,6 +17,8 @@ import com.example.cupid.data.api.ApiClient;
 import com.example.cupid.data.api.ApiError;
 import com.example.cupid.data.model.InterestModel;
 import com.example.cupid.data.model.OtherUserProfile;
+import com.example.cupid.data.model.SwipeRequest;
+import com.example.cupid.data.model.SwipeResponse;
 import com.example.cupid.data.model.UserCard;
 import com.example.cupid.data.model.UserIdRequest;
 import com.example.cupid.databinding.FragmentUserProfileBinding;
@@ -27,6 +29,7 @@ import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.friends.FriendActions;
 import com.example.cupid.ui.friends.FriendButton;
 import com.example.cupid.ui.home.FilterState;
+import com.example.cupid.ui.match.MatchFragment;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.imageview.ShapeableImageView;
@@ -35,7 +38,7 @@ import com.google.android.material.snackbar.Snackbar;
 
 import java.util.List;
 
-/** Hồ sơ người khác (GET /users/{id}): nhắn tin, kết bạn, hủy match, chặn. */
+/** Hồ sơ người khác (GET /users/{id}): nhắn tin, kết bạn, ghép đôi, hủy match, chặn. */
 public class UserProfileFragment extends Fragment {
 
     private static final String ARG_USER_ID = "user_id";
@@ -69,6 +72,7 @@ public class UserProfileFragment extends Fragment {
         binding.message.setOnClickListener(v -> ChatNavigator.openWith(this, userId()));
         binding.friendAction.setOnClickListener(v -> onFriendAction());
         binding.unmatch.setOnClickListener(v -> confirmUnmatch());
+        binding.matchAction.setOnClickListener(v -> sendMatch());
         binding.block.setOnClickListener(v -> confirmBlock());
         load();
     }
@@ -129,6 +133,48 @@ public class UserProfileFragment extends Fragment {
         binding.message.setVisibility(profile.canChat() ? View.VISIBLE : View.GONE);
         binding.friendAction.setText(FriendButton.of(profile.getFriendStatus()).label);
         binding.unmatch.setVisibility(profile.getMatchId() != null ? View.VISIBLE : View.GONE);
+        renderMatchButton(MatchButton.of(profile.getMatchId(), profile.getMySwipe()));
+    }
+
+    private void renderMatchButton(MatchButton state) {
+        binding.matchAction.setVisibility(state == MatchButton.HIDDEN ? View.GONE : View.VISIBLE);
+        binding.matchAction.setEnabled(state == MatchButton.LIKE);
+        binding.matchAction.setText(state == MatchButton.SENT ? R.string.user_profile_match_sent
+                : R.string.user_profile_match);
+    }
+
+    /** Ghép đôi = Thích như ở Khám phá. Người kia đã thích mình thì thành match ngay. */
+    private void sendMatch() {
+        if (profile == null) {
+            return;
+        }
+        OtherUserProfile target = profile;
+        binding.matchAction.setEnabled(false);
+        ApiClient.getApiService(requireContext()).swipe(new SwipeRequest(target.getId(), SwipeResponse.LIKE))
+                .enqueue(new ApiCallback<SwipeResponse>(this) {
+                    @Override
+                    protected void onSuccess(@Nullable SwipeResponse result) {
+                        FilterState.markChanged(); // Người này không còn ở Khám phá nữa.
+                        if (result != null && result.isMatched() && result.getMatch() != null) {
+                            NavHostFragment.findNavController(UserProfileFragment.this).navigate(
+                                    R.id.action_userProfile_to_match,
+                                    MatchFragment.args(result.getMatch().getUser(), null));
+                        } else {
+                            renderMatchButton(MatchButton.SENT);
+                            load();
+                        }
+                    }
+
+                    @Override
+                    protected void onError(@NonNull ApiError error) {
+                        if (error.is("ALREADY_SWIPED")) {
+                            load(); // Đã vuốt ở máy khác hoặc ở Khám phá: hiện theo trạng thái thật.
+                            return;
+                        }
+                        binding.matchAction.setEnabled(true);
+                        Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG).show();
+                    }
+                });
     }
 
     private void renderMorePhotos(@Nullable List<UserCard.Photo> photos) {
