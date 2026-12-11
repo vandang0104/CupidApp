@@ -78,6 +78,8 @@ public final class IncomingCallNotifier {
                 .setOngoing(true)
                 .setAutoCancel(true)
                 .setContentIntent(open)
+                .addAction(R.drawable.ic_phone_off, context.getString(R.string.call_decline),
+                        DeclineCallReceiver.pendingIntent(context, callId))
                 .setTimeoutAfter(timeout);
         if (canUseFullScreenIntent(context)) {
             builder.setFullScreenIntent(open, true);
