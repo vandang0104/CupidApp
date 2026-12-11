@@ -12,7 +12,9 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -41,6 +43,8 @@ import com.example.cupid.data.repo.ProfileRepository;
 import com.example.cupid.databinding.ActivityCallBinding;
 import com.example.cupid.ui.common.Images;
 import com.example.cupid.ui.common.Session;
+import com.google.android.material.imageview.ShapeableImageView;
+import com.google.android.material.shape.ShapeAppearanceModel;
 import com.google.gson.Gson;
 import com.zegocloud.uikit.prebuilt.call.ZegoUIKitPrebuiltCallConfig;
 import com.zegocloud.uikit.prebuilt.call.ZegoUIKitPrebuiltCallFragment;
@@ -104,6 +108,9 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
     @Nullable
     private ZegoRoom zego;
     private boolean video = true;
+    /** Ảnh người kia như ở màn đổ chuông, để phòng gọi hiện avatar thay vì chữ cái. */
+    @Nullable
+    private String peerPhotoUrl;
     /** Cuộc gọi đã có kết cục (server báo, hoặc mình đã gửi hủy/từ chối/kết thúc): không gửi gì thêm. */
     private boolean settled;
     /** Bấm Hủy khi POST /calls chưa trả về: trả về rồi thì hủy ngay. */
@@ -238,6 +245,9 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
         current = new WeakReference<>(this);
         ringer = new Ringer(this);
         api = ApiClient.getApiService(this);
+        if (ProfileRepository.cached() == null) {
+            ProfileRepository.load(this, null); // Mở từ push lúc app tắt: cần ảnh của mình cho phòng gọi.
+        }
         RealtimeClient.addListener(this);
         RealtimeClient.holdForCall(this);
         watchSessionEnd();
@@ -436,6 +446,7 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
     private void bindPeer(@Nullable String name, @Nullable String photoUrl) {
         binding.name.setText(TextUtils.isEmpty(name) ? getString(R.string.call_unknown_user) : name);
         if (photoUrl != null) {
+            peerPhotoUrl = photoUrl;
             Images.load(binding.avatar, photoUrl);
         }
     }
@@ -550,11 +561,47 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
 
         ZegoUIKitPrebuiltCallConfig config = video ? ZegoUIKitPrebuiltCallConfig.oneOnOneVideoCall()
                 : ZegoUIKitPrebuiltCallConfig.oneOnOneVoiceCall();
+        // Gọi thoại, hoặc gọi video mà tắt camera: ô của từng người hiện ảnh hồ sơ thay vì chữ cái đầu tên.
+        config.avatarViewProvider = (parent, user) -> avatarView(parent, user == null ? null : user.userID);
         String userName = TextUtils.isEmpty(room.getUserName()) ? room.getUserId() : room.getUserName();
         // Vào phòng bằng token backend ký (Token04); roomId = "call_<callId>".
         roomFragment = ZegoUIKitPrebuiltCallFragment.newInstanceWithToken(room.getAppId(), room.getToken(),
                 room.getUserId(), userName, room.getRoomId(), config);
         getSupportFragmentManager().beginTransaction().replace(R.id.room, roomFragment).commitNow();
+    }
+
+    /** Ảnh tròn phủ lên avatar mặc định của ZEGO; trả null thì ZEGO giữ chữ cái mặc định. */
+    @Nullable
+    private View avatarView(@NonNull ViewGroup parent, @Nullable String userId) {
+        String url = avatarUrlOf(userId);
+        if (url == null) {
+            return null;
+        }
+        ShapeableImageView image = new ShapeableImageView(parent.getContext());
+        image.setShapeAppearanceModel(ShapeAppearanceModel.builder(parent.getContext(),
+                R.style.ShapeAppearance_Cupid_Avatar, 0).build());
+        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        image.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        Images.load(image, url);
+        return image;
+    }
+
+    /** userID trong phòng ZEGO chính là id tài khoản Cupid. */
+    @Nullable
+    private String avatarUrlOf(@Nullable String userId) {
+        if (userId == null) {
+            return null;
+        }
+        if (userId.equals(myId())) {
+            UserProfileResponse me = ProfileRepository.cached();
+            return me == null ? null : me.getMainPhotoUrl();
+        }
+        if (peerPhotoUrl != null) {
+            return peerPhotoUrl;
+        }
+        return call == null ? null : call.getPeerPhotoUrl();
     }
 
     // ---- Sự kiện từ server ----
