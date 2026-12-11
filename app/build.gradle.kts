@@ -81,5 +81,15 @@ dependencies {
     }
     //Tải ảnh từ URL
     implementation("com.github.bumptech.glide:glide:4.16.0")
+    // Gọi video: giao diện gọi dựng sẵn của ZEGOCLOUD. Ghim 3.5.1: từ 3.8.2 thư viện đòi minSdk 26 (app là 24), các bản 3.5.2–3.8.1 không còn trên JitPack.
+    // Chỉ dùng phần phòng gọi; báo cuộc gọi đi qua REST + Socket.IO của backend, không dùng ZIM/Call Invitation.
+    implementation("com.github.ZEGOCLOUD:zego_uikit_prebuilt_call_android:3.5.1")
+    // Thư viện trên khai báo phụ thuộc kiểu "từ bản X trở lên"; ghim cứng để lần build nào cũng ra cùng một bộ.
+    constraints {
+        implementation("com.github.ZEGOCLOUD:zego_uikit_android") { version { strictly("3.6.5") } }
+        implementation("com.github.ZEGOCLOUD:zego_uikit_signaling_plugin_android") { version { strictly("3.0.2") } }
+        implementation("com.github.ZEGOCLOUD:zego_uikit_plugin_adapter_android") { version { strictly("3.0.6") } }
+        implementation("im.zego:express-video") { version { strictly("3.21.0") } }
+    }
     testImplementation("com.squareup.okhttp3:mockwebserver:4.11.0")
 }
