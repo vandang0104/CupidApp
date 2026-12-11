@@ -73,10 +73,13 @@ public class CupidMessagingService extends FirebaseMessagingService {
                 != PackageManager.PERMISSION_GRANTED) {
             return;
         }
+        // Push cuộc gọi là data-only: chữ nằm trong data. Các push khác có phần notification.
         RemoteMessage.Notification notification = message.getNotification();
-        String title = notification != null && notification.getTitle() != null
-                ? notification.getTitle() : getString(R.string.app_name);
-        String body = notification != null ? notification.getBody() : null;
+        String title = CallPush.text(notification != null ? notification.getTitle() : null, data, "title");
+        if (title == null) {
+            title = getString(R.string.app_name);
+        }
+        String body = CallPush.text(notification != null ? notification.getBody() : null, data, "body");
         boolean incomingCall = PushRoute.TYPE_INCOMING_CALL.equals(data.get("type"));
 
         Intent open;

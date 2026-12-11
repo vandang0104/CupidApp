@@ -26,6 +26,8 @@ public final class PushRoute {
     public static final String TYPE_INCOMING_CALL = "INCOMING_CALL";
     /** Cuộc gọi nhỡ: chỉ là thông báo, chạm vào mở app. */
     public static final String TYPE_MISSED_CALL = "MISSED_CALL";
+    /** Người gọi hủy khi còn đổ chuông: tắt chuông, báo như cuộc gọi nhỡ. */
+    public static final String TYPE_CALL_CANCELLED = "CALL_CANCELLED";
 
     /** Các khóa của {@code data} mà server gửi; khi bấm push ở nền chúng nằm trong extras của Intent. */
     public static final List<String> DATA_KEYS = Collections.unmodifiableList(Arrays.asList(
