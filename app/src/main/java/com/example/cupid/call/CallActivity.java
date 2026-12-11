@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.text.TextUtils;
 import android.view.View;
@@ -42,6 +44,7 @@ import com.google.gson.Gson;
 import com.zegocloud.uikit.prebuilt.call.ZegoUIKitPrebuiltCallConfig;
 import com.zegocloud.uikit.prebuilt.call.ZegoUIKitPrebuiltCallFragment;
 
+import java.lang.ref.WeakReference;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -85,6 +88,8 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
     /** Cuộc gọi màn gọi đang hiện (kể cả lúc mở từ push, chưa hỏi xong server). */
     @Nullable
     private static volatile String shownCallId;
+    @Nullable
+    private static WeakReference<CallActivity> current;
 
     private final Gson gson = new Gson();
     private ActivityCallBinding binding;
@@ -172,6 +177,21 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
         return open && callId.equals(shownCallId);
     }
 
+    /**
+     * Push báo cuộc gọi nhỡ / bị hủy (có thể đến trước sự kiện socket, hoặc khi socket chưa nối): màn gọi
+     * còn đổ chuông cho cuộc gọi đó thì đóng. Đã vào phòng thì không đụng tới.
+     */
+    static void dismissIfRinging(@NonNull String callId) {
+        new Handler(Looper.getMainLooper()).post(() -> {
+            CallActivity screen = current == null ? null : current.get();
+            if (screen != null && !screen.isGone() && callId.equals(shownCallId)
+                    && (screen.stage == Stage.INCOMING || screen.stage == Stage.PREPARING)) {
+                screen.settled = true;
+                screen.closeWith(R.string.call_finished);
+            }
+        });
+    }
+
     /** Đang có màn gọi (hoặc vừa mở một màn gọi): mỗi lúc chỉ một cuộc gọi. */
     static boolean isOpen() {
         return open || SystemClock.elapsedRealtime() - launchedAt < LAUNCH_GRACE_MS;
@@ -212,6 +232,7 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
             return;
         }
         open = true;
+        current = new WeakReference<>(this);
         ringer = new Ringer(this);
         api = ApiClient.getApiService(this);
         RealtimeClient.addListener(this);
@@ -261,6 +282,7 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
             open = false;
             IncomingCallNotifier.cancelIncoming(this, shownCallId);
             shownCallId = null;
+            current = null;
             RealtimeClient.removeListener(this);
             RealtimeClient.releaseCall();
         }

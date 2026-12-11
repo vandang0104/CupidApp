@@ -74,6 +74,10 @@ public class CupidMessagingService extends FirebaseMessagingService {
             IncomingCallNotifier.showIncoming(this, data, title, body, System.currentTimeMillis());
             return;
         }
+        if (CallPush.isCallOver(data.get("type"))) {
+            IncomingCallNotifier.showCallOver(this, data, title, body);
+            return;
+        }
         if (!PushRoute.shouldShowWhileOpen(data, ChatFragment.openConversationId())) {
             return;
         }
