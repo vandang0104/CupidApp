@@ -10,6 +10,8 @@ import androidx.annotation.Nullable;
 import com.example.cupid.data.api.AccountLock;
 import com.example.cupid.data.api.ApiClient;
 import com.example.cupid.data.local.TokenManager;
+import com.example.cupid.data.model.CallInfo;
+import com.example.cupid.data.model.CallResponse;
 import com.example.cupid.data.model.Message;
 import com.example.cupid.data.model.UserProfileResponse;
 import com.google.gson.Gson;
@@ -18,7 +20,9 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.net.URI;
+import java.util.Arrays;
 import java.util.Collections;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
@@ -30,8 +34,12 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Một socket Socket.IO cho cả app: nhận tin mới, đã xem, đang gõ, online. Gửi tin vẫn đi qua REST.
- * Callback của thư viện chạy ở luồng nền nên mọi sự kiện được chuyển về main thread trước khi báo.
+ * Một socket Socket.IO cho cả app: nhận tin mới, đã xem, đang gõ, online, sự kiện cuộc gọi. Gửi tin vẫn đi
+ * qua REST. Callback của thư viện chạy ở luồng nền nên mọi sự kiện được chuyển về main thread trước khi báo.
+ *
+ * <p>Socket mở khi app đang hiện ({@link #connect}/{@link #pause}) hoặc khi đang có cuộc gọi
+ * ({@link #holdForCall}/{@link #releaseCall}): server kết thúc cuộc gọi nếu người trong cuộc gọi mất socket
+ * quá 15 giây, nên trong lúc gọi không được đóng socket dù màn gọi che màn chính hay app xuống nền.
  */
 public final class RealtimeClient {
 
@@ -52,7 +60,24 @@ public final class RealtimeClient {
         /** Vừa nối lại sau khi mất kết nối: socket không gửi bù tin, màn hình nên gọi lại REST. */
         default void onReconnected() {
         }
+
+        /** Mỗi lần socket nối được (lần đầu và các lần nối lại): dùng để hỏi lại cuộc gọi hiện tại. */
+        default void onConnected() {
+        }
+
+        /** Sự kiện cuộc gọi, {@code event} là một trong {@link #CALL_EVENTS}. */
+        default void onCallEvent(@NonNull String event, @NonNull CallInfo call) {
+        }
     }
+
+    public static final String CALL_INCOMING = "call:incoming";
+    public static final String CALL_ACCEPTED = "call:accepted";
+    public static final String CALL_REJECTED = "call:rejected";
+    public static final String CALL_CANCELLED = "call:cancelled";
+    public static final String CALL_ENDED = "call:ended";
+    public static final String CALL_MISSED = "call:missed";
+    public static final List<String> CALL_EVENTS = Collections.unmodifiableList(Arrays.asList(
+            CALL_INCOMING, CALL_ACCEPTED, CALL_REJECTED, CALL_CANCELLED, CALL_ENDED, CALL_MISSED));
 
     private static final Set<Listener> listeners = new CopyOnWriteArraySet<>();
     private static final Handler main = new Handler(Looper.getMainLooper());
@@ -66,6 +91,10 @@ public final class RealtimeClient {
     private static Context appContext;
     private static boolean connectedBefore;
     private static boolean refreshedForThisSocket;
+    /** Có màn hình của app đang hiện (connect gần nhất chưa bị pause). */
+    private static boolean uiVisible;
+    /** Đang có cuộc gọi: giữ socket kể cả khi app không hiện. */
+    private static boolean callHold;
 
     private RealtimeClient() {
     }
@@ -78,7 +107,27 @@ public final class RealtimeClient {
         listeners.remove(listener);
     }
 
+    /** Màn hình của app đang hiện: mở socket nếu chưa mở. */
     public static synchronized void connect(@NonNull Context context) {
+        uiVisible = true;
+        open(context);
+    }
+
+    /** Bắt đầu cuộc gọi: giữ socket mở đến khi {@link #releaseCall()}, kể cả khi app xuống nền. */
+    public static synchronized void holdForCall(@NonNull Context context) {
+        callHold = true;
+        open(context);
+    }
+
+    /** Cuộc gọi đã xong: nếu app không còn hiện thì đóng socket như {@link #pause()}. */
+    public static synchronized void releaseCall() {
+        callHold = false;
+        if (!uiVisible) {
+            close();
+        }
+    }
+
+    private static synchronized void open(@NonNull Context context) {
         appContext = context.getApplicationContext();
         if (socket != null) {
             return;
@@ -99,6 +148,7 @@ public final class RealtimeClient {
                 post(Listener::onReconnected);
             }
             connectedBefore = true;
+            post(Listener::onConnected);
         });
         created.on(Socket.EVENT_CONNECT_ERROR, args -> onConnectError(args.length > 0 ? args[0] : null));
         created.on(Socket.EVENT_DISCONNECT, args -> {
@@ -130,6 +180,15 @@ public final class RealtimeClient {
                 post(listener -> listener.onPresence(event));
             }
         });
+        for (String event : CALL_EVENTS) {
+            created.on(event, args -> {
+                CallResponse payload = parse(args, CallResponse.class);
+                CallInfo call = payload == null ? null : payload.getCall();
+                if (call != null && call.getId() != null) {
+                    post(listener -> listener.onCallEvent(event, call));
+                }
+            });
+        }
         socket = created;
         created.connect();
     }
@@ -138,14 +197,19 @@ public final class RealtimeClient {
     public static synchronized void disconnect() {
         close();
         connectedBefore = false;
+        callHold = false;
     }
 
     /**
      * App vào nền: đóng socket để server coi là offline và gửi push tin nhắn mới. Mở lại app thì
-     * {@link #connect} nối lại và báo {@link Listener#onReconnected()} để các màn tải bù tin bị lỡ.
+     * {@link #connect} nối lại và báo {@link Listener#onReconnected()} để các màn tải bù tin bị lỡ. Đang có
+     * cuộc gọi thì giữ socket ({@link #holdForCall}).
      */
     public static synchronized void pause() {
-        close();
+        uiVisible = false;
+        if (!callHold) {
+            close();
+        }
     }
 
     private static void close() {
@@ -262,7 +326,7 @@ public final class RealtimeClient {
 
     private static synchronized void reconnect(Context context) {
         close();
-        connect(context);
+        open(context);
     }
 
     @Nullable
