@@ -285,6 +285,21 @@
     <string name="chat_image">Ảnh</string>
     <string name="chat_locked">Hai bạn không còn ghép đôi hay là bạn bè nên không thể nhắn tin</string>
     <string name="chat_empty">Hãy gửi lời chào đầu tiên 👋</string>
+    <string name="likes_section_title">Đã thích bạn · %1$d</string>
+    <plurals name="likes_summary">
+        <item quantity="other">%1$d người đã thích bạn</item>
+    </plurals>
+    <string name="likes_hint">Thích lại để ghép đôi ngay</string>
+    <string name="likes_title">Đã thích bạn</string>
+    <string name="likes_title_count">Đã thích bạn · %1$d</string>
+    <string name="likes_subtitle">Thích lại để ghép đôi và bắt đầu trò chuyện</string>
+    <string name="likes_empty">Chưa có ai mới thích bạn. Hãy làm hồ sơ thật nổi bật và tiếp tục khám phá nhé!</string>
+    <string name="likes_meta">Thích bạn %1$s</string>
+    <string name="likes_like_back">Thích lại</string>
+    <string name="likes_pass">Bỏ qua</string>
+    <string name="likes_passed">Đã bỏ qua %1$s</string>
+    <string name="likes_gone">%1$s không còn trong danh sách</string>
+    <string name="likes_profile_incomplete">Hãy hoàn tất hồ sơ để xem ai đã thích bạn</string>
     <string name="matches_new_title">Ghép đôi mới · %1$d</string>
     <string name="matches_new_meta">Ghép đôi %1$s</string>
     <string name="matches_new_meta_common">Ghép đôi %1$s · %2$d sở thích chung</string>
