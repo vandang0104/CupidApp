@@ -82,6 +82,9 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
 
     private static volatile boolean open;
     private static volatile long launchedAt;
+    /** Cuộc gọi màn gọi đang hiện (kể cả lúc mở từ push, chưa hỏi xong server). */
+    @Nullable
+    private static volatile String shownCallId;
 
     private final Gson gson = new Gson();
     private ActivityCallBinding binding;
@@ -162,6 +165,11 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(EXTRA_MODE, MODE_FROM_PUSH)
                 .putExtra(EXTRA_CALL_ID, callId);
+    }
+
+    /** Màn gọi đang hiện đúng cuộc gọi này: push cuộc gọi đến của nó không cần hiện nữa. */
+    static boolean isShowing(@NonNull String callId) {
+        return open && callId.equals(shownCallId);
     }
 
     /** Đang có màn gọi (hoặc vừa mở một màn gọi): mỗi lúc chỉ một cuộc gọi. */
@@ -251,6 +259,8 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
         }
         if (open) {
             open = false;
+            IncomingCallNotifier.cancelIncoming(this, shownCallId);
+            shownCallId = null;
             RealtimeClient.removeListener(this);
             RealtimeClient.releaseCall();
         }
@@ -343,6 +353,9 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
 
     private void showCall(@NonNull CallInfo current) {
         call = current;
+        shownCallId = current.getId();
+        // Màn gọi đã hiện: tắt thông báo cuộc gọi đến (và chuông của nó), chuông của màn này thay thế.
+        IncomingCallNotifier.cancelIncoming(this, current.getId());
         video = current.isVideo();
         bindPeer(current.getPeerName(), current.getPeerPhotoUrl());
         if (current.isAccepted()) {
@@ -572,6 +585,7 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
     }
 
     private void fetchFromPush(@Nullable String callId) {
+        shownCallId = callId;
         setStage(Stage.PREPARING);
         binding.acceptGroup.setVisibility(View.GONE);
         if (TokenManager.getInstance(this).getAuthToken() == null) {
