@@ -25,11 +25,34 @@ public class SplashFragment extends Fragment {
     private FragmentSplashBinding binding;
     private ObjectAnimator pulse;
 
+    private final SplashGate gate = new SplashGate();
+
     private final Runnable openNext = () -> {
+        if (gate.onTimeUp()) {
+            open();
+        }
+    };
+
+    private void open() {
         if (isAdded()) {
             NavHostFragment.findNavController(this).navigate(nextAction());
         }
-    };
+    }
+
+    /** Mở app lúc màn hình khóa thì hết giờ khi màn chưa hiện: mở khóa (onResume) xong mới chuyển màn. */
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (gate.onResumed()) {
+            open();
+        }
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        gate.onPaused();
+    }
 
     private int nextAction() {
         TokenManager tokens = TokenManager.getInstance(requireContext());

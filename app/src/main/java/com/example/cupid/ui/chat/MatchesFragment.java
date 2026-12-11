@@ -166,7 +166,8 @@ public class MatchesFragment extends Fragment implements RealtimeClient.Listener
                     protected void onSuccess(@Nullable Page<ConversationItem> page) {
                         conversations.clear();
                         if (page != null) {
-                            conversations.addAll(page.getItems());
+                            // Hội thoại canChat=false (đã hủy ghép đôi, xóa bạn, bỏ chặn) không hiện nữa.
+                            conversations.addAll(ChatList.chattable(page.getItems()));
                         }
                         renderConversations();
                     }

@@ -3,6 +3,7 @@ package com.example.cupid.ui.home;
 import androidx.annotation.NonNull;
 
 import com.example.cupid.data.model.ConversationItem;
+import com.example.cupid.ui.chat.ChatList;
 
 import java.util.Collection;
 import java.util.List;
@@ -26,10 +27,10 @@ public final class UnreadBadges {
         return total;
     }
 
-    /** Tin chưa đọc của các hội thoại mà tab Ghép đôi đang liệt kê. */
+    /** Tin chưa đọc của các hội thoại mà tab Ghép đôi đang liệt kê (bỏ các hội thoại không còn nhắn được). */
     public static int matches(@NonNull Collection<ConversationItem> conversations) {
         int total = 0;
-        for (ConversationItem conversation : conversations) {
+        for (ConversationItem conversation : ChatList.chattable(conversations)) {
             total += Math.max(conversation.getUnreadCount(), 0);
         }
         return total;
