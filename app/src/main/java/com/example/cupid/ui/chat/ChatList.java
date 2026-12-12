@@ -15,15 +15,15 @@ public final class ChatList {
     }
 
     /**
-     * Chỉ những hội thoại còn nhắn được. Hủy ghép đôi, xóa bạn, chặn rồi bỏ chặn thì server vẫn trả hội thoại cũ
-     * với canChat=false; hiện ra thì người dùng tưởng còn ghép đôi. Match lại hoặc kết bạn lại thì canChat=true
-     * và hội thoại hiện lại ở lần tải sau.
+     * Chỉ những hội thoại đang ghép đôi và còn nhắn được. Bạn bè chưa ghép đôi (kể cả khi mình vừa gửi Ghép đôi mà
+     * họ chưa thích lại) nhắn được nhưng nằm ở tab Bạn bè, không hiện ở đây. Hủy ghép đôi, chặn rồi bỏ chặn thì
+     * server vẫn trả hội thoại cũ với canChat=false, isMatched=false; ghép đôi lại thì hiện lại ở lần tải sau.
      */
     @NonNull
-    public static List<ConversationItem> chattable(@NonNull Collection<ConversationItem> conversations) {
+    public static List<ConversationItem> matched(@NonNull Collection<ConversationItem> conversations) {
         List<ConversationItem> result = new ArrayList<>();
         for (ConversationItem conversation : conversations) {
-            if (conversation.isCanChat()) {
+            if (conversation.isCanChat() && conversation.isMatched()) {
                 result.add(conversation);
             }
         }

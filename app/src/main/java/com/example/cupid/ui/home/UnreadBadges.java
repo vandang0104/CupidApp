@@ -27,10 +27,10 @@ public final class UnreadBadges {
         return total;
     }
 
-    /** Tin chưa đọc của các hội thoại mà tab Ghép đôi đang liệt kê (bỏ các hội thoại không còn nhắn được). */
+    /** Tin chưa đọc của các hội thoại mà tab Ghép đôi đang liệt kê (đang ghép đôi; bạn bè chưa ghép đôi không tính). */
     public static int matches(@NonNull Collection<ConversationItem> conversations) {
         int total = 0;
-        for (ConversationItem conversation : ChatList.chattable(conversations)) {
+        for (ConversationItem conversation : ChatList.matched(conversations)) {
             total += Math.max(conversation.getUnreadCount(), 0);
         }
         return total;

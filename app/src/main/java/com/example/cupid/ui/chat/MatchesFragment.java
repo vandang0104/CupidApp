@@ -47,7 +47,7 @@ import java.util.List;
 
 /**
  * 8. Ghép đôi — người đã thích mình (GET /likes/received), người vừa ghép đôi chưa nhắn tin (GET /matches)
- * và danh sách chat (GET /conversations).
+ * và danh sách chat với người đang ghép đôi (GET /conversations, isMatched; bạn bè nằm ở tab Bạn bè).
  */
 public class MatchesFragment extends Fragment implements RealtimeClient.Listener {
 
@@ -166,8 +166,9 @@ public class MatchesFragment extends Fragment implements RealtimeClient.Listener
                     protected void onSuccess(@Nullable Page<ConversationItem> page) {
                         conversations.clear();
                         if (page != null) {
-                            // Hội thoại canChat=false (đã hủy ghép đôi, xóa bạn, bỏ chặn) không hiện nữa.
-                            conversations.addAll(ChatList.chattable(page.getItems()));
+                            // Giữ đủ để tin socket của bạn bè vẫn khớp hội thoại (không phải tải lại);
+                            // lúc vẽ mới lọc chỉ còn hội thoại đang ghép đôi (ChatList.matched).
+                            conversations.addAll(page.getItems());
                         }
                         renderConversations();
                     }
@@ -256,8 +257,10 @@ public class MatchesFragment extends Fragment implements RealtimeClient.Listener
         UserProfileResponse me = ProfileRepository.cached();
         String myId = me == null ? null : me.getId();
         binding.chatList.removeAllViews();
+        // Bạn bè chưa ghép đôi nhắn ở tab Bạn bè; hủy ghép đôi / bỏ chặn (canChat=false) thì ẩn.
+        List<ConversationItem> listed = ChatList.matched(conversations);
         int shown = 0;
-        for (ConversationItem conversation : conversations) {
+        for (ConversationItem conversation : listed) {
             UserCard user = conversation.getUser();
             if (!query.isEmpty() && !Interests.normalize(user.getDisplayName()).contains(query)) {
                 continue;
@@ -277,7 +280,7 @@ public class MatchesFragment extends Fragment implements RealtimeClient.Listener
             binding.chatList.addView(row.getRoot());
         }
         binding.chatEmpty.setVisibility(shown == 0 ? View.VISIBLE : View.GONE);
-        binding.chatEmpty.setText(conversations.isEmpty() ? R.string.matches_chat_empty : R.string.matches_chat_no_result);
+        binding.chatEmpty.setText(listed.isEmpty() ? R.string.matches_chat_empty : R.string.matches_chat_no_result);
     }
 
     private String preview(@Nullable Message message, @Nullable String myId) {
