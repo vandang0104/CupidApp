@@ -38,6 +38,7 @@ import com.example.cupid.data.model.UpdateLocationRequest;
 import com.example.cupid.databinding.FragmentDiscoverBinding;
 import com.example.cupid.ui.common.Images;
 import com.example.cupid.ui.common.Interests;
+import com.example.cupid.ui.common.OffsetPaging;
 import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.match.MatchFragment;
 import com.example.cupid.ui.user.UserProfileFragment;
@@ -70,7 +71,11 @@ public class DiscoverFragment extends Fragment {
     private FragmentDiscoverBinding binding;
     private final List<DiscoverResponse.UserProfile> cards = new ArrayList<>();
     private int current;
-    private int nextOffset;
+    /**
+     * Cộng thêm vào offset khi cả trang về toàn người đã có (danh sách server co lại nhiều hơn
+     * {@link OffsetPaging#OVERLAP}), để lần tải sau đi tiếp thay vì lấy lại đúng trang đó.
+     */
+    private int skipped;
     private boolean hasMore;
     private boolean loaded;
     private int loadedFilterVersion = -1;
@@ -172,9 +177,13 @@ public class DiscoverFragment extends Fragment {
     }
 
     private void reload() {
+        if (pageCall != null) {
+            pageCall.cancel(); // Trang của bộ lọc cũ về sau sẽ lẫn vào danh sách mới.
+            pageCall = null;
+        }
         cards.clear();
         current = 0;
-        nextOffset = 0;
+        skipped = 0;
         hasMore = false;
         loaded = false;
         loadedFilterVersion = FilterState.version();
@@ -187,7 +196,10 @@ public class DiscoverFragment extends Fragment {
         if (pageCall != null) {
             return;
         }
-        pageCall = ApiClient.getApiService(requireContext()).getDiscover(PAGE_SIZE, nextOffset);
+        // Người đã vuốt biến khỏi danh sách server, nên trang kế bắt đầu sau những thẻ chưa vuốt;
+        // không cộng dồn PAGE_SIZE, vì như vậy sẽ bỏ sót đúng số người vừa vuốt.
+        int offset = OffsetPaging.offset(cards.size() - current) + skipped;
+        pageCall = ApiClient.getApiService(requireContext()).getDiscover(OffsetPaging.limit(PAGE_SIZE), offset);
         pageCall.enqueue(new ApiCallback<DiscoverResponse>(this) {
             @Override
             protected void onSuccess(@Nullable DiscoverResponse page) {
@@ -196,11 +208,14 @@ public class DiscoverFragment extends Fragment {
                 boolean cardOnScreen = screen == Screen.CARD;
                 if (page != null) {
                     activePreferences = page.getPreferences();
-                    if (page.getItems() != null) {
-                        cards.addAll(page.getItems());
-                    }
+                    List<DiscoverResponse.UserProfile> items = page.getItems();
+                    int added = OffsetPaging.appendNew(cards, items, DiscoverResponse.UserProfile::getId);
                     hasMore = page.isHasMore();
-                    nextOffset += PAGE_SIZE;
+                    if (added == 0 && hasMore && items != null && !items.isEmpty()) {
+                        skipped += items.size();
+                        loadPage();
+                        return;
+                    }
                 }
                 if (cardOnScreen) {
                     return; // Trang thêm về đúng lúc đang vuốt: không vẽ lại thẻ đang bay đi.

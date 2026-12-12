@@ -25,6 +25,7 @@ import com.example.cupid.databinding.FragmentNotificationsBinding;
 import com.example.cupid.databinding.ItemNotificationBinding;
 import com.example.cupid.push.PushRoute;
 import com.example.cupid.ui.common.Images;
+import com.example.cupid.ui.common.OffsetPaging;
 import com.example.cupid.ui.common.RouteNavigator;
 import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.TimeFormat;
@@ -74,11 +75,11 @@ public class NotificationsFragment extends Fragment {
         binding.markAll.setOnClickListener(v -> markAllRead());
         binding.endNote.setOnClickListener(v -> {
             if (hasMore && !loading) {
-                load(items.size());
+                load(true);
             }
         });
         render();
-        load(0);
+        load(false);
     }
 
     private void selectTab(boolean unread) {
@@ -86,19 +87,23 @@ public class NotificationsFragment extends Fragment {
         render();
     }
 
-    private void load(int offset) {
+    /** {@code more} = tải thêm trang sau; không thì tải lại từ đầu. */
+    private void load(boolean more) {
         loading = true;
-        ApiClient.getApiService(requireContext()).getNotifications(PAGE_SIZE, offset)
+        // Thông báo mới chèn lên đầu làm cả danh sách trôi xuống: lấy chồng lên và bỏ cái đã có.
+        int offset = more ? OffsetPaging.offset(items.size()) : 0;
+        int limit = more ? OffsetPaging.limit(PAGE_SIZE) : PAGE_SIZE;
+        ApiClient.getApiService(requireContext()).getNotifications(limit, offset)
                 .enqueue(new ApiCallback<Page<NotificationItem>>(this) {
                     @Override
                     protected void onSuccess(@Nullable Page<NotificationItem> page) {
                         loading = false;
                         loaded = true;
-                        if (offset == 0) {
+                        if (!more) {
                             items.clear();
                         }
                         if (page != null) {
-                            items.addAll(page.getItems());
+                            OffsetPaging.appendNew(items, page.getItems(), NotificationItem::getId);
                             hasMore = page.isHasMore();
                             if (page.getUnreadCount() != null) {
                                 unreadCount = page.getUnreadCount();
@@ -111,7 +116,7 @@ public class NotificationsFragment extends Fragment {
                     protected void onError(@NonNull ApiError error) {
                         loading = false;
                         Snackbar.make(binding.getRoot(), error.getMessage(), Snackbar.LENGTH_LONG)
-                                .setAction(R.string.action_retry, v -> load(offset))
+                                .setAction(R.string.action_retry, v -> load(more))
                                 .show();
                     }
                 });
