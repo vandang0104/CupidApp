@@ -1,6 +1,8 @@
 package com.example.cupid.ui.friends;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -50,6 +52,7 @@ public class FriendsFragment extends Fragment implements RealtimeClient.Listener
 
     private static final String STATE_REQUESTS_TAB = "requests_tab";
     private static final int PAGE_SIZE = 50;
+    private static final long POLL_INTERVAL_MS = 4000;
 
     private FragmentFriendsBinding binding;
     private final List<FriendItem> friends = new ArrayList<>();
@@ -57,6 +60,16 @@ public class FriendsFragment extends Fragment implements RealtimeClient.Listener
     private final List<FriendRequestItem> outgoing = new ArrayList<>();
     private final Map<String, Integer> unreadMap = new HashMap<>();
     private boolean requestsTab;
+    private final Handler pollHandler = new Handler(Looper.getMainLooper());
+    private final Runnable pollRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (binding != null && isResumed()) {
+                loadSilent();
+            }
+            pollHandler.postDelayed(this, POLL_INTERVAL_MS);
+        }
+    };
 
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
@@ -107,7 +120,14 @@ public class FriendsFragment extends Fragment implements RealtimeClient.Listener
         super.onResume();
         if (!isHidden()) {
             load();
+            pollHandler.postDelayed(pollRunnable, POLL_INTERVAL_MS);
         }
+    }
+
+    @Override
+    public void onPause() {
+        super.onPause();
+        pollHandler.removeCallbacks(pollRunnable);
     }
 
     @Override
@@ -115,12 +135,77 @@ public class FriendsFragment extends Fragment implements RealtimeClient.Listener
         super.onHiddenChanged(hidden);
         if (!hidden && binding != null) {
             load();
+            pollHandler.postDelayed(pollRunnable, POLL_INTERVAL_MS);
+        } else {
+            pollHandler.removeCallbacks(pollRunnable);
         }
     }
 
     private void selectTab(boolean requests) {
         requestsTab = requests;
         render();
+    }
+
+    private void loadSilent() {
+        ApiClient.getApiService(requireContext()).getFriends(PAGE_SIZE, 0)
+                .enqueue(new ApiCallback<Page<FriendItem>>(this) {
+                    @Override
+                    protected void onSuccess(@Nullable Page<FriendItem> page) {
+                        if (page != null && binding != null) {
+                            friends.clear();
+                            friends.addAll(page.getItems());
+                            renderFriends();
+                        }
+                    }
+
+                    @Override
+                    protected void onError(@NonNull ApiError error) {
+                    }
+                });
+
+        ApiClient.getApiService(requireContext()).getFriendRequests("incoming", PAGE_SIZE, 0)
+                .enqueue(new ApiCallback<Page<FriendRequestItem>>(this) {
+                    @Override
+                    protected void onSuccess(@Nullable Page<FriendRequestItem> page) {
+                        if (page != null && binding != null) {
+                            int oldSize = incoming.size();
+                            incoming.clear();
+                            incoming.addAll(page.getItems());
+                            renderRequests();
+                            updateBadge();
+                            if (incoming.size() > oldSize) {
+                                Snackbar.make(binding.getRoot(), "Bạn có lời mời kết bạn mới!", Snackbar.LENGTH_SHORT)
+                                        .setAnchorView(requireActivity().findViewById(R.id.bottom_nav))
+                                        .show();
+                            }
+                        }
+                    }
+
+                    @Override
+                    protected void onError(@NonNull ApiError error) {
+                    }
+                });
+
+        ApiClient.getApiService(requireContext()).getConversations(50, 0)
+                .enqueue(new ApiCallback<Page<ConversationItem>>(this) {
+                    @Override
+                    protected void onSuccess(@Nullable Page<ConversationItem> page) {
+                        unreadMap.clear();
+                        if (page != null && binding != null) {
+                            for (ConversationItem conv : page.getItems()) {
+                                if (conv.getUser() != null) {
+                                    unreadMap.put(conv.getUser().getId(), conv.getUnreadCount());
+                                }
+                            }
+                        }
+                        updateBadge();
+                        renderFriends();
+                    }
+
+                    @Override
+                    protected void onError(@NonNull ApiError error) {
+                    }
+                });
     }
 
     private void load() {
@@ -159,6 +244,7 @@ public class FriendsFragment extends Fragment implements RealtimeClient.Listener
                                 }
                             }
                         }
+                        updateBadge();
                         renderFriends();
                     }
 
@@ -166,6 +252,13 @@ public class FriendsFragment extends Fragment implements RealtimeClient.Listener
                     protected void onError(@NonNull ApiError error) {
                     }
                 });
+    }
+
+    private void updateBadge() {
+        Fragment parent = getParentFragment();
+        if (parent instanceof HomeFragment) {
+            ((HomeFragment) parent).refreshBadges();
+        }
     }
 
     private void loadRequests(String direction, List<FriendRequestItem> target) {
@@ -180,6 +273,7 @@ public class FriendsFragment extends Fragment implements RealtimeClient.Listener
                         render();
                         if ("incoming".equals(direction) && getParentFragment() instanceof HomeFragment) {
                             ((HomeFragment) getParentFragment()).onIncomingRequests(target.size());
+                            updateBadge();
                         }
                     }
 

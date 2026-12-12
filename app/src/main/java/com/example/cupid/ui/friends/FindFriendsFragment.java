@@ -67,6 +67,7 @@ public class FindFriendsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         SystemBars.applyPadding(binding.root, true, true);
+        binding.back.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
         binding.tabs.tabLeft.setText(R.string.friends_tab_find);
         binding.tabs.tabRight.setText(R.string.friends_title);
         styleTab(binding.tabs.tabLeft, true);
