@@ -18,13 +18,13 @@ public class UnreadBadgesTest {
     private static final Gson GSON = new Gson();
 
     private static ConversationItem conversation(String userId, int unread) {
-        return conversation(userId, unread, true);
+        return conversation(userId, unread, true, true);
     }
 
-    static ConversationItem conversation(String userId, int unread, boolean canChat) {
+    static ConversationItem conversation(String userId, int unread, boolean canChat, boolean isMatched) {
         return GSON.fromJson("{\"id\":\"c-" + userId + "\",\"user\":{\"id\":\"" + userId
-                + "\",\"displayName\":\"x\"},\"unreadCount\":" + unread + ",\"canChat\":" + canChat + "}",
-                ConversationItem.class);
+                + "\",\"displayName\":\"x\"},\"unreadCount\":" + unread + ",\"canChat\":" + canChat
+                + ",\"isMatched\":" + isMatched + "}", ConversationItem.class);
     }
 
     @Test
@@ -53,7 +53,17 @@ public class UnreadBadgesTest {
     @Test
     public void matchesBadgeSkipsConversationsThatCannotChat() {
         // Đã hủy ghép đôi / bỏ chặn: hội thoại bị ẩn khỏi tab nên tin chưa đọc cũ không được tính.
-        assertEquals(2, UnreadBadges.matches(Arrays.asList(conversation("huong", 2, true),
-                conversation("thu", 4, false))));
+        assertEquals(2, UnreadBadges.matches(Arrays.asList(conversation("huong", 2, true, true),
+                conversation("thu", 4, false, false))));
+    }
+
+    @Test
+    public void friendMessagesCountOnlyOnFriendsTab() {
+        // Bạn bè chưa ghép đôi (vd mình vừa gửi Ghép đôi, họ chưa thích lại): tin của họ chỉ tính ở tab Bạn bè.
+        List<ConversationItem> conversations = Arrays.asList(conversation("huong", 2, true, false),
+                conversation("thu", 1, true, true));
+        Set<String> friends = new HashSet<>(Collections.singletonList("huong"));
+        assertEquals(1, UnreadBadges.matches(conversations));
+        assertEquals(2, UnreadBadges.friends(0, conversations, friends));
     }
 }
