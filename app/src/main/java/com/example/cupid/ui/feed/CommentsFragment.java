@@ -26,6 +26,7 @@ import com.example.cupid.data.repo.ProfileRepository;
 import com.example.cupid.databinding.FragmentCommentsBinding;
 import com.example.cupid.databinding.ItemCommentBinding;
 import com.example.cupid.ui.common.Images;
+import com.example.cupid.ui.common.OffsetPaging;
 import com.example.cupid.ui.common.SystemBars;
 import com.example.cupid.ui.common.TimeFormat;
 import com.example.cupid.ui.user.UserProfileFragment;
@@ -87,7 +88,7 @@ public class CommentsFragment extends Fragment implements PostBinder.Listener {
         });
         binding.commentsNote.setOnClickListener(v -> {
             if (hasMore && !loadingComments) {
-                loadComments(comments.size());
+                loadComments(true);
             }
         });
         UserProfileResponse me = ProfileRepository.cached();
@@ -97,7 +98,7 @@ public class CommentsFragment extends Fragment implements PostBinder.Listener {
             renderComments();
         } else {
             loadPost();
-            loadComments(0);
+            loadComments(false);
         }
     }
 
@@ -123,18 +124,22 @@ public class CommentsFragment extends Fragment implements PostBinder.Listener {
         });
     }
 
-    private void loadComments(int offset) {
+    /** {@code more} = tải thêm trang sau; không thì tải từ đầu. */
+    private void loadComments(boolean more) {
         loadingComments = true;
-        ApiClient.getApiService(requireContext()).getComments(postId(), PAGE_SIZE, offset)
+        // Bình luận phía trên bị xóa làm danh sách dồn lên: lấy chồng lên vài cái cuối và bỏ cái đã có.
+        int offset = more ? OffsetPaging.offset(comments.size()) : 0;
+        int limit = more ? OffsetPaging.limit(PAGE_SIZE) : PAGE_SIZE;
+        ApiClient.getApiService(requireContext()).getComments(postId(), limit, offset)
                 .enqueue(new ApiCallback<Page<Comment>>(this) {
                     @Override
                     protected void onSuccess(@Nullable Page<Comment> page) {
                         loadingComments = false;
-                        if (offset == 0) {
+                        if (!more) {
                             comments.clear();
                         }
                         if (page != null) {
-                            comments.addAll(page.getItems());
+                            OffsetPaging.appendNew(comments, page.getItems(), Comment::getId);
                             hasMore = page.isHasMore();
                         }
                         renderComments();
