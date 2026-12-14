@@ -568,6 +568,7 @@ public class CallActivity extends AppCompatActivity implements RealtimeClient.Li
         roomFragment = ZegoUIKitPrebuiltCallFragment.newInstanceWithToken(room.getAppId(), room.getToken(),
                 room.getUserId(), userName, room.getRoomId(), config);
         getSupportFragmentManager().beginTransaction().replace(R.id.room, roomFragment).commitNow();
+        RealtimeClient.joinCall(call.getId());
     }
 
     /** Ảnh tròn phủ lên avatar mặc định của ZEGO; trả null thì ZEGO giữ chữ cái mặc định. */
