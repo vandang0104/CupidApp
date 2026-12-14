@@ -40,6 +40,10 @@ import retrofit2.Response;
  * <p>Socket mở khi app đang hiện ({@link #connect}/{@link #pause}) hoặc khi đang có cuộc gọi
  * ({@link #holdForCall}/{@link #releaseCall}): server kết thúc cuộc gọi nếu người trong cuộc gọi mất socket
  * quá 15 giây, nên trong lúc gọi không được đóng socket dù màn gọi che màn chính hay app xuống nền.
+ *
+ * <p>Vào phòng gọi thì {@link #joinCall} báo server "socket này đang ở trong cuộc gọi" (sự kiện {@code call:join}),
+ * và tự báo lại mỗi lần socket nối lại. Server theo dõi đúng socket đó: máy đang gọi rớt mạng thì cuộc gọi vẫn
+ * kết thúc sau 15 giây, kể cả khi người đó còn máy khác đang mở app.
  */
 public final class RealtimeClient {
 
@@ -95,6 +99,9 @@ public final class RealtimeClient {
     private static boolean uiVisible;
     /** Đang có cuộc gọi: giữ socket kể cả khi app không hiện. */
     private static boolean callHold;
+    /** Cuộc gọi mà máy này đang ở trong phòng: báo lại server mỗi lần socket nối lại. */
+    @Nullable
+    private static String joinedCallId;
 
     private RealtimeClient() {
     }
@@ -119,9 +126,27 @@ public final class RealtimeClient {
         open(context);
     }
 
+    /** Đã vào phòng gọi: báo server socket của máy này đang ở trong cuộc gọi (và báo lại sau mỗi lần nối lại). */
+    public static synchronized void joinCall(@NonNull String callId) {
+        joinedCallId = callId;
+        Socket current = socket;
+        if (current != null && current.connected()) {
+            emitJoin(current, callId);
+        }
+    }
+
+    private static void emitJoin(@NonNull Socket target, @NonNull String callId) {
+        try {
+            target.emit("call:join", new JSONObject().put("callId", callId));
+        } catch (JSONException ignored) {
+            // Không xảy ra với chuỗi id thông thường.
+        }
+    }
+
     /** Cuộc gọi đã xong: nếu app không còn hiện thì đóng socket như {@link #pause()}. */
     public static synchronized void releaseCall() {
         callHold = false;
+        joinedCallId = null;
         if (!uiVisible) {
             close();
         }
@@ -144,6 +169,10 @@ public final class RealtimeClient {
         Socket created = IO.socket(URI.create(ApiClient.BASE_URL), options);
         created.on(Socket.EVENT_CONNECT, args -> {
             refreshedForThisSocket = false;
+            String callId = joinedCallId;
+            if (callId != null) {
+                emitJoin(created, callId); // Socket mới (nối lại): báo lại để server dừng đếm giờ mất kết nối.
+            }
             if (connectedBefore) {
                 post(Listener::onReconnected);
             }
@@ -198,6 +227,7 @@ public final class RealtimeClient {
         close();
         connectedBefore = false;
         callHold = false;
+        joinedCallId = null;
     }
 
     /**
