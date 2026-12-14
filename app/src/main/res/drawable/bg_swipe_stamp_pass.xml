@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nhãn "Bỏ qua" hiện trên thẻ Khám phá khi kéo sang trái. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#E6FFFFFF" />
+    <stroke
+        android:width="3dp"
+        android:color="@color/cupid_text_muted" />
+    <corners android:radius="12dp" />
+</shape>

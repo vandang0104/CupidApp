@@ -13,7 +13,10 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
+import android.view.VelocityTracker;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -129,6 +132,7 @@ public class DiscoverFragment extends Fragment {
         binding.activeFilters.setOnClickListener(v -> openFilter());
         binding.emptyAction.setOnClickListener(v -> onEmptyAction());
         binding.profileCard.setOnClickListener(v -> openMatch());
+        setupCardDrag();
         binding.skip.setOnClickListener(v -> dismissCard(-1, false));
         binding.like.setOnClickListener(v -> dismissCard(1, true));
 
@@ -259,6 +263,120 @@ public class DiscoverFragment extends Fragment {
         }
     }
 
+    /**
+     * Kéo thẻ bằng ngón tay như Tinder: thẻ đi theo tay và nghiêng, nhãn THÍCH / BỎ QUA hiện dần; thả tay đủ xa
+     * (hoặc hất nhanh) thì gọi {@link #dismissCard} như bấm nút, chưa đủ thì bật về. Chạm rồi thả không kéo
+     * vẫn là bấm thẻ (mở hồ sơ): sự kiện chạm chỉ bị giữ lại khi đã kéo quá ngưỡng của hệ thống.
+     */
+    @SuppressLint("ClickableViewAccessibility")
+    private void setupCardDrag() {
+        ViewConfiguration config = ViewConfiguration.get(requireContext());
+        int touchSlop = config.getScaledTouchSlop();
+        float flingVelocity = 1000f * getResources().getDisplayMetrics().density; // 1000 dp/giây
+        binding.profileCard.setOnTouchListener(new View.OnTouchListener() {
+            private float downX;
+            private boolean dragging;
+            @Nullable
+            private VelocityTracker velocity;
+
+            @Override
+            public boolean onTouch(View card, MotionEvent event) {
+                if (binding == null || !binding.skip.isEnabled()) {
+                    return dragging; // Thẻ đang bay đi hoặc chưa có thẻ.
+                }
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        // Thẻ có thể đang bật về giữa chừng: tính tiếp từ vị trí hiện tại để không bị giật.
+                        downX = event.getRawX() - card.getTranslationX();
+                        dragging = false;
+                        card.animate().cancel();
+                        binding.stampLike.animate().cancel();
+                        binding.stampPass.animate().cancel();
+                        velocity = VelocityTracker.obtain();
+                        velocity.addMovement(event);
+                        return false; // Để thẻ tự xử lý bấm (mở hồ sơ) nếu không kéo.
+                    case MotionEvent.ACTION_MOVE: {
+                        if (velocity != null) {
+                            velocity.addMovement(event);
+                        }
+                        float dx = event.getRawX() - downX;
+                        if (!dragging && Math.abs(dx) > touchSlop) {
+                            dragging = true;
+                            card.getParent().requestDisallowInterceptTouchEvent(true);
+                            cancelPress(card, event);
+                        }
+                        if (dragging) {
+                            followFinger(dx);
+                        }
+                        return dragging;
+                    }
+                    case MotionEvent.ACTION_UP: {
+                        if (!dragging) {
+                            recycle();
+                            return false; // Không kéo: thẻ nhận UP và mở hồ sơ.
+                        }
+                        float dx = event.getRawX() - downX;
+                        float vx = 0f;
+                        if (velocity != null) {
+                            velocity.addMovement(event);
+                            velocity.computeCurrentVelocity(1000);
+                            vx = velocity.getXVelocity();
+                        }
+                        recycle();
+                        dragging = false;
+                        int direction = CardSwipe.direction(dx, card.getWidth(), vx, flingVelocity);
+                        if (direction == 0) {
+                            snapBack();
+                        } else {
+                            dismissCard(direction, direction > 0);
+                        }
+                        return true;
+                    }
+                    case MotionEvent.ACTION_CANCEL:
+                        recycle();
+                        if (dragging) {
+                            dragging = false;
+                            snapBack();
+                            return true;
+                        }
+                        return false;
+                    default:
+                        return dragging;
+                }
+            }
+
+            private void recycle() {
+                if (velocity != null) {
+                    velocity.recycle();
+                    velocity = null;
+                }
+            }
+        });
+    }
+
+    /** Hủy trạng thái "đang bấm" của thẻ khi bắt đầu kéo, để thả tay không mở hồ sơ. */
+    private static void cancelPress(View card, MotionEvent event) {
+        MotionEvent cancel = MotionEvent.obtain(event);
+        cancel.setAction(MotionEvent.ACTION_CANCEL);
+        card.onTouchEvent(cancel);
+        cancel.recycle();
+    }
+
+    private void followFinger(float dx) {
+        int width = binding.profileCard.getWidth();
+        binding.profileCard.setTranslationX(dx);
+        binding.profileCard.setRotation(CardSwipe.rotation(dx, width));
+        float alpha = CardSwipe.stampAlpha(dx, width);
+        binding.stampLike.setAlpha(dx > 0 ? alpha : 0f);
+        binding.stampPass.setAlpha(dx < 0 ? alpha : 0f);
+    }
+
+    private void snapBack() {
+        binding.profileCard.animate().translationX(0f).rotation(0f).setDuration(200).start();
+        binding.stampLike.animate().alpha(0f).setDuration(200).start();
+        binding.stampPass.animate().alpha(0f).setDuration(200).start();
+    }
+
     /** Thẻ bay sang trái (bỏ qua) hoặc phải (thích), rồi hiện người kế tiếp. */
     private void dismissCard(int direction, boolean liked) {
         if (current >= cards.size() || !binding.skip.isEnabled()) {
@@ -268,6 +386,8 @@ public class DiscoverFragment extends Fragment {
         sendSwipe(card, liked);
         binding.skip.setEnabled(false);
         binding.like.setEnabled(false);
+        (liked ? binding.stampLike : binding.stampPass).setAlpha(1f);
+        (liked ? binding.stampPass : binding.stampLike).setAlpha(0f);
         binding.profileCard.animate()
                 .translationX(direction * binding.profileCard.getWidth() * 1.2f)
                 .rotation(direction * 12f)
@@ -375,6 +495,8 @@ public class DiscoverFragment extends Fragment {
         binding.profileCard.setTranslationX(0f);
         binding.profileCard.setRotation(0f);
         binding.profileCard.setAlpha(1f);
+        binding.stampLike.setAlpha(0f);
+        binding.stampPass.setAlpha(0f);
         binding.skip.setEnabled(true);
         binding.like.setEnabled(true);
 
